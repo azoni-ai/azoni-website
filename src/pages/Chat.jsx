@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, SlidersHorizontal, Send, Sparkles, MessageSquare, Database, Workflow, RotateCw, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, SlidersHorizontal, Send, MessageSquare, Database, Workflow, RotateCw, ChevronDown } from 'lucide-react';
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
 import { useChat, AVAILABLE_MODELS } from '../hooks/useChat';
@@ -51,7 +51,7 @@ function ChatArchitecture() {
   return (
     <section className="chat-architecture" aria-label="How Azoni AI works">
       <button type="button" className="chat-architecture-toggle" aria-expanded={expanded} aria-controls="chat-pipeline-details" onClick={() => setExpanded(!expanded)}>
-        <span><Sparkles size={16} aria-hidden="true" /> See how Azoni AI works</span>
+        <span>See how Azoni AI works</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {expanded && <div id="chat-pipeline-details">
@@ -167,9 +167,8 @@ const Chat = () => {
       <div className="chat-container chat-page-warm consulting-chat">
         <header className="chat-header">
           <div>
-            <p className="chat-eyebrow">Meet the AI side of Azoni</p>
-            <h1 className="chat-title"><Sparkles size={26} aria-hidden="true" /> Azoni AI</h1>
-            <p className="chat-intro">Explore the work. Kick around an idea. See what’s possible.</p>
+            <h1 className="chat-title">Azoni AI</h1>
+            <p className="chat-intro">This assistant answers questions about me only from records I wrote or checked.</p>
           </div>
           <button type="button" className="chat-settings-toggle" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen} aria-controls="chat-settings-panel">
             <SlidersHorizontal size={16} aria-hidden="true" /><span><strong>Model &amp; tone</strong><small>{activeModelName} · {chatMode}</small></span>

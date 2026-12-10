@@ -31,10 +31,10 @@ function renderLinks() {
 afterEach(() => { mockMeetLive = false; });
 
 test('the header lists the pages, spells Resume plainly and has no Get in touch button', () => {
-  expect(renderLinks()).toEqual([['Work', '/projects'], ['About', '/about'], ['Resume', '/resume'], ['Consulting', '/services']]);
+  expect(renderLinks()).toEqual([['Work', '/projects'], ['About', '/about'], ['Resume', '/resume']]);
 });
 
 test('once /meet takes bookings, a Book a call link takes the spot for availability', () => {
   mockMeetLive = true;
-  expect(renderLinks()).toEqual([['Work', '/projects'], ['About', '/about'], ['Resume', '/resume'], ['Consulting', '/services'], ['Book a call', '/meet']]);
+  expect(renderLinks()).toEqual([['Work', '/projects'], ['About', '/about'], ['Resume', '/resume'], ['Book a call', '/meet']]);
 });

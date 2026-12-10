@@ -9,7 +9,7 @@ export const PROJECT_STORIES = [
     id: 'fabstats',
     name: 'FaB Stats',
     tagline: 'Stats site and Discord bot for the Flesh and Blood TCG.',
-    role: 'Solo · 2024–present',
+    role: 'Solo · 2026–present',
     accent: '#D9A05B',
     icon: '/images/fabstats-icon.svg',
     url: 'https://fabstats.net',

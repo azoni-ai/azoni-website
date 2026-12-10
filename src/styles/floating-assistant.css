@@ -1,6 +1,6 @@
 /* Scoped so the assistant works on every public route, independent of Home CSS. */
 .assistant-widget { color: var(--text-warm); font-family: var(--font-body); }
-.assistant-widget .assistant-launcher { position: fixed; z-index: 151; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; background: var(--accent-coral); color: #18110e; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; box-shadow: 0 5px 24px #0005; cursor: pointer; }
+.assistant-widget .assistant-launcher { position: fixed; z-index: 151; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; background: var(--accent-coral); color: var(--on-accent, #18110e); border: 1px solid rgba(255,255,255,.15); border-radius: 50%; box-shadow: 0 5px 24px #0005; cursor: pointer; }
 .assistant-widget .assistant-launcher:hover { background: #ff947b; }
 .assistant-widget .assistant-launcher > span { position: absolute; font: 600 9px var(--font-body); top: 20px; left: 22px; }
 .assistant-widget .assistant-panel { position: fixed; z-index: 150; right: max(24px, env(safe-area-inset-right)); bottom: calc(94px + var(--assistant-keyboard, 0px)); width: min(390px, calc(100vw - 32px)); height: min(560px, calc(var(--assistant-height, 100dvh) - 116px)); display: flex; flex-direction: column; background: var(--bg-warm-card); border: 1px solid var(--border-warm-strong); border-radius: 16px; box-shadow: 0 20px 70px #0008; overflow: hidden; }
@@ -24,9 +24,9 @@
 .assistant-widget .hero-chat-inputwrap:focus-within { border-color: var(--accent-coral); }
 .assistant-widget .hero-chat-input { width: 100%; min-width: 0; flex: 1; font: 400 16px/1.4 var(--font-body); color: var(--text-warm); border: 0; background: transparent; outline: 0; padding: 8px 0; }
 .assistant-widget .hero-chat-input::placeholder { color: var(--text-warm-muted); }
-.assistant-widget .hero-chat-send { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; font-size: 22px; background: var(--accent-coral); color: #18110e; border: 0; border-radius: 7px; cursor: pointer; }
+.assistant-widget .hero-chat-send { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; font-size: 22px; background: var(--accent-coral); color: var(--on-accent, #18110e); border: 0; border-radius: 7px; cursor: pointer; }
 .assistant-widget .hero-chat-send:disabled { opacity: .45; cursor: default; }
-.assistant-widget .hero-chat-spinner { height: 16px; width: 16px; border: 2px solid #18110e55; border-top-color: #18110e; border-radius: 50%; animation: assistant-spin .8s linear infinite; }
+.assistant-widget .hero-chat-spinner { height: 16px; width: 16px; border: 2px solid #18110e55; border-top-color: var(--on-accent, #18110e); border-radius: 50%; animation: assistant-spin .8s linear infinite; }
 .assistant-widget .hero-chat-suggestions { display: grid; gap: 7px; margin: 0 0 4px; }
 .assistant-widget .hero-chat-suggestion { text-align: left; color: var(--text-warm-soft); font: 400 13px/1.5 var(--font-body); border: 1px solid var(--border-warm-strong); border-radius: 8px; background: transparent; padding: 11px 12px; min-height: 44px; cursor: pointer; }
 .assistant-widget .hero-chat-suggestion:hover:not(:disabled) { color: var(--text-warm); border-color: var(--accent-coral); }

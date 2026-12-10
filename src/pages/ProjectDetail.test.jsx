@@ -52,7 +52,7 @@ test('a featured page shows its case study openly, with facts, dated numbers and
   const facts = Array.from(container.querySelectorAll('.project-facts dt')).map((node) => node.textContent);
   expect(facts).toEqual(['Dates', 'Role', 'Status', 'Stack', 'Links']);
   expect(container.querySelectorAll('.project-facts-stack li').length).toBeGreaterThan(1);
-  expect(container.querySelector('.project-facts').textContent).toContain('2023 – present');
+  expect(container.querySelector('.project-facts').textContent).toContain('2026 – present');
   expect(container.querySelector('.project-proof').textContent).toContain('As of November 2026.');
   expect(container.querySelector('.project-proof').textContent).toContain('3,898');
   expect(container.querySelector('.project-detail-closing h2').textContent).toBe('Need something like this?');

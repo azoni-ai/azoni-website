@@ -23,7 +23,7 @@ export const projects = [
         { value: GEM_EXPORTER_USERS.toLocaleString('en-US'), label: 'GEM Exporter users' },
       ],
     },
-    facts: { years: '2023 – present', role: 'Solo: design, build and operate', status: 'Live' },
+    facts: { years: '2026 – present', role: 'Solo: design, build and operate', status: 'Live' },
     discordBot: { key: 'fabstats-bot', servers: 12, members: 1309, asOf: PROOF_AS_OF },
     gemExporter: { key: 'fabstats-gem', users: GEM_EXPORTER_USERS, asOf: PROOF_AS_OF },
     title: 'FaB Stats',
@@ -48,7 +48,7 @@ Players log matches, browse hero-level performance, compare matchup win rates, a
     category: 'games',
     caseStudy: {
       role: 'Solo — design, build, and operate',
-      timeline: '2023 – present',
+      timeline: '2026 – present',
       stack: 'Next.js · Firestore · Netlify Functions · Chrome extension',
       sections: [
         {
@@ -81,7 +81,7 @@ Players log matches, browse hero-level performance, compare matchup win rates, a
         },
         {
           heading: 'Outcomes',
-          body: `As of November 2026, FaB Stats has about 3,900 registered players and 1.6 million matches, and the GEM Exporter extension has 793 users. People now cite it in meta arguments instead of going on feel.`,
+          body: `As of November 2026, FaB Stats has about 3,900 players and 1.6 million matches, and the GEM Exporter extension has 793 users. People now cite it in meta arguments instead of going on feel.`,
         },
         {
           heading: 'What I’d do differently',
@@ -143,7 +143,7 @@ Grouped by domain (fitness, gaming, content, ops), with auth and rate limits on 
     category: 'infra',
     caseStudy: {
       role: 'Solo',
-      timeline: '2024 – present',
+      timeline: '2026 – present',
       stack: 'Node.js · Express · Firebase Admin · Render',
       metrics: [
         { value: '1', label: 'shared API' },
@@ -212,13 +212,12 @@ LangGraph state machine on Render. Every few hours it reads the feed and decides
     visibility: 'featured',
     displayOrder: 3,
     // Products and articles counted from oldwaystoday.com's sitemap (/product/<slug>,
-    // /blog/<slug>); AI requests are the assistant's running total from app-stats.
+    // /blog/<slug>).
     proof: {
       asOf: PROOF_AS_OF,
       items: [
         { value: '265', label: 'products researched' },
         { value: '22', label: 'articles published' },
-        { value: '5,784', label: 'AI requests served' },
       ],
     },
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
@@ -375,7 +374,7 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
     id: 'azoni-ai',
     visibility: 'featured',
     displayOrder: 2,
-    facts: { years: '2024 – present', role: 'Solo', status: 'Live' },
+    facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
     title: 'azoni.ai agent platform',
     tagline: 'The assistant, agents and shared tool API behind this site.',
     description: 'The agent platform behind azoni.ai: an assistant grounded in records I wrote or checked, a shared tool API my agents call, scheduled agents, and a Moltbook agent.',
@@ -402,7 +401,7 @@ The assistant answers questions from a Firestore retrieval index, and questions 
     category: 'web',
     caseStudy: {
       role: 'Solo',
-      timeline: '2024 – present',
+      timeline: '2025 – present',
       sections: [
         {
           heading: 'The problem',

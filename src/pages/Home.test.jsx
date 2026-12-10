@@ -1,84 +1,91 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import fs from 'fs';
+import path from 'path';
 import Home from './Home';
+import { barSpan, fabStatsProof, publicContributions, timeline, yearFraction } from '../data/timeline';
 import { GITHUB_STATS_URL } from '../utils/githubTelemetry';
 
 jest.mock('react-router-dom', () => ({ Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a> }), { virtual: true });
 jest.mock('../components/Layout', () => ({ children }) => <main>{children}</main>);
 jest.mock('../components/Seo', () => () => null);
 
-// The GitHub band asks the github-stats function; keep it loading in tests.
-beforeEach(() => { global.fetch = jest.fn(() => new Promise(() => {})); });
-afterEach(() => { delete global.fetch; });
-
-function renderHome() {
+let container;
+let root;
+async function renderHome(stats) {
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  const container = document.createElement('div');
+  global.fetch = jest.fn(() => (stats ? Promise.resolve({ ok: true, json: async () => stats }) : new Promise(() => {})));
+  container = document.createElement('div');
   document.body.appendChild(container);
-  const root = createRoot(container);
-  act(() => root.render(<Home />));
-  return { container, cleanup: () => { act(() => root.unmount()); container.remove(); } };
+  root = createRoot(container);
+  await act(async () => root.render(<Home />));
 }
-
-test('a compact hero, GitHub activity right under it, then BumbleJax, FaB Stats and Old Ways Today', () => {
-  const { container, cleanup } = renderHome();
-  try {
-    expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
-    expect(container.querySelector('.azoni-hero-intro').textContent).toBe('I’m Charlton Smith, a principal software engineer in the Seattle area. Most of my work is in AI, from client platforms to products I run myself through Azoni.');
-    expect(container.querySelector('.azoni-hero img')).toBeNull();
-    expect(container.querySelector('.azoni-hero .consult-button')).toBeNull();
-    expect([...container.querySelectorAll('.azoni-hero .consult-text-link')].map(link => link.textContent.trim())).toEqual(['About me', 'LinkedIn']);
-    expect(container.querySelector('.azoni-credentials').textContent).toContain('T-MobileCapital OneCo-founder, OLI Fitness');
-
-    // The GitHub band replaced the FaB Stats counts and comes straight after the hero.
-    const blocks = [...container.querySelector('.home-consulting').children];
-    expect(blocks[0].querySelector('.azoni-hero')).not.toBeNull();
-    expect(blocks[1].classList.contains('azoni-telemetry')).toBe(true);
-    expect(blocks[1].querySelector('.commit-band')).not.toBeNull();
-    expect(container.querySelector('.azoni-proof')).toBeNull();
-    expect(container.textContent).not.toMatch(/players on FaB Stats|matches tracked on FaB Stats/);
-
-    expect(container.querySelector('#selected-work-heading').textContent).toBe('What I’ve built and maintained');
-    const features = [...container.querySelectorAll('.azoni-work-feature')];
-    expect(features.map(card => card.querySelector('h3').textContent)).toEqual(['BumbleJax', 'FaB Stats', 'Old Ways Today']);
-    expect(features.map(card => card.getAttribute('href'))).toEqual(['https://www.bumblejax.com/', '/projects/fab-stats', '/projects/old-ways-today']);
-    expect(features[0].getAttribute('target')).toBe('_blank');
-    expect(features[0].querySelector('img').getAttribute('src')).toBe('/images/work-bumblejax.jpg');
-    expect(features.map(card => [...card.querySelectorAll('.azoni-work-stats dd')].map(dd => dd.textContent)))
-      .toEqual([['15K+', '90K+', '99%'], ['3,898', '1.6M', '793'], ['265', '22', '5,784']]);
-    expect(features.map(card => card.querySelector('.azoni-work-source').textContent))
-      .toEqual(['Figures from bumblejax.com.', 'As of November 2026.', 'As of November 2026.']);
-    expect(features.map(card => card.classList.contains('azoni-work-feature--flip'))).toEqual([false, true, false]);
-    expect(features.every(card => card.querySelector('img'))).toBe(true);
-
-    expect(container.querySelector('.azoni-consulting a').getAttribute('href')).toBe('/services');
-    expect(container.querySelector('.azoni-background a[href="/resume"]').textContent.trim()).toBe('Resume');
-    expect(container.querySelector('.commit-band')).not.toBeNull();
-    expect(container.querySelector('a[href="/live"]')).not.toBeNull();
-    expect(global.fetch).toHaveBeenCalledWith(GITHUB_STATS_URL);
-
-    expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
-    expect(container.textContent).not.toMatch(/[éÉ]/);
-    expect(container.textContent).not.toMatch(/work better|any size|Built\. Shipped|Curious by nature|a few lines/i);
-    expect(container.textContent).not.toMatch(/for a client as a principal software engineer|with a client as a principal software engineer/i);
-  } finally {
-    cleanup();
-  }
+afterEach(() => {
+  if (root) { act(() => root.unmount()); container.remove(); root = null; }
+  delete global.fetch;
 });
 
-test('every project link on Home goes to a listed page, not a redirect', () => {
+test('a short intro, then the timeline with running work first', async () => {
+  await renderHome();
+  expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
+  expect(container.querySelector('.home-intro img')).toBeNull();
+  const names = [...container.querySelectorAll('.tl-row .tl-name b')].map(node => node.textContent);
+  expect(names).toEqual(['BumbleJax', 'azoni.ai', 'Old Ways Today', 'FaB Stats', 'Capital One', 'Dustbunny', 'T-Mobile', 'OLI Fitness']);
+  expect(container.querySelectorAll('.tl-row.is-running')).toHaveLength(4);
+  expect(container.querySelector('[data-id="bumblejax"] .tl-sr').textContent).toContain('since 2024, still running');
+  expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
+  expect(container.textContent).not.toMatch(/[éÉ]/);
+});
+
+test('every AI claim links to something a visitor can open', async () => {
+  await renderHome();
+  const rows = [...container.querySelectorAll('.proof dl > div')];
+  expect(rows.map(row => row.querySelector('dt').textContent)).toEqual(['FaB Stats', 'Claude usage meter', 'Agent tool server', 'This site’s assistant']);
+  rows.forEach(row => expect(row.querySelector('.proof-links a')).not.toBeNull());
+  expect(rows[0].textContent).toContain('Claude co-authored 1,327 of its 1,415 commits');
+  expect(fabStatsProof.withClaude).toBeLessThanOrEqual(fabStatsProof.commits);
+  expect(container.textContent).not.toMatch(/\bbest\b|leading|world-class|expert/i);
+});
+
+test('the private total appears only when GitHub answers', async () => {
+  await renderHome();
+  expect(global.fetch).toHaveBeenCalledWith(GITHUB_STATS_URL);
+  expect(container.querySelector('.proof-note').textContent).not.toContain('With private repositories');
+  act(() => root.unmount()); container.remove();
+  await renderHome({
+    statsScope: 'github-contributions-with-public-feed', metric: 'contributions', countsAreSample: false, totalsAvailable: true,
+    feedScope: 'public-independent-sample', statsYear: 2026, today: 1, last7Days: 2, thisMonth: 3, thisYear: 6432,
+  });
+  expect(container.querySelector('.proof-note').textContent).toContain('With private repositories, my GitHub total in 2026 is 6,432 contributions.');
+});
+
+test('running bars reach today, ended bars stop, and start dates match the project pages', () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  timeline.forEach((entry) => {
+    const { from, to } = barSpan(entry, now);
+    expect(from).toBeGreaterThanOrEqual(0);
+    expect(to).toBeGreaterThan(from);
+    if (entry.end) expect(to).toBeLessThan(1); else expect(to).toBe(1);
+  });
+  expect(yearFraction([2026, 1, 1])).toBe(2026);
   const { projects } = jest.requireActual('../data/projects');
-  const { container, cleanup } = renderHome();
-  try {
-    const ids = [...container.querySelectorAll('a[href^="/projects/"]')].map(link => link.getAttribute('href').slice('/projects/'.length));
-    expect(ids.length).toBeGreaterThan(0);
-    ids.forEach(id => {
-      const project = projects.find(p => p.id === id);
-      expect(project).toBeDefined();
-      expect(project.redirectTo).toBeFalsy();
-      expect(['featured', 'other', 'earlier']).toContain(project.visibility);
-    });
-  } finally {
-    cleanup();
-  }
+  timeline.filter(entry => !entry.end).forEach((entry) => {
+    const years = projects.find(project => project.id === entry.id)?.facts?.years;
+    if (years) expect(years).toBe(`${entry.start[0]} – present`);
+  });
+  expect(publicContributions.map(([year]) => year)).toEqual([...publicContributions.keys()].map(i => 2016 + i));
+});
+
+test('links go to listed project pages and the screenshots exist', async () => {
+  const { projects } = jest.requireActual('../data/projects');
+  await renderHome();
+  const ids = [...container.querySelectorAll('a[href^="/projects/"]')].map(link => link.getAttribute('href').slice('/projects/'.length));
+  expect(ids.length).toBeGreaterThan(0);
+  ids.forEach((id) => {
+    const project = projects.find(p => p.id === id);
+    expect(project).toBeDefined();
+    expect(project.redirectTo).toBeFalsy();
+    expect(['featured', 'other', 'earlier']).toContain(project.visibility);
+  });
+  timeline.filter(entry => entry.image).forEach(entry => expect(fs.existsSync(path.join(process.cwd(), 'public', entry.image.src))).toBe(true));
 });

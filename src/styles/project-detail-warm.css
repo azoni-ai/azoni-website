@@ -28,7 +28,7 @@
 .project-proof { margin: 0 0 40px; }
 .project-proof ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px 48px; }
 .project-proof li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.project-proof strong { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; color: var(--accent-coral); font-variant-numeric: tabular-nums; }
+.project-proof strong { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; color: var(--accent-coral); }
 .project-proof span { font-size: .82rem; color: var(--text-warm-soft); }
 .project-proof p { margin: 14px 0 0; font-size: .76rem; color: var(--text-warm-muted); }
 

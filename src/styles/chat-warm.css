@@ -136,7 +136,7 @@
   margin-left: auto;
   background: var(--accent-coral);
   border: 1px solid var(--accent-coral);
-  color: #18110e;
+  color: var(--on-accent, #18110e);
 }
 .consulting-chat .chat-thinking { color: var(--text-warm-muted); font-size: .9rem; }
 .consulting-chat .chat-answer-sources { max-width: 90%; color: var(--text-warm-muted); font-size: .74rem; }
@@ -244,7 +244,7 @@
   min-width: 86px;
   padding: 12px 16px;
   background: var(--accent-coral);
-  color: #18110e;
+  color: var(--on-accent, #18110e);
   border: 1px solid var(--accent-coral);
   border-radius: 9px;
 }

@@ -137,13 +137,13 @@
 .resume-cta--primary {
   background: var(--accent-coral);
   border-color: var(--accent-coral);
-  color: #18110e;
+  color: var(--on-accent, #18110e);
 }
 
 .resume-cta--primary:hover {
   background: color-mix(in srgb, var(--accent-coral) 85%, #ffffff);
   border-color: color-mix(in srgb, var(--accent-coral) 85%, #ffffff);
-  color: #18110e;
+  color: var(--on-accent, #18110e);
 }
 
 .resume-section {

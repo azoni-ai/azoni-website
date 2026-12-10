@@ -33,7 +33,7 @@ afterEach(() => {
 const titles = (selector) => Array.from(container.querySelectorAll(selector)).map((node) => node.textContent);
 
 test('FaB Stats leads the featured case studies, in the curated order', () => {
-  expect(container.querySelector('h1').textContent).toBe('Products I build and run.');
+  expect(container.querySelector('h1').textContent).toBe('Products I build and run');
   const stories = Array.from(container.querySelectorAll('.projects-story'));
   expect(stories.map((story) => story.querySelector('.projects-story-main').getAttribute('href'))).toEqual(selectedWorkIds.map((id) => '/projects/' + id));
   expect(stories[0].querySelector('h3').textContent).toBe('FaB Stats');
