@@ -241,4 +241,5 @@ test('the prompt covers every product on the home page and agrees with its figur
   const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
   assert.ok(prompt.includes(`As of ${checked}`));
   assert.match(prompt, /Do not say or guess whether it is the unnamed client/);
+  assert.match(prompt, /do not describe a typical or plausible workflow as Charlton's/);
 });

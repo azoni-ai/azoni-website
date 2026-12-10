@@ -168,7 +168,7 @@ const Chat = () => {
         <header className="chat-header">
           <div>
             <h1 className="chat-title">Azoni AI</h1>
-            <p className="chat-intro">This assistant answers questions about me only from records I wrote or checked.</p>
+            <p className="chat-intro">I told this assistant to answer questions about me only from records I wrote or checked, and to say when it doesn’t know.</p>
           </div>
           <button type="button" className="chat-settings-toggle" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen} aria-controls="chat-settings-panel">
             <SlidersHorizontal size={16} aria-hidden="true" /><span><strong>Model &amp; tone</strong><small>{activeModelName} · {chatMode}</small></span>
