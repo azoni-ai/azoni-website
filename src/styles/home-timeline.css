@@ -31,9 +31,10 @@
 .tl-track { position: relative; display: block; height: 30px; }
 .tl-bar { position: absolute; inset-block: 0; left: calc(var(--from) * 100%); right: calc((1 - var(--to)) * 100%); background: var(--done); }
 .is-running .tl-bar { background: var(--run); }
-/* What it did sits after an ended bar and before a running one. */
+/* What it did sits after an ended bar and before a running one,
+   or before one that ended too recently to leave room. */
 .tl-fact { position: absolute; top: 50%; translate: 0 -50%; left: calc(var(--to) * 100% + 12px); font-size: .9375rem; white-space: nowrap; }
-.is-running .tl-fact { left: auto; right: calc((1 - var(--from)) * 100% + 12px); }
+.is-running .tl-fact, .tl-row[data-id="first-ai-apps"] .tl-fact { left: auto; right: calc((1 - var(--from)) * 100% + 12px); }
 .tl-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 56px); align-items: start; padding: 14px var(--gutter) 40px calc(var(--gutter) + 22px); }
 .tl-story--text { grid-template-columns: 1fr; }
 .tl-story p { max-width: 34em; }
