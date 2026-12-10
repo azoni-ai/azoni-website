@@ -34,7 +34,6 @@ export default function Contact() {
     <Seo title="Contact" path="/contact" description="Email Charlton Smith at charlton@azoni.ai. A few lines is enough." />
     <div className="az-contact consult-container">
       <header className="az-contact-heading">
-        <p className="consult-eyebrow">Contact Charlton</p>
         <h1>Get in touch</h1>
         <p>Email is the quickest way to reach me. Tell me who you are and what you&rsquo;d like to talk about.</p>
       </header>

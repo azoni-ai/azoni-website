@@ -550,7 +550,7 @@ a.board-task-source:hover {
 
 .board-btn.primary {
   background: var(--accent-coral);
-  color: #18110e;
+  color: var(--on-accent, #18110e);
 }
 
 .board-btn.primary:hover:not(:disabled) {

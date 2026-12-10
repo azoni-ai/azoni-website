@@ -115,7 +115,7 @@ img {
   z-index: 2000;
   padding: 10px 16px;
   background: var(--accent-coral);
-  color: #18110e;
+  color: var(--on-accent, #18110e);
   border-radius: 999px;
   font-family: var(--font-body);
   font-weight: 600;

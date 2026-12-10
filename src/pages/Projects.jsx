@@ -23,8 +23,7 @@ export default function Projects() {
       <div className="projects-page">
         <div className="projects-page-inner">
           <header className="projects-page-header">
-            <p className="projects-eyebrow">Work</p>
-            <h1 className="projects-heading">Products I build and <span>run.</span></h1>
+            <h1 className="projects-heading">Products I build and run</h1>
             <p className="projects-tagline">I design, build and run the case-study products myself. Each case study covers what I built and the decisions behind it. The earlier work includes OLI Fitness, which I co-founded and led with a team of five.</p>
           </header>
 

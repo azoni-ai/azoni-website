@@ -90,7 +90,6 @@
   font-variation-settings: 'opsz' 96;
   color: var(--text-warm);
   letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
 }
 
 .commits-page-warm .commits-stat-label {
@@ -244,7 +243,6 @@
 
 .commits-page-warm .commit-item-ago {
   color: var(--text-warm-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .commits-page-warm .repo-dot {

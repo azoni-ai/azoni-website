@@ -32,7 +32,7 @@ export const services = [
     example: '/projects/fab-stats', exampleLabel: 'Explore FaB Stats',
     proof: [
       { name: 'FaB Stats', kind: 'My own product', to: '/projects/fab-stats', linkLabel: 'See the project',
-        text: 'Nobody wants to hand-enter matches after a long tournament day, so I built a Chrome extension that imports a whole tournament in one click. As of November 2026, FaB Stats has about 3,900 registered players and about 1.6 million matches.' },
+        text: 'Nobody wants to hand-enter matches after a long tournament day, so I built a Chrome extension that imports a whole tournament in one click. As of November 2026, FaB Stats has about 3,900 players and about 1.6 million matches.' },
       { name: 'Bench Only', kind: 'My own product', to: '/projects/bench-only', linkLabel: 'See the project',
         text: 'I was tired of fiddling with spreadsheets between sets, so I built an offline-first app that writes each session from your training history. OpenAI calls stay server-side behind Firebase auth, with spend tracked per user.' },
     ] },

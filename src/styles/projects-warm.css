@@ -17,7 +17,7 @@
 .projects-story-main:hover h3 { color: var(--accent-coral); }
 .projects-story-main:hover .work-preview-frame, .projects-story-main:hover .work-preview-architecture { border-color: var(--accent-coral); }
 .projects-story-description { color: var(--text-warm-soft); font-size: 15px; line-height: 1.7; margin-top: 12px; max-width: 54ch; }
-.projects-story-proof { color: var(--text-warm); font-size: 13px; line-height: 1.6; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.projects-story-proof { color: var(--text-warm); font-size: 13px; line-height: 1.6; margin-top: 12px; }
 .projects-story-links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 18px; min-height: 44px; }
 .projects-story-links > span { color: var(--text-warm-muted); font-size: 12px; }
 .projects-live-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; padding-block: 8px; color: var(--text-warm-soft); }

@@ -67,7 +67,7 @@
 }
 
 .live-tab.is-active {
-  color: #18110e;
+  color: var(--on-accent, #18110e);
   background: var(--accent-coral);
 }
 

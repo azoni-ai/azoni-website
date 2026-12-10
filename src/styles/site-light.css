@@ -1,0 +1,52 @@
+/* The public site's look. Public pages sit inside .consulting-site (Layout.jsx)
+   and the chat bubble is .assistant-widget; both read the shared tokens, so
+   setting them here restyles every page. /admin keeps the dark tokens from index.css. */
+.consulting-site, .assistant-widget {
+  --ground: #e2e9ea;
+  --ink: #0d2726;
+  --soft: #425b5a;
+  --run: #00694f;
+  --done: #9fb3b3;
+  --line: #c6d2d3;
+  --open: #f4f7f7;
+  --gutter: clamp(20px, 4.4vw, 64px);
+
+  --bg-warm: var(--ground); --bg-warm-card: #eef3f3; --bg-warm-hover: #d8e1e2;
+  --text-warm: var(--ink); --text-warm-soft: var(--soft); --text-warm-muted: var(--soft);
+  --border-warm: var(--line); --border-warm-strong: #aebdbe;
+  --accent-coral: var(--run); --accent-hover: #00543f; --on-accent: #fff;
+  --accent-amber: #7a5200; --accent-sage: #39694a;
+  --accent-primary: var(--run); --accent-subtle: rgba(0, 105, 79, .1);
+
+  --bg-primary: var(--ground); --bg-secondary: #eef3f3; --bg-card: #eef3f3; --bg-card-hover: #f4f7f7; --bg-elevated: #f4f7f7; --bg-hover: #d8e1e2;
+  --text-primary: var(--ink); --text-secondary: var(--soft); --text-muted: var(--soft);
+  --border-subtle: var(--line); --border-light: #aebdbe;
+  --success: #00694f; --warning: #7a5200; --error: #a3261b;
+
+  --font-body: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-display: var(--font-body); --font-serif: var(--font-body); --font-mono: var(--font-body);
+  font-family: var(--font-body);
+}
+/* Inner pages sit in a centred column; line the header and footer up with it. */
+.consulting-site:not(:has(.home)) { --gutter: max(clamp(20px, 4.4vw, 64px), calc((100vw - 1120px) / 2)); }
+html:has(.consulting-site), body:has(.consulting-site) { background: #e2e9ea; }
+.consulting-site :focus-visible { outline: 3px solid var(--run); outline-offset: 3px; }
+.consulting-site ::selection { background: var(--run); color: #fff; }
+
+.site-header { position: absolute; inset: 0 0 auto; z-index: 100; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding: 20px var(--gutter) 0; color: var(--ink); font-size: 1rem; }
+.site-name { font-weight: 600; padding-block: 8px; }
+.site-header nav { display: flex; gap: clamp(16px, 2vw, 26px); }
+.site-header nav a { padding-block: 8px; }
+.site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; text-decoration-color: var(--run); }
+
+.site-footer { padding: 44px var(--gutter) 96px; border-top: 1px solid var(--line); color: var(--ink); }
+.site-footer-reach { max-width: 34em; font-size: clamp(1.35rem, 2.1vw, 1.8rem); line-height: 1.35; letter-spacing: -.015em; }
+.site-footer-reach a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.site-footer-reach a:hover { text-decoration-thickness: 2px; }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 30px; font-size: .9375rem; color: var(--soft); }
+.site-footer-links > * { padding-block: 4px; }
+.site-footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+
+/* Labels read as plain text: no capitals, no tracking. */
+.consulting-site :is(.about-page .about-awards-heading, .commits-page-warm .commits-breadcrumb, .commits-page-warm .commits-stat-label, .commits-page-warm .commits-day-label, .live-eyebrow, .projects-eyebrow, .home-featured-eyebrow, .product-card-tag, .product-metric-label, .project-detail-eyebrow, .services-page .services-proof-name span, .consulting-chat .chat-eyebrow, .consulting-chat .chat-speaker, .blog-page-eyebrow, .blog-page-card-date, .secondary-page .secondary-eyebrow, .consult-eyebrow, .consult-experience-strip > p, .consult-work-art span, .commit-band-eyebrow, .commit-tile-label, .work-preview-kicker, .resume-eyebrow, .resume-section > h2) { text-transform: none; letter-spacing: 0; }
+.consulting-site :is(.consult-eyebrow, .projects-eyebrow, .project-detail-eyebrow, .secondary-eyebrow, .chat-eyebrow, .resume-eyebrow) { font-size: .9375rem; font-weight: 400; color: var(--soft); }

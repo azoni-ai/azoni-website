@@ -24,7 +24,6 @@ export default function About() {
         <div className="about-inner">
           <header className="about-hero">
             <div>
-              <p className="consult-eyebrow">About me</p>
               <h1>I’m Charlton Smith, a principal software engineer in the Seattle area.</h1>
               <p className="about-lede">I build and run AI products and the infrastructure behind them, both for a client and through Azoni.</p>
               <div className="consult-actions about-actions">
@@ -50,7 +49,7 @@ export default function About() {
           </header>
 
           <section className="about-editorial" aria-labelledby="about-story">
-            <div className="about-section-label"><p className="consult-eyebrow">How I got here</p><h2 id="about-story">It started with<br /> weekend hackathons.</h2></div>
+            <div className="about-section-label"><h2 id="about-story">It started with<br /> weekend hackathons.</h2></div>
             <div className="about-prose">
               <p>In college, I was at hackathons every weekend. I loved taking an idea, building it with a team, and getting it in front of people. <Link to="/projects/hashmaps">HashMaps</Link>, an auto-hashtag tool, took first place at the <span className="about-nowrap">T-Mobile</span> Big Data Hackathon. Those weekends led to co-founding OLI Fitness, where we built computer vision software to help people exercise and published <a href={CHI_PAPER} target="_blank" rel="noopener noreferrer" aria-label="an extended abstract at ACM CHI 2017 (opens in a new tab)">an extended abstract at ACM CHI 2017</a>.</p>
               <p>I went on to build internal tools at <span className="about-nowrap">T-Mobile</span>, complete my <strong>master’s in software engineering while working there</strong>, and develop test automation at Capital One. Over the last few years, I’ve spent much of my time deep in AI: retrieval, agents, and the software that makes them useful.</p>
@@ -59,7 +58,7 @@ export default function About() {
           </section>
 
           <section id="experience" className="about-editorial" aria-labelledby="about-experience">
-            <div className="about-section-label"><p className="consult-eyebrow">Experience</p><h2 id="about-experience">What I’ve worked on since 2016.</h2><Link to={resumePath} className="consult-text-link">Full resume <ArrowRight size={16} aria-hidden="true" /></Link></div>
+            <div className="about-section-label"><h2 id="about-experience">What I’ve worked on since 2016.</h2><Link to={resumePath} className="consult-text-link">Full resume <ArrowRight size={16} aria-hidden="true" /></Link></div>
             <ol className="about-experience-list">
               {experience.map(job => (
                 <li key={job.id}>
@@ -73,7 +72,7 @@ export default function About() {
           </section>
 
           <section className="about-editorial about-education-section" aria-labelledby="about-education">
-            <div className="about-section-label"><p className="consult-eyebrow">Education</p><h2 id="about-education">Education and awards</h2></div>
+            <div className="about-section-label"><h2 id="about-education">Education and awards</h2></div>
             <div>
               <div className="about-education">
                 {education.map(item => <div key={item.degree}><h3>{item.degree}</h3><p>{item.school} <span>· {item.year}</span></p>{item.note && <small>{keepNamesTogether(item.note)}</small>}</div>)}
@@ -93,7 +92,6 @@ export default function About() {
 
           <section className="about-closing" aria-labelledby="about-contact-title">
             <div>
-              <p className="consult-eyebrow">Next steps</p>
               <h2 id="about-contact-title">See the work, or get in touch.</h2>
               <p>The products I build and run are on the Work page, with notes on how I built them. If you have something in mind, email me.</p>
               <p className="about-closing-more">The <Link to={resumePath}>resume</Link> has the full history, and the <Link to="/services">consulting page</Link> explains how I work with clients.</p>
