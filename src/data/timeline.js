@@ -5,21 +5,14 @@
 // given; `end` runs to the last day of its month. No `end` means still running.
 //
 // Start dates, checked 2026-12-10:
-//   bumblejax       2024, from Charlton
 //   azoni-ai        azoni.ai registered 2025-01-17; first site commit 2025-01-27
 //   old-ways-today  first commit of github.com/azoni/oldwaystoday, 2025-04-17
 //   fab-stats       first commit of github.com/azoni/fab-stats, 2026-02-23
+//   bumblejax       Charlton's own commit history
 //   the rest        src/data/profile.js
 export const TIMELINE_START = 2016;
 
 export const timeline = [
-  {
-    id: 'bumblejax', name: 'BumbleJax', what: 'Online store for a Seattle print shop', start: [2024, 1],
-    fact: 'Storefront, checkout and shipping',
-    story: 'A Seattle print shop’s online store for museum-quality fine art prints. I built and maintain the platform it runs on, from the storefront and checkout to order emails, shipping labels and marketing integrations.',
-    link: { href: 'https://www.bumblejax.com/', label: 'Visit bumblejax.com' },
-    image: { src: '/images/home-bumblejax.jpg', alt: 'The BumbleJax storefront.', width: 1280, height: 538 },
-  },
   {
     id: 'azoni-ai', name: 'azoni.ai', what: 'The assistant and agents behind this site', start: [2025, 1, 17],
     fact: 'Try its assistant',
@@ -40,6 +33,13 @@ export const timeline = [
     link: { to: '/projects/fab-stats', label: 'How I built it' },
     // Cropped above the panels that list real players.
     image: { src: '/images/home-fabstats.jpg', alt: 'The FaB Stats home page.', width: 1280, height: 496 },
+  },
+  {
+    id: 'bumblejax', name: 'BumbleJax', what: 'Online store for a Seattle print shop', start: [2026, 8],
+    fact: 'I work on its platform',
+    story: 'A Seattle print shop’s online store for museum-quality fine art prints. I’m one of the engineers on the platform it runs on.',
+    link: { href: 'https://www.bumblejax.com/', label: 'Visit bumblejax.com' },
+    image: { src: '/images/home-bumblejax.jpg', alt: 'The BumbleJax storefront.', width: 1280, height: 538 },
   },
   {
     id: 'capital-one', name: 'Capital One', what: 'Senior software engineer', start: [2022, 11], end: [2023, 11],

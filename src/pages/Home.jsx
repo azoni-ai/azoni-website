@@ -24,7 +24,7 @@ export default function Home() {
     <div className="home">
       <header className="home-intro">
         <h1><span>I build software people use,</span> <span>and I keep it running.</span></h1>
-        <p>Principal software engineer in the Seattle area. Most of my work is in AI.</p>
+        <p>Principal software engineer in the Seattle area. I started using AI in 2024 and have rebuilt all my workflows around it.</p>
       </header>
 
       <Timeline />

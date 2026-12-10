@@ -30,9 +30,9 @@ test('a short intro, then the timeline with running work first', async () => {
   expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
   expect(container.querySelector('.home-intro img')).toBeNull();
   const names = [...container.querySelectorAll('.tl-row .tl-name b')].map(node => node.textContent);
-  expect(names).toEqual(['BumbleJax', 'azoni.ai', 'Old Ways Today', 'FaB Stats', 'Capital One', 'Dustbunny', 'T-Mobile', 'OLI Fitness']);
+  expect(names).toEqual(['azoni.ai', 'Old Ways Today', 'FaB Stats', 'BumbleJax', 'Capital One', 'Dustbunny', 'T-Mobile', 'OLI Fitness']);
   expect(container.querySelectorAll('.tl-row.is-running')).toHaveLength(4);
-  expect(container.querySelector('[data-id="bumblejax"] .tl-sr').textContent).toContain('since 2024, still running');
+  expect(container.querySelector('[data-id="bumblejax"] .tl-sr').textContent).toContain('since 2026, still running');
   expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
   expect(container.textContent).not.toMatch(/[éÉ]/);
 });
