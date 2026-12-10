@@ -222,3 +222,24 @@ test('streaming and non-streaming use the same consulting prompt and preserve SS
     global.fetch = async () => { throw new Error('Unexpected network access in chat tests'); };
   }
 });
+
+// The home page sends visitors here to ask about the work, so the assistant has
+// to know every product on it, with the same figures (src/data/timeline.js).
+test('the prompt covers every product on the home page and agrees with its figures', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const timeline = fs.readFileSync(path.join(__dirname, '../src/data/timeline.js'), 'utf8');
+  const prompt = core.buildSystemPrompt('professional', [], { intent: 'fabstats' });
+  const running = [...timeline.matchAll(/name: '([^']+)'.*start: \[[^\]]+\],$/gm)].map(([, name]) => name);
+  assert.deepEqual(running, ['BumbleJax', 'azoni.ai', 'Old Ways Today', 'FaB Stats']);
+  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Row Crew', 'Bench Only', 'EmbedRoute']) {
+    assert.ok(core.PRODUCT_FACTS.includes(`- ${name} (`) || core.PRODUCT_FACTS.includes(`- ${name}:`), `the assistant has no facts about ${name}`);
+  }
+  assert.ok(prompt.includes(core.PRODUCT_FACTS));
+  const [, matches, commits, withClaude] = timeline.match(/fabStatsProof = \{ matches: (\d+), commits: (\d+), withClaude: (\d+) \}/);
+  for (const n of [matches, commits, withClaude]) assert.ok(prompt.includes(Number(n).toLocaleString('en-US')), `${n} is on the home page but not in the prompt`);
+  const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
+  assert.ok(prompt.includes(`As of ${checked}`));
+  assert.match(prompt, /Do not say or guess whether it is the unnamed client/);
+  assert.match(prompt, /do not describe a typical or plausible workflow as Charlton's/);
+});

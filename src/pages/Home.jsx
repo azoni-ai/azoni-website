@@ -56,7 +56,7 @@ export default function Home() {
           <div>
             <dt>This site’s assistant</dt>
             <dd>
-              <p>It answers questions about me only from records I wrote or checked.</p>
+              <p>I told it to answer questions about me only from records I wrote or checked, and to say when it doesn’t know.</p>
               <p className="proof-links"><Link to="/chat">Ask it something</Link></p>
             </dd>
           </div>

@@ -23,7 +23,7 @@ export const timeline = [
   {
     id: 'azoni-ai', name: 'azoni.ai', what: 'The assistant and agents behind this site', start: [2025, 1, 17],
     fact: 'Try its assistant',
-    story: 'This site runs on the same agent stack as my other apps. The assistant answers questions about me only from records I wrote or checked, and every agent I run calls one shared, authenticated tool API.',
+    story: 'This site runs on the same agent stack as my other apps. The assistant is told to answer questions about me only from records I wrote or checked, and every agent I run calls one shared, authenticated tool API.',
     link: { to: '/projects/azoni-ai', label: 'How I built it' },
   },
   {
