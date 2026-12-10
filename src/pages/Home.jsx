@@ -49,15 +49,15 @@ export default function Home() {
           <div>
             <dt>Agent tool server</dt>
             <dd>
-              <p>My agents get their data from one server I wrote, so access and rate limits live in one place.</p>
+              <p>Since January 2026 my agents have got their data from one server I wrote, so access and rate limits live in one place.</p>
               <p className="proof-links"><Out href="https://github.com/azoni/azoni-mcp">Read the code</Out></p>
             </dd>
           </div>
           <div>
             <dt>This site’s assistant</dt>
             <dd>
-              <p>I told it to answer questions about me only from records I wrote or checked, and to say when it doesn’t know.</p>
-              <p className="proof-links"><Link to="/chat">Ask it something</Link></p>
+              <p>It went live in April 2025 and has searched my records with embeddings since January 2026. I told it to answer only from records I wrote or checked, and to say when it doesn’t know.</p>
+              <p className="proof-links"><Link to="/chat">Ask it something</Link><Out href="https://github.com/azoni-ai/azoni-website/commit/a11ce67">Read the first retrieval code</Out></p>
             </dd>
           </div>
         </dl>

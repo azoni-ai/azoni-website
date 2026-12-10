@@ -9,6 +9,9 @@
 //   old-ways-today  first commit of github.com/azoni/oldwaystoday, 2025-04-17
 //   fab-stats       first commit of github.com/azoni/fab-stats, 2026-02-23
 //   bumblejax       Charlton's own commit history
+//   first-ai-apps   file dates of the scripts (OpenSea 2024-12-06, Flashbots
+//                   2024-12-28, Solana 2025-01-10) and the GPT-4 app (2024-12-19);
+//                   the Discord README was published 2025-03-13
 //   the rest        src/data/profile.js
 export const TIMELINE_START = 2016;
 
@@ -40,6 +43,12 @@ export const timeline = [
     story: 'A Seattle print shop’s online store for museum-quality fine art prints. I’m one of the engineers on the platform it runs on.',
     link: { href: 'https://www.bumblejax.com/', label: 'Visit bumblejax.com' },
     image: { src: '/images/home-bumblejax.jpg', alt: 'The BumbleJax storefront.', width: 1280, height: 538 },
+  },
+  {
+    id: 'first-ai-apps', name: 'Crypto scripts and AI apps', what: 'Where my AI work started', start: [2024, 12, 6], end: [2025, 3],
+    fact: 'GPT-4 chat app in December 2024',
+    story: 'In December 2024 I was writing crypto scripts for OpenSea, Flashbots and Solana, and built a GPT-4 chat app in the same weeks. By March 2025 I had a Discord assistant that read my calendar, summarized files and remembered facts about people.',
+    link: { href: 'https://github.com/azoni/azoniAi-discord', label: 'What the Discord assistant did' },
   },
   {
     id: 'capital-one', name: 'Capital One', what: 'Senior software engineer', start: [2022, 11], end: [2023, 11],
