@@ -195,7 +195,7 @@ const PRODUCT_FACTS = `- How Charlton uses AI: Charlton started using AI in 2024
 - FaB Stats (fabstats.net): match tracking for the Flesh and Blood trading card game. Players log matches, compare matchup win rates and climb leaderboards. A Chrome extension imports a whole tournament in one click, and a Discord bot answers stats questions in community servers. Charlton designed, built and runs it alone. It was an empty template on February 23, 2026. As of December 10, 2026 it tracks 1,671,696 matches, and Claude co-authored 1,327 of its 1,415 commits, not counting merges. The commit history is public at github.com/azoni/fab-stats.
 - Old Ways Today (oldwaystoday.com): a guide to non-toxic household goods, started in April 2025. Its assistant answers from a curated knowledge base, and code checks every product link before it is shown.
 - azoni.ai: this site, started in January 2025, with this assistant and the agents behind it.
-- Agent tool server (github.com/azoni/azoni-mcp): the one authenticated, rate-limited server Charlton's agents get their data from. The code is public.
+- Agent tool server (github.com/azoni/azoni-mcp): a shared server Charlton's agents and apps call for data, with access keys and rate limits. The code is public.
 - Claude usage meter (github.com/azoni/claude-usage-meter): Charlton's free plugin for Claude Code and VS Code. It shows how much of a Claude plan has been used and when it resets.
 - Row Crew (rowcrew.netlify.app): a rowing tracker that adds everyone's meters into one shared lap of the planet, with photo-verified sessions.
 - Bench Only (benchpressonly.com): a strength training app that writes the program from the lifter's history and works offline.
