@@ -12,7 +12,8 @@
 
 .skyline { position: relative; flex: 1; min-height: 250px; margin-top: 12px; border-bottom: 2px solid var(--ground); cursor: crosshair; touch-action: pan-y; }
 .skyline.is-empty { cursor: auto; }
-.skyline svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Runs 2px past the block so no line of coral shows under the edge. */
+.skyline svg { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% + 2px); display: block; }
 .skyline path { fill: var(--ground); transform-origin: bottom; }
 .skyline-label { position: absolute; padding-left: 7px; font-size: .9375rem; font-weight: 500; line-height: 1; white-space: nowrap; transition: opacity .15s; }
 .skyline-label.is-left { translate: -100% 0; padding: 0 7px 0 0; }
