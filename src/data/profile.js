@@ -2,7 +2,7 @@ export const profile = {
   name: "Charlton Smith",
   photo: "/images/charlton-linkedin.jpg",
   businessName: "Azoni",
-  title: "Principal software engineer",
+  title: "Principal AI engineer",
   degree: "M.S. Software Engineering",
   location: "Seattle area, WA",
   email: "charlton@azoni.ai",

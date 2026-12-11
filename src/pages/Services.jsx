@@ -41,7 +41,7 @@ export default function Services() {
             <img src={profile.photo} alt="" width="56" height="56" decoding="async" />
             <div>
               <p className="services-byline-name">{profile.name}</p>
-              <p>Principal software engineer. Previously <span className="services-nowrap">T-Mobile</span> and Capital One, and co-founder of OLI Fitness.</p>
+              <p>Principal AI engineer. Previously <span className="services-nowrap">T-Mobile</span> and Capital One, and co-founder of OLI Fitness.</p>
               <p className="services-byline-links"><Link to="/about">About me</Link><Link to={resumePath}>Resume</Link></p>
             </div>
           </div>

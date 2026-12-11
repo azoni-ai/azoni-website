@@ -24,7 +24,7 @@ export default function About() {
         <div className="about-inner">
           <header className="about-hero">
             <div>
-              <h1>I’m Charlton Smith, a principal software engineer in the Seattle area.</h1>
+              <h1>I’m Charlton Smith, a principal AI engineer in the Seattle area.</h1>
               <p className="about-lede">I build and run AI products and the infrastructure behind them, both for a client and through Azoni.</p>
               <div className="consult-actions about-actions">
                 <Link to={bookingCta.to} className="consult-button">{bookingCta.label} <ArrowRight size={17} aria-hidden="true" /></Link>

@@ -1,61 +1,64 @@
 /* The public site's look. Public pages sit inside .consulting-site (Layout.jsx)
    and the chat bubble is .assistant-widget; both read the shared tokens, so
    setting them here restyles every page. /admin keeps the dark tokens from index.css.
-   --coral is for large areas; --link is the same colour, dark enough to read on white. */
+   --table is the green of the header, footer and card table. --dot is the brand coral,
+   for shapes; --link is the same colour, dark enough to read on white. */
 .consulting-site, .assistant-widget {
   --coral: #ff6a4a;
+  --dot: #ff5c3d;
+  --table: #0d3b2e; --table-ink: #f4efe0; --table-soft: #a9c8b6;
   --link: #b8320f;
   --ground: #fff;
-  --ink: #1a1614;
-  --soft: #625954;
-  --line: #e7e1dd;
-  --line-strong: #cbc2bd;
+  --ink: #16211b;
+  --soft: #55625b;
+  --line: #dde3df;
+  --line-strong: #bcc7c0;
   --gutter: clamp(20px, 5vw, 80px);
 
-  --bg-warm: var(--ground); --bg-warm-card: #faf7f5; --bg-warm-hover: #f2edea;
+  --bg-warm: var(--ground); --bg-warm-card: #f5f8f6; --bg-warm-hover: #e9efeb;
   --text-warm: var(--ink); --text-warm-soft: var(--soft); --text-warm-muted: var(--soft);
   --border-warm: var(--line); --border-warm-strong: var(--line-strong);
   --accent-coral: var(--link); --accent-hover: #96270a; --on-accent: #fff;
   --accent-amber: #7a5200; --accent-sage: #39694a;
   --accent-primary: var(--link); --accent-subtle: rgba(184, 50, 15, .08);
 
-  --bg-primary: var(--ground); --bg-secondary: #faf7f5; --bg-card: #faf7f5; --bg-card-hover: #f5f1ee; --bg-elevated: #f5f1ee; --bg-hover: #f2edea;
+  --bg-primary: var(--ground); --bg-secondary: #f5f8f6; --bg-card: #f5f8f6; --bg-card-hover: #edf2ef; --bg-elevated: #edf2ef; --bg-hover: #e9efeb;
   --text-primary: var(--ink); --text-secondary: var(--soft); --text-muted: var(--soft);
   --border-subtle: var(--line); --border-light: var(--line-strong);
   --success: #2c6b45; --warning: #7a5200; --error: #a3261b;
 
-  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-display: var(--font-body); --font-serif: var(--font-body); --font-mono: var(--font-body);
   font-family: var(--font-body);
 }
 /* Inner pages sit in a centred column; line the header and footer up with it. */
 .consulting-site:not(:has(.home)) { --gutter: max(clamp(20px, 5vw, 80px), calc((100vw - 1120px) / 2)); }
 html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
+/* Headlines are condensed and heavy, as on the home page. The resume keeps its own. */
+.consulting-site.consulting-site :is(h1, h2):not(.resume-page *) { font-stretch: 80%; font-weight: 700; letter-spacing: -.02em; }
 .consulting-site :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .consulting-site ::selection { background: var(--coral); color: #1d0f0b; }
 
-.site-header { position: absolute; inset: 0 0 auto; z-index: 100; display: flex; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding: 20px var(--gutter) 0; color: var(--ink); font-size: 1.0625rem; font-weight: 500; }
-.site-header .site-wordmark { align-items: baseline; font-family: 'Fraunces', Georgia, serif; font-weight: 600; line-height: 1.5; }
+.site-header { position: absolute; inset: 0 0 auto; z-index: 100; display: flex; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding: 16px var(--gutter) 14px; background: var(--table); color: var(--table-ink); font-size: 1.0625rem; font-weight: 500; }
+.site-header :focus-visible { outline-color: var(--table-ink); }
+.site-header .site-wordmark { color: inherit; align-items: baseline; font-family: 'Fraunces', Georgia, serif; font-weight: 600; line-height: 1.5; }
 .site-header .navbar-logo-dot { color: var(--coral); }
-.site-header .site-wordmark-caption { align-self: center; }
+.site-header .site-wordmark-caption { align-self: baseline; border-color: rgba(244, 239, 224, .35); color: var(--table-soft); }
 .site-header nav { display: flex; gap: clamp(13px, 2vw, 28px); }
 .site-header nav a { padding-block: 8px; }
 .site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; text-decoration-color: var(--coral); }
-/* On Home the header sits on the coral block. */
-.consulting-site:has(.home) .site-header { color: #1d0f0b; }
-.consulting-site:has(.home) .navbar-logo-dot { color: #fff; }
 .consulting-site:has(.home) .site-wordmark-caption { display: none; }
-.consulting-site:has(.home) .site-header nav a { text-decoration-color: currentColor; }
 @media (max-width: 620px) { .site-header { font-size: .9375rem; } .site-header .site-wordmark-caption { display: none; } }
 @media (max-width: 400px) { .site-header { gap: 12px; font-size: .875rem; } .site-header nav { gap: 11px; } .site-header .site-wordmark { font-size: 24px; } }
 
-.site-footer { padding: 44px var(--gutter) 96px; border-top: 1px solid var(--line); color: var(--ink); }
+.site-footer { padding: 44px var(--gutter) 96px; background: var(--table); color: var(--table-ink); }
 .site-footer-reach { max-width: 34em; font-size: clamp(1.35rem, 2.1vw, 1.8rem); line-height: 1.35; letter-spacing: -.015em; }
 .site-footer-reach a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 .site-footer-reach a:hover { text-decoration-thickness: 2px; }
-.site-footer-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 30px; font-size: .9375rem; color: var(--soft); }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 30px; font-size: .9375rem; color: var(--table-soft); }
+.site-footer :focus-visible { outline-color: var(--table-ink); }
 .site-footer-links > * { padding-block: 4px; }
-.site-footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
+.site-footer-links a:hover { color: var(--table-ink); text-decoration: underline; text-underline-offset: .25em; }
 
 /* Labels read as plain text: no capitals, no tracking. */
 .consulting-site :is(.about-page .about-awards-heading, .commits-page-warm .commits-breadcrumb, .commits-page-warm .commits-stat-label, .commits-page-warm .commits-day-label, .live-eyebrow, .projects-eyebrow, .home-featured-eyebrow, .product-card-tag, .product-metric-label, .project-detail-eyebrow, .services-page .services-proof-name span, .consulting-chat .chat-eyebrow, .consulting-chat .chat-speaker, .blog-page-eyebrow, .blog-page-card-date, .secondary-page .secondary-eyebrow, .consult-eyebrow, .consult-experience-strip > p, .consult-work-art span, .commit-band-eyebrow, .commit-tile-label, .work-preview-kicker, .resume-eyebrow, .resume-section > h2) { text-transform: none; letter-spacing: 0; }

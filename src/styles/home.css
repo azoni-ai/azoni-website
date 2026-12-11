@@ -1,75 +1,118 @@
-/* Home. The page's white edge is a year of commits, cut into the coral block at
-   the top; everything below it stays plain. Tokens come from site-light.css. */
-.home { font-size: 1.0625rem; line-height: 1.5; }
-.home h1, .home h2 { font-stretch: 88%; font-weight: 700; }
-.home h2 { font-size: clamp(1.75rem, 2.6vw, 2.3rem); line-height: 1.1; letter-spacing: -.025em; }
-.home h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; }
+/* Home. The projects are a hand of cards on a green table; below it, on white, the
+   dot in "azoni." repeats once for every day of GitHub activity. Tokens come from
+   site-light.css. */
+.home { --page: min(100vw, 1500px); font-size: 1.125rem; line-height: 1.45; }
+.home h1, .home h2, .home dd, .hand-name { font-stretch: 80%; font-weight: 700; }
+.home h2 { font-size: clamp(2rem, 2.8vw, 2.6rem); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+.home p a, .home-running li a > span:first-of-type { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.home p a:hover, .home-running li a:hover > span:first-of-type { text-decoration-color: var(--dot); text-decoration-thickness: 3px; }
+.home section:not(.home-top) { padding-inline: var(--gutter); }
 
-.home-top { display: flex; flex-direction: column; min-height: clamp(620px, calc(100svh - 120px), 900px); padding-top: clamp(104px, 15vh, 150px); background: var(--coral); color: #1d0f0b; }
-.home-top h1 { padding-inline: var(--gutter); font-size: clamp(2.35rem, 6.6vw, 6.1rem); line-height: .96; letter-spacing: -.035em; }
-.home-top h1 span { display: block; text-wrap: balance; }
-.home-who { padding: clamp(18px, 2.6vh, 26px) var(--gutter) 0; max-width: calc(35em + var(--gutter)); font-size: clamp(1.0625rem, 1.4vw, 1.2rem); }
+/* The table */
+.home-top { padding-top: clamp(104px, 13vh, 132px); background: var(--table); color: var(--table-ink); overflow: hidden; }
+.home-top h1 { padding-inline: 20px; font-size: min(5.4vw, 6.4rem); line-height: .98; letter-spacing: -.025em; text-align: center; text-wrap: balance; }
+.home-who { max-width: 80ch; margin: 18px auto 0; padding-inline: 20px; color: var(--table-soft); text-align: center; text-wrap: balance; }
 
-.skyline { position: relative; flex: 1; min-height: 250px; margin-top: 12px; border-bottom: 2px solid var(--ground); cursor: crosshair; touch-action: pan-y; }
-.skyline.is-empty { cursor: auto; }
-/* Runs 2px past the block so no line of coral shows under the edge. */
-.skyline svg { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% + 2px); display: block; }
-.skyline path { fill: var(--ground); transform-origin: bottom; }
-.skyline-label { position: absolute; padding-left: 7px; font-size: .9375rem; font-weight: 500; line-height: 1; white-space: nowrap; transition: opacity .15s; }
-.skyline-label.is-left { translate: -100% 0; padding: 0 7px 0 0; }
-.skyline-label i { position: absolute; left: 0; bottom: 0; translate: 0 calc(100% - 14px); width: 1px; padding-top: 14px; box-sizing: content-box; background: currentColor; }
-.skyline-label.is-left i { left: auto; right: 0; }
-.is-reading .skyline-label { opacity: 0; }
-.skyline-day { position: absolute; inset-block: 0; padding: 2px 10px; border-left: 1px solid currentColor; line-height: 1.3; font-size: .9375rem; white-space: nowrap; pointer-events: none; }
-.skyline-day.is-left { translate: -100% 0; border: 0; border-right: 1px solid currentColor; text-align: right; }
-.skyline-day b { display: block; font-size: 1.15rem; font-weight: 650; }
-.skyline-months { position: relative; height: 34px; margin: 0; padding: 0; list-style: none; overflow: hidden; font-size: .875rem; color: var(--soft); background: var(--ground); }
-.skyline-months li { position: absolute; top: 0; padding: 9px 0 0 6px; line-height: 1; }
-.skyline-months li::before { content: ""; position: absolute; left: 0; top: 0; height: 20px; border-left: 1px solid var(--line-strong); }
+/* Everything inside the hand is sized in em, so it scales with the window as one piece. */
+.hand { position: relative; height: 39.2em; margin: 30px 0 0; padding: 0; list-style: none; font-size: clamp(12.5px, 1.111vw, 20px); line-height: 1.32; }
+.hand li { --angle: calc(var(--turn) * 6.7deg); position: absolute; left: 50%; top: 3.6em; z-index: var(--lift); width: 18.25em; margin-left: -9.125em; transform: rotate(var(--angle)); transform-origin: 50% 93.75em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.hand li.is-middle { transform: translateY(-1.4em); }
+.hand li:hover, .hand li:focus-within { z-index: 20; transform: rotate(var(--angle)) translateY(-2.75em); }
+.hand li.is-middle:hover, .hand li.is-middle:focus-within { transform: translateY(-2.9em); }
+.hand-card { display: flex; flex-direction: column; height: 26.9em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
+.hand-card svg { display: block; width: 100%; border-radius: .56em; }
+.hand-name { padding: .08em .24em .4em; font-size: 1.5em; line-height: 1.05; letter-spacing: -.01em; }
+.hand-line { padding: .75em .375em 0; }
+.hand-fact { margin-top: auto; padding: 0 .35em .25em; font-size: 1.06em; font-stretch: 85%; font-weight: 700; }
+/* Cards on the right show their right edge, so their words sit there. */
+.is-right :is(.hand-name, .hand-fact) { text-align: right; }
+.hand-card:focus-visible { outline: 3px solid var(--table-ink); outline-offset: 3px; }
 
-.home-github { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px clamp(40px, 6vw, 96px); align-items: end; padding: 36px var(--gutter) 0; }
-.home-github dl { display: grid; grid-template-columns: repeat(4, auto); gap: 24px clamp(28px, 3.4vw, 52px); margin: 0; }
-.home-github dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.home-github dd { margin: 0; min-width: 2ch; font-size: clamp(2.1rem, 3.4vw, 3rem); font-weight: 650; font-stretch: 88%; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.home-github dt { margin-top: 7px; font-size: .9375rem; line-height: 1.3; color: var(--soft); }
-.home-github p { max-width: 38em; font-size: 1rem; color: var(--soft); }
+/* The year */
+.home-github { padding-top: clamp(64px, 10vh, 100px); }
+.github-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px clamp(36px, 4vw, 64px); align-items: end; }
+.home-wordmark { margin-left: -.04em; font: 600 min(21vw, 19.5rem)/.8 'Fraunces', Georgia, serif; letter-spacing: -.045em; }
+.home-wordmark b { font-weight: 600; color: var(--dot); }
+.github-intro h2 + p { margin-top: 12px; max-width: 46ch; color: var(--soft); }
+.home-github dl { display: flex; flex-wrap: wrap; gap: 8px clamp(22px, 2.4vw, 36px); margin: 26px 0 0; }
+.home-github dl > div { display: flex; align-items: baseline; gap: 8px; }
+.home-github dt { order: 2; color: var(--soft); }
+.home-github dd { margin: 0; min-width: 1.4ch; font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; }
+.home-github dl + p { margin-top: 10px; color: var(--soft); }
 
-.home-links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 8px; }
-.home p a, .work-item span { color: var(--link); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-.home p a:hover, .work-item:hover span { text-decoration-thickness: 2px; }
+.dots { position: relative; margin-top: clamp(48px, 7vh, 72px); }
+.dots svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.dots-space { margin-top: clamp(48px, 7vh, 72px); aspect-ratio: 1296 / 697; }
+.dots-catch { fill: none; pointer-events: all; }
+.dot { fill: var(--dot); mix-blend-mode: multiply; transform-box: fill-box; transform-origin: center; }
+.dot.is-none { fill: #c3ccc6; }
+.dot-ahead { fill: none; stroke: #c3ccc6; }
+.dot-ring { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+.dots text { font: 500 16px var(--font-body); fill: var(--ink); }
+.dots .dots-total { font-weight: 400; fill: var(--soft); }
+.dots-first rect { stroke: var(--ground); stroke-width: 2.5; }
+.dots .dots-first text { font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--ground); stroke-width: 5px; stroke-linejoin: round; }
+.dots-read { position: absolute; z-index: 2; padding: 8px 13px 9px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 1rem; line-height: 1.3; white-space: nowrap; pointer-events: none; translate: -50% calc(-100% - 10px); }
+.dots-read b { display: block; font-weight: 700; }
+.dots-read.is-start { translate: -14px calc(-100% - 10px); }
+.dots-read.is-end { translate: calc(-100% + 14px) calc(-100% - 10px); }
+.dots-tall, .dots-key { display: none; }
 
-.home-work, .home-ai, .home-before { padding: clamp(72px, 11vh, 120px) var(--gutter) 0; }
-.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 44px); margin-top: 28px; }
-.work-item { display: block; }
-.work-item:first-child { grid-column: 1 / -1; }
-.work-item img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
-.work-item h3 { margin-top: 18px; }
-.work-item p { max-width: 37em; margin: 5px 0 6px; color: var(--soft); }
-.home-more { margin-top: 48px; }
+/* The rest of the page: a heading on the left, its content on the right. */
+.home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(28px, 4vw, 56px); }
+.home-ai, .home-running, .home-before { padding-top: clamp(84px, 14vh, 140px); }
+.home-ai > div p { margin-top: 12px; max-width: 34ch; color: var(--soft); }
+.home-ai ol { display: grid; gap: 28px; margin: 6px 0 0; padding: 0; list-style: none; }
+.home-ai li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 2px 20px; }
+.home-ai h3 { font-size: inherit; font-weight: 700; line-height: inherit; }
+.home-ai li p { max-width: 56ch; }
+.home-running ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(20px, 2.4vw, 32px); margin: 28px 0 32px; padding: 0; list-style: none; }
+.home-running img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 481; object-fit: cover; object-position: top; margin-bottom: 12px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20, 32, 26, .14); }
+.home-running li a { font-weight: 600; }
+.home-before { padding-bottom: clamp(84px, 14vh, 140px); }
+.home-before p:first-child { max-width: 62ch; margin-top: 4px; }
+.home-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 18px; }
 
-.home-before { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px clamp(24px, 3vw, 44px); align-items: start; }
-.home-ai ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 44px clamp(24px, 3vw, 44px); margin: 28px 0 0; padding: 0; list-style: none; }
-.home-ai li p:not(.home-links), .home-before p:not(.home-links) { max-width: 36em; margin-top: 5px; }
-.home-before { padding-bottom: clamp(72px, 11vh, 120px); }
-.home-before p:not(.home-links) { margin-top: 0; }
-
-/* The one page-load movement: the year rises into place when GitHub answers. */
+/* Two movements, each once: the hand is dealt, and the dots arrive in date order. */
 @media (prefers-reduced-motion: no-preference) {
-  .skyline path { animation: skyline-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
-  .skyline-label { animation: skyline-show .4s .75s both; }
-  @keyframes skyline-rise { from { transform: scaleY(0); } }
-  @keyframes skyline-show { from { opacity: 0; } }
+  .hand li { animation: deal .7s calc((var(--turn) + 3) * 45ms) cubic-bezier(.2, .85, .25, 1) backwards; }
+  @keyframes deal { from { transform: translateY(5em) rotate(0deg); opacity: 0; } 45% { opacity: 1; } }
+  .is-seen .dot { animation: dot-in .34s calc(var(--i) * 3.2ms) cubic-bezier(.3, 1.5, .6, 1) backwards; }
+  @keyframes dot-in { from { transform: scale(0); } }
 }
+@media (prefers-reduced-motion: reduce) { .hand li { transition: none; } }
 
-@media (max-width: 1060px) {
-  .home-github { grid-template-columns: 1fr; }
-  .home-github dl { justify-content: start; }
+@media (max-width: 1100px) {
+  .github-intro { grid-template-columns: 1fr; gap: 28px; }
+  .home-wordmark { font-size: 30vw; }
 }
+@media (max-width: 900px) {
+  .home { font-size: 1.0625rem; }
+  .home-top { padding-top: 92px; }
+  .home-top h1 { padding-inline: var(--gutter); font-size: min(12.4vw, 4.6rem); text-align: left; }
+  .home-who { margin: 14px 0 0; padding-inline: var(--gutter); text-align: left; text-wrap: wrap; }
+  .hand { display: flex; gap: 14px; height: auto; margin-top: 18px; padding: 10px var(--gutter) 44px; font-size: 15.5px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .hand::-webkit-scrollbar { display: none; }
+  .hand li, .hand li:is(.is-middle, :hover, :focus-within), .hand li.is-middle:is(:hover, :focus-within) { position: static; flex: 0 0 17.4em; width: 17.4em; margin: 0; transform: none; scroll-snap-align: start; }
+  .hand li { order: calc(0 - var(--lift)); }
+  .is-right :is(.hand-name, .hand-fact) { text-align: left; }
+  .hand-card { height: 26em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 .7em 1.4em -.5em rgba(0, 0, 0, .5); }
+  .home-split { grid-template-columns: 1fr; gap: 22px; }
+}
+/* Narrow screens turn the chart on its side: months across, days down. */
+@media (max-width: 1000px) { .dots text, .dots .dots-first text { font-size: 20px; font-stretch: 78%; } }
 @media (max-width: 760px) {
-  .home-top { min-height: 0; }
-  .skyline { flex: none; height: 230px; min-height: 0; margin-top: 24px; }
-  .skyline-months li:nth-child(even) { display: none; }
-  .home-github dl { grid-template-columns: repeat(2, auto); gap: 20px 44px; }
-  .work-grid, .home-before { grid-template-columns: 1fr; }
-  .work-grid { gap: 40px; }
+  .dots-wide { display: none; }
+  .dots-tall { display: block; max-width: 480px; }
+  .dots-tall text { font-size: 13px; font-stretch: 100%; }
+  .dots-space { max-width: 480px; aspect-ratio: 350 / 506; }
+  .dots-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 18px 0 0; padding: 0; list-style: none; font-size: .9375rem; }
+  .dots-key i { display: inline-block; width: 11px; height: 16px; margin-right: 8px; border-radius: 2.5px; vertical-align: -2px; rotate: -9deg; }
+}
+@media (max-width: 620px) {
+  .home-wordmark { font-size: 36vw; }
+  .home-github dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 32px; }
+  .home-github dd { font-size: 1.7rem; }
+  .home-ai li { grid-template-columns: 1fr; }
+  .home-running ul { grid-template-columns: 1fr; gap: 30px; }
 }

@@ -186,7 +186,7 @@ async function getKnowledgeChunks() {
 // business identity separate from retrieved text and generated activity logs.
 // The same facts the site states (profile.js, consulting.js, About), naming
 // Charlton rather than assuming pronouns.
-const CONSULTING_FACTS = `Charlton Smith is a principal software engineer in the Seattle area who builds and runs AI products and the infrastructure behind them. Charlton works with a client as a principal software engineer with a strong focus on AI. The current client is unnamed; do not infer or disclose its identity. Charlton has also built and run independent products since late 2023, including AI agents, retrieval systems and web applications, and formed Azoni LLC in 2026. Through Azoni, Charlton offers software and AI consulting: AI and workflow automation, software for businesses, and hands-on engineering help. Charlton's path includes weekly hackathons during college, co-founding OLI Fitness, earning a master's degree while working at T-Mobile, where Charlton built internal tools, developing test automation at Capital One, and spending recent years deeply focused on AI. Do not invent hackathon awards, exact dates, or academic details beyond the supplied records. Contact: charlton@azoni.ai. A simple email is welcome; no specific subject line or project brief is required. Rates, start dates, capacity, and engagement terms are not published and must be discussed directly with Charlton.`;
+const CONSULTING_FACTS = `Charlton Smith is a principal AI engineer in the Seattle area who builds and runs AI products and the infrastructure behind them. Charlton works with a client as a principal software engineer with a strong focus on AI. The current client is unnamed; do not infer or disclose its identity. Charlton has also built and run independent products since late 2023, including AI agents, retrieval systems and web applications, and formed Azoni LLC in 2026. Through Azoni, Charlton offers software and AI consulting: AI and workflow automation, software for businesses, and hands-on engineering help. Charlton's path includes weekly hackathons during college, co-founding OLI Fitness, earning a master's degree while working at T-Mobile, where Charlton built internal tools, developing test automation at Capital One, and spending recent years deeply focused on AI. Do not invent hackathon awards, exact dates, or academic details beyond the supplied records. Contact: charlton@azoni.ai. A simple email is welcome; no specific subject line or project brief is required. Rates, start dates, capacity, and engagement terms are not published and must be discussed directly with Charlton.`;
 
 // What the site says about each product, so the assistant can always answer for
 // the work on the home page. The figures come from src/data/timeline.js;
@@ -294,7 +294,7 @@ function buildLocalFallbackAnswer(query, intent) {
     return 'Examples of Charlton\'s own products include FaB Stats, Old Ways Today, Row Crew, and EmbedRoute. They show AI infrastructure, full-stack product development, and practical workflow design. These are Charlton\'s own products, not claims about client deliverables. Explore selected work at azoni.ai/projects.';
   }
   if (intent?.intent === 'skills' || intent?.intent === 'experience') {
-    return 'Charlton is a principal software engineer with a strong focus on AI. Documented work spans React, JavaScript/TypeScript, Python, APIs, cloud infrastructure, and AI products. More background is at azoni.ai/about and azoni.ai/resume. A detailed answer is temporarily unavailable; specific responsibilities or project fit are best discussed directly.';
+    return 'Charlton is a principal AI engineer. Documented work spans React, JavaScript/TypeScript, Python, APIs, cloud infrastructure, and AI products. More background is at azoni.ai/about and azoni.ai/resume. A detailed answer is temporarily unavailable; specific responsibilities or project fit are best discussed directly.';
   }
   if (['fitness', 'activity', 'fabstats', 'rowcrew', 'spellbrigade', 'moltbook', 'oldways'].includes(intent?.intent)) {
     return 'Live app data is temporarily unavailable, so I cannot verify current numbers. You can explore Charlton\'s products at azoni.ai/projects or ask again later.';
@@ -302,7 +302,7 @@ function buildLocalFallbackAnswer(query, intent) {
   if (intent?.intent === 'agents') {
     return 'This assistant uses curated background and project notes to answer questions about Charlton\'s work. Some questions can also use live data from Charlton\'s apps. A detailed response is temporarily unavailable.';
   }
-  return 'Charlton Smith is a principal software engineer who builds and runs AI products. A detailed answer is temporarily unavailable, and I do not have enough verified information to answer that specific question. ' + contact;
+  return 'Charlton Smith is a principal AI engineer who builds and runs AI products. A detailed answer is temporarily unavailable, and I do not have enough verified information to answer that specific question. ' + contact;
 }
 
 // ============ MESSAGE HELPERS ============
