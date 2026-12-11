@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client';
 import fs from 'fs';
 import path from 'path';
 import Home from './Home';
-import { placeLabels, skylinePath } from '../components/home/CommitSkyline';
-import { fabStatsProof, timeline } from '../data/timeline';
+import { cardArt } from '../components/home/cardArt';
+import { monthRows } from '../components/home/YearOfDots';
+import { fabStatsProof, hand, running, timeline } from '../data/timeline';
 import { GITHUB_STATS_URL } from '../utils/githubTelemetry';
 
 jest.mock('react-router-dom', () => ({ Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a> }), { virtual: true });
@@ -40,11 +41,12 @@ test('GitHub activity is on the home page: a year of days and all four totals', 
   await renderHome(answers(stats));
   expect(global.fetch).toHaveBeenCalledWith(GITHUB_STATS_URL);
   expect([...container.querySelectorAll('.home-github dd')].map(node => node.textContent)).toEqual(['36', '273', '469', '6,453']);
-  expect([...container.querySelectorAll('.home-github dt')].map(node => node.textContent)).toEqual(['contributions today', 'past 7 days', 'this month', 'in 2026']);
-  const chart = container.querySelector('.home-top .skyline svg');
-  expect(chart.getAttribute('viewBox')).toBe('0 0 365 100');
-  expect(chart.getAttribute('aria-label')).toBe('GitHub contributions per day, December 11, 2025 to December 10, 2026. The busiest day was March 21, 2026, with 90 contributions.');
-  expect(container.querySelector('.home-github').textContent).toContain('Claude Code is tagged on 87 of 202 recent commits I sampled');
+  expect([...container.querySelectorAll('.home-github dt')].map(node => node.textContent)).toEqual(['today', 'past 7 days', 'this month', 'in 2026']);
+  const chart = container.querySelector('.home-github .dots-wide svg');
+  expect(chart.querySelectorAll('.dot')).toHaveLength(344);
+  expect([...chart.querySelectorAll('.dots-first text')].map(node => node.textContent)).toEqual(['Tool server', 'FaB Stats', 'Usage meter']);
+  expect(chart.getAttribute('aria-label')).toBe('GitHub contributions per day, January 1, 2026 to December 10, 2026. The busiest day was March 21, 2026, with 90 contributions.');
+  expect(container.querySelector('.home-ai').textContent).toContain('Claude Code is tagged on 87 of 202 recent commits I sampled');
   expect(container.querySelector('.home-github a[href="/live?view=commits"]')).not.toBeNull();
 });
 
@@ -54,39 +56,50 @@ test('missing numbers are never shown as zero, and the page still reads without 
   act(() => root.unmount()); container.remove();
   await renderHome(() => Promise.reject(new Error('Offline')));
   expect(container.querySelectorAll('[aria-label="Unavailable"]')).toHaveLength(4);
-  expect(container.querySelector('.skyline svg')).toBeNull();
+  expect(container.querySelector('.dots svg')).toBeNull();
   expect(container.querySelector('.home-github').textContent).toContain('GitHub isn’t answering right now');
   act(() => root.unmount()); container.remove();
   await renderHome(answers({ ...stats, dailyContributions: null }));
-  expect(container.querySelector('.skyline svg')).toBeNull();
+  expect(container.querySelector('.dots svg')).toBeNull();
   expect(container.querySelector('.home-github dd').textContent).toBe('36');
 });
 
-test('the chart has one step per day, and labels sit above the days they cover', () => {
-  const path365 = skylinePath(counts);
-  expect(path365.match(/H/g)).toHaveLength(365);
-  expect(path365.endsWith('H365V100Z')).toBe(true);
-  const daily = { from: '2025-12-11', counts };
-  const height = 400;
-  const labels = placeLabels(daily, 1440, height);
-  expect(labels.map(({ label }) => label)).toEqual(['Agent tool server', 'FaB Stats', 'Claude usage meter']);
-  const dayWidth = 1440 / 365;
-  labels.forEach(({ start, end, bottom }) => {
-    const covered = counts.slice(Math.floor(start / dayWidth), Math.ceil(end / dayWidth));
-    expect(bottom).toBeGreaterThan((Math.max(...covered) / 90) * 0.86 * height);
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeLessThanOrEqual(1440);
-  });
-  // Labels older than a year drop off.
-  expect(placeLabels({ from: '2026-06-01', counts }, 1440, height).map(({ label }) => label)).toEqual(['Claude usage meter']);
+test('the dots cover the last twelve calendar months, one per day', () => {
+  const rows = monthRows({ from: '2025-12-11', counts });
+  expect(rows).toHaveLength(12);
+  expect(rows[0].name).toBe('January');
+  expect(rows.map(({ days }) => days.length)).toEqual([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 10]);
+  // December 2025 is left out, so December means the current one.
+  expect(rows[11].days[0].iso).toBe('2026-12-01');
+  const march21 = rows[2].days[20];
+  expect([march21.iso, march21.count]).toEqual(['2026-03-21', 90]);
+  rows.forEach(({ days, total }) => expect(total).toBe(days.reduce((sum, { count }) => sum + count, 0)));
 });
 
-test('the intro, the work and its screenshots', async () => {
+test('pointing at a day shows its count', async () => {
+  await renderHome(answers(stats));
+  const svg = container.querySelector('.dots-wide svg');
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1296, height: 697 });
+  // February is the second row, and the 23rd is the 23rd column.
+  act(() => { svg.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 116 + 22 * 36.2, clientY: 46 + 55 })); });
+  expect(container.querySelector('.dots-read').textContent).toContain('4 contributions');
+  expect(container.querySelector('.dots-read').textContent).toContain('Monday, February 23');
+  expect(container.querySelector('.dots-read').textContent).toContain('First commit of FaB Stats');
+});
+
+test('the intro, the hand of projects and the screenshots', async () => {
   await renderHome();
   expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
   expect(container.querySelector('.home-top img')).toBeNull();
-  expect([...container.querySelectorAll('.work-item h3')].map(node => node.textContent)).toEqual(['FaB Stats', 'Old Ways Today', 'BumbleJax']);
-  timeline.filter(entry => entry.image).forEach(entry => expect(fs.existsSync(path.join(process.cwd(), 'public', entry.image.src))).toBe(true));
+  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(hand.map(({ name }) => name));
+  hand.forEach(({ art, fact, to, href }) => {
+    expect(cardArt[art]).toBeDefined();
+    expect(Boolean(fact)).toBe(art !== 'fab-stats');
+    expect(Boolean(to) !== Boolean(href)).toBe(true);
+  });
+  expect(container.querySelector('.is-middle .hand-fact').textContent).toBe('1,671,696 matches');
+  expect([...container.querySelectorAll('.home-running img')].map(node => node.getAttribute('src'))).toEqual(running.map(({ image }) => image));
+  running.forEach(({ image }) => expect(fs.existsSync(path.join(process.cwd(), 'public', image))).toBe(true));
   expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
   expect(container.textContent).not.toMatch(/[éÉ]/);
 });
@@ -95,7 +108,7 @@ test('every AI claim links to something a visitor can open', async () => {
   await renderHome();
   const entries = [...container.querySelectorAll('.home-ai li')];
   expect(entries.map(entry => entry.querySelector('h3').textContent)).toEqual(['December 2024', 'April 2025', 'January 2026', 'February 2026', 'November 2026']);
-  entries.forEach(entry => expect(entry.querySelector('.home-links a')).not.toBeNull());
+  entries.forEach(entry => expect(entry.querySelector('a')).not.toBeNull());
   expect(entries[3].textContent).toContain('Claude co-authored 1,327 of its 1,415 commits');
   expect(fabStatsProof.withClaude).toBeLessThanOrEqual(fabStatsProof.commits);
   expect(container.textContent).not.toMatch(/\bbest\b|leading|world-class|expert/i);

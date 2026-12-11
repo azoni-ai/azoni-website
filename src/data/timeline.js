@@ -33,12 +33,37 @@ export const timeline = [
   },
 ];
 
-// Labels on the contribution chart: each is the first commit of a public repo.
+// The hand of cards at the top of the home page, left to right. The middle card
+// sits on top and leads on phones. `art` picks the picture in cardArt.jsx;
+// `table` and `ink` are the card's colours.
+export const hand = [
+  { art: 'usage-meter', name: 'Usage meter', line: 'A plugin that shows how much of your Claude plan you’ve used, and when it resets.', fact: 'Free to install', href: 'https://github.com/azoni/claude-usage-meter', table: '#7a2415', ink: '#ffe7dc' },
+  { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time.', fact: 'Works with no signal', to: '/projects/bench-only', table: '#22281a', ink: '#f3f7dc' },
+  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an assistant.', fact: 'Code checks every link', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
+  { art: 'fab-stats', name: 'FaB Stats', line: 'Match tracking for Flesh and Blood. Import a whole tournament in one click.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
+  { art: 'bumblejax', name: 'BumbleJax', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
+  { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet.', fact: '40,075 km to go round', to: '/projects/row-crew', table: '#123a66', ink: '#ffffff' },
+  { art: 'tool-server', name: 'Tool server', line: 'The one server my agents get their data from, with access and rate limits.', fact: 'The code is public', href: 'https://github.com/azoni/azoni-mcp', table: '#33269f', ink: '#ffffff' },
+];
+
+// The small cards among the dots: the first commit of a public repo, in the
+// colour of that project's card.
 //   github.com/azoni/azoni-mcp, fab-stats, claude-usage-meter
 export const firstCommits = [
-  { date: '2026-01-28', label: 'Agent tool server', side: 'left' },
-  { date: '2026-02-23', label: 'FaB Stats' },
-  { date: '2026-11-03', label: 'Claude usage meter', side: 'left' },
+  { date: '2026-01-28', art: 'tool-server' },
+  { date: '2026-02-23', art: 'fab-stats' },
+  { date: '2026-11-03', art: 'usage-meter' },
+].map(({ date, art }) => {
+  const { name, table } = hand.find((card) => card.art === art);
+  return { date, name, color: table };
+});
+
+// Screenshots of the running sites, each cropped above anything that names a player.
+export const running = [
+  { site: 'fabstats.net', href: 'https://www.fabstats.net', image: '/images/home-fabstats.jpg', alt: 'The FaB Stats home page, showing 3,976 players and 1.7 million matches.' },
+  { site: 'oldwaystoday.com', href: 'https://oldwaystoday.com', image: '/images/home-oldways.jpg', alt: 'The Old Ways Today home page, with a box to ask its assistant.' },
+  { site: 'bumblejax.com', href: 'https://www.bumblejax.com/', image: '/images/home-bumblejax.jpg', alt: 'The BumbleJax storefront.' },
+  { site: 'embedroute.com', href: 'https://www.embedroute.com', image: '/images/home-embedroute.jpg', alt: 'The EmbedRoute home page. It offers one endpoint for every embedding model.' },
 ];
 
 // What the AI section states, as of PROOF_CHECKED.
