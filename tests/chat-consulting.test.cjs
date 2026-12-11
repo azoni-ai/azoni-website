@@ -231,7 +231,7 @@ test('the prompt covers every product on the home page and agrees with its figur
   const timeline = fs.readFileSync(path.join(__dirname, '../src/data/timeline.js'), 'utf8');
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'fabstats' });
   const running = [...timeline.matchAll(/name: '([^']+)'.*start: \[[^\]]+\],$/gm)].map(([, name]) => name);
-  assert.deepEqual(running, ['azoni.ai', 'Old Ways Today', 'FaB Stats', 'BumbleJax']);
+  assert.deepEqual(running, ['FaB Stats', 'Old Ways Today', 'BumbleJax', 'azoni.ai']);
   for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Row Crew', 'Bench Only', 'EmbedRoute']) {
     assert.ok(core.PRODUCT_FACTS.includes(`- ${name} (`) || core.PRODUCT_FACTS.includes(`- ${name}:`), `the assistant has no facts about ${name}`);
   }

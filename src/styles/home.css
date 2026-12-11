@@ -1,0 +1,74 @@
+/* Home. The page's white edge is a year of commits, cut into the coral block at
+   the top; everything below it stays plain. Tokens come from site-light.css. */
+.home { font-size: 1.0625rem; line-height: 1.5; }
+.home h1, .home h2 { font-stretch: 88%; font-weight: 700; }
+.home h2 { font-size: clamp(1.75rem, 2.6vw, 2.3rem); line-height: 1.1; letter-spacing: -.025em; }
+.home h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; }
+
+.home-top { display: flex; flex-direction: column; min-height: clamp(620px, calc(100svh - 120px), 900px); padding-top: clamp(104px, 15vh, 150px); background: var(--coral); color: #1d0f0b; }
+.home-top h1 { padding-inline: var(--gutter); font-size: clamp(2.35rem, 6.6vw, 6.1rem); line-height: .96; letter-spacing: -.035em; }
+.home-top h1 span { display: block; text-wrap: balance; }
+.home-who { padding: clamp(18px, 2.6vh, 26px) var(--gutter) 0; max-width: calc(35em + var(--gutter)); font-size: clamp(1.0625rem, 1.4vw, 1.2rem); }
+
+.skyline { position: relative; flex: 1; min-height: 250px; margin-top: 12px; border-bottom: 2px solid var(--ground); cursor: crosshair; touch-action: pan-y; }
+.skyline.is-empty { cursor: auto; }
+.skyline svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.skyline path { fill: var(--ground); transform-origin: bottom; }
+.skyline-label { position: absolute; padding-left: 7px; font-size: .9375rem; font-weight: 500; line-height: 1; white-space: nowrap; transition: opacity .15s; }
+.skyline-label.is-left { translate: -100% 0; padding: 0 7px 0 0; }
+.skyline-label i { position: absolute; left: 0; bottom: 0; translate: 0 calc(100% - 14px); width: 1px; padding-top: 14px; box-sizing: content-box; background: currentColor; }
+.skyline-label.is-left i { left: auto; right: 0; }
+.is-reading .skyline-label { opacity: 0; }
+.skyline-day { position: absolute; inset-block: 0; padding: 2px 10px; border-left: 1px solid currentColor; line-height: 1.3; font-size: .9375rem; white-space: nowrap; pointer-events: none; }
+.skyline-day.is-left { translate: -100% 0; border: 0; border-right: 1px solid currentColor; text-align: right; }
+.skyline-day b { display: block; font-size: 1.15rem; font-weight: 650; }
+.skyline-months { position: relative; height: 34px; margin: 0; padding: 0; list-style: none; overflow: hidden; font-size: .875rem; color: var(--soft); background: var(--ground); }
+.skyline-months li { position: absolute; top: 0; padding: 9px 0 0 6px; line-height: 1; }
+.skyline-months li::before { content: ""; position: absolute; left: 0; top: 0; height: 20px; border-left: 1px solid var(--line-strong); }
+
+.home-github { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px clamp(40px, 6vw, 96px); align-items: end; padding: 36px var(--gutter) 0; }
+.home-github dl { display: grid; grid-template-columns: repeat(4, auto); gap: 24px clamp(28px, 3.4vw, 52px); margin: 0; }
+.home-github dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.home-github dd { margin: 0; min-width: 2ch; font-size: clamp(2.1rem, 3.4vw, 3rem); font-weight: 650; font-stretch: 88%; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.home-github dt { margin-top: 7px; font-size: .9375rem; line-height: 1.3; color: var(--soft); }
+.home-github p { max-width: 38em; font-size: 1rem; color: var(--soft); }
+
+.home-links { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 8px; }
+.home p a, .work-item span { color: var(--link); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.home p a:hover, .work-item:hover span { text-decoration-thickness: 2px; }
+
+.home-work, .home-ai, .home-before { padding: clamp(72px, 11vh, 120px) var(--gutter) 0; }
+.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 44px); margin-top: 28px; }
+.work-item { display: block; }
+.work-item:first-child { grid-column: 1 / -1; }
+.work-item img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+.work-item h3 { margin-top: 18px; }
+.work-item p { max-width: 37em; margin: 5px 0 6px; color: var(--soft); }
+.home-more { margin-top: 48px; }
+
+.home-before { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px clamp(24px, 3vw, 44px); align-items: start; }
+.home-ai ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 44px clamp(24px, 3vw, 44px); margin: 28px 0 0; padding: 0; list-style: none; }
+.home-ai li p:not(.home-links), .home-before p:not(.home-links) { max-width: 36em; margin-top: 5px; }
+.home-before { padding-bottom: clamp(72px, 11vh, 120px); }
+.home-before p:not(.home-links) { margin-top: 0; }
+
+/* The one page-load movement: the year rises into place when GitHub answers. */
+@media (prefers-reduced-motion: no-preference) {
+  .skyline path { animation: skyline-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+  .skyline-label { animation: skyline-show .4s .75s both; }
+  @keyframes skyline-rise { from { transform: scaleY(0); } }
+  @keyframes skyline-show { from { opacity: 0; } }
+}
+
+@media (max-width: 1060px) {
+  .home-github { grid-template-columns: 1fr; }
+  .home-github dl { justify-content: start; }
+}
+@media (max-width: 760px) {
+  .home-top { min-height: 0; }
+  .skyline { flex: none; height: 230px; min-height: 0; margin-top: 24px; }
+  .skyline-months li:nth-child(even) { display: none; }
+  .home-github dl { grid-template-columns: repeat(2, auto); gap: 20px 44px; }
+  .work-grid, .home-before { grid-template-columns: 1fr; }
+  .work-grid { gap: 40px; }
+}

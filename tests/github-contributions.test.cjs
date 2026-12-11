@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { getContributionRanges, buildContributionStats } = require('../netlify/functions/lib/github-contributions');
+const { DAILY_DAYS, getContributionRanges, buildContributionStats, getDailyRange, buildDailyContributions } = require('../netlify/functions/lib/github-contributions');
 
 const NOW = new Date('2026-10-16T18:00:00Z');
 const metrics = ['today', 'last7Days', 'last30Days', 'thisMonth', 'thisYear'];
@@ -110,4 +110,24 @@ test('calendar padding and future dates do not increase the requested reporting 
     calendar('2026-10-17', '2026-10-20', 100),
   ], NOW);
   assert.deepEqual(metrics.map(key => result[key]), [1, 7, 30, 16, 289]);
+});
+
+test('the daily series is a full trailing year, oldest first, even in early January', () => {
+  const now = new Date('2027-01-02T20:00:00Z');
+  const range = getDailyRange(now);
+  assert.equal(range.from, '2026-01-03T00:00:00.000Z');
+  assert.ok(Date.parse(range.to) - Date.parse(range.from) < 365 * 86400000);
+  const source = calendar('2026-01-03', '2027-01-03', 3);
+  source.weeks[0].contributionDays.find(day => day.date === '2027-01-02').contributionCount = 9;
+  const daily = buildDailyContributions(source, now);
+  assert.equal(daily.from, '2026-01-03');
+  assert.equal(daily.counts.length, DAILY_DAYS);
+  assert.equal(daily.counts.at(-1), 9);
+  assert.equal(daily.counts[0], 3);
+});
+
+test('a partial or invalid daily calendar is withheld, not drawn as quiet days', () => {
+  assert.equal(buildDailyContributions(null, NOW), null);
+  assert.equal(buildDailyContributions(calendar('2026-01-01', '2026-10-16'), NOW), null);
+  assert.equal(buildDailyContributions(calendar('2025-10-01', '2026-10-16', -1), NOW), null);
 });
