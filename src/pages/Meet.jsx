@@ -94,19 +94,19 @@ export default function Meet() {
   }[availability.status];
 
   return <Layout>
-    <Seo title="Book a call with Charlton Smith" path="/meet" description="A 30-minute call with Charlton Smith, principal software engineer." noIndex />
+    <Seo title="Book a call with Charlton Smith" path="/meet" description="A 30-minute call with Charlton Smith, principal AI engineer." noIndex />
     <div className="az-meet consult-container">
       <header className="az-meet-heading">
         <div className="az-meet-intro">
           <p className="consult-eyebrow">Book a call</p>
           <h1>Pick a time<br /><span>that works for you.</span></h1>
-          <p>A {availability.durationMinutes}-minute call with Charlton Smith, principal software engineer in the Seattle area. Times are shown in {zoneName}.</p>
+          <p>A {availability.durationMinutes}-minute call with Charlton Smith, principal AI engineer in the Seattle area. Times are shown in {zoneName}.</p>
         </div>
         <aside className="az-meet-host" aria-label="Who you’re meeting">
           <img src={profile.photo} alt="" width="64" height="64" />
           <div>
             <p className="az-meet-host-name">{profile.name}</p>
-            <p className="az-meet-host-title">Principal software engineer</p>
+            <p className="az-meet-host-title">Principal AI engineer</p>
             <p className="az-meet-host-links">
               <Link to={resumePath}>Resume</Link>
               <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn <ArrowUpRight size={14} aria-hidden="true" /></a>

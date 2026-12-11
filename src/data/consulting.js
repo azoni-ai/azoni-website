@@ -5,7 +5,7 @@ export const bookingCta = meetLive ? { to: '/meet', label: 'Book a call' } : { t
 export const resumePath = '/resume';
 export const consulting = {
   name: 'Azoni',
-  role: 'Principal software engineer',
+  role: 'Principal AI engineer',
   email: 'charlton@azoni.ai',
   description: 'Software and AI consulting by Charlton Smith through Azoni LLC: AI and workflow automation, software for your business, and hands-on engineering help.',
   projectEmailHref,

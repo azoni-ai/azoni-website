@@ -9,7 +9,7 @@ import React from 'react';
 // don't emit duplicate/ conflicting og tags against the static defaults.
 
 const SITE = 'Charlton Smith';
-const HOME_TITLE = 'Charlton Smith · Principal software engineer';
+const HOME_TITLE = 'Charlton Smith · Principal AI engineer';
 const BASE_URL = 'https://azoni.ai';
 
 // "Book a call with Charlton Smith" already names the site; don't repeat it.

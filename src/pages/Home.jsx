@@ -24,11 +24,11 @@ export default function Home() {
   const tagged = attribution?.segments.filter(({ key }) => key === 'claude' || key === 'both').reduce((sum, { value }) => sum + value, 0);
 
   return <Layout>
-    <Seo path="/" description="I build software people use, and I keep it running. Principal software engineer in the Seattle area." />
+    <Seo path="/" description="I build software people use, and I keep it running. Principal AI engineer in the Seattle area." />
     <div className="home">
       <section className="home-top">
         <h1>I build software people use, and I keep it running.</h1>
-        <p className="home-who">I’m Charlton Smith, a principal software engineer in the Seattle area. I started using AI in 2024 and have rebuilt all my workflows around it.</p>
+        <p className="home-who">I’m Charlton Smith, a principal AI engineer in the Seattle area. Since 2024 I’ve built AI assistants, agents and developer tools, and rebuilt all my workflows around AI.</p>
         <ProjectHand />
       </section>
 
@@ -60,7 +60,7 @@ export default function Home() {
         <ol>
           <li>
             <h3>December 2024</h3>
-            <p>I wrote crypto scripts for OpenSea, Flashbots and Solana, and built a GPT-4 chat app in the same weeks. By March I had <Out href="https://github.com/azoni/azoniAi-discord">a Discord assistant</Out> that read my calendar, summarized files and remembered facts about people.</p>
+            <p>I built a GPT-4 chat app in the same weeks as crypto scripts for OpenSea, Flashbots and Solana. By March I had <Out href="https://github.com/azoni/azoniAi-discord">a Discord assistant</Out> that read my calendar, summarized files and remembered facts about people.</p>
           </li>
           <li>
             <h3>April 2025</h3>

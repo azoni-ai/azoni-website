@@ -39,7 +39,7 @@ export const timeline = [
 export const hand = [
   { art: 'usage-meter', name: 'Usage meter', line: 'A plugin that shows how much of your Claude plan you’ve used, and when it resets.', fact: 'Free to install', href: 'https://github.com/azoni/claude-usage-meter', table: '#7a2415', ink: '#ffe7dc' },
   { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time.', fact: 'Works with no signal', to: '/projects/bench-only', table: '#22281a', ink: '#f3f7dc' },
-  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an assistant.', fact: 'Code checks every link', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
+  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant.', fact: 'Code checks every link', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
   { art: 'fab-stats', name: 'FaB Stats', line: 'Match tracking for Flesh and Blood. Import a whole tournament in one click.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
   { art: 'bumblejax', name: 'BumbleJax', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
   { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet.', fact: '40,075 km to go round', to: '/projects/row-crew', table: '#123a66', ink: '#ffffff' },

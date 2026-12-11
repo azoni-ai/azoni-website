@@ -6,12 +6,12 @@
 
 const PAGES = {
   '/': {
-    title: 'Charlton Smith · Principal software engineer',
-    description: 'I build software people use, and I keep it running. Principal software engineer in the Seattle area.',
+    title: 'Charlton Smith · Principal AI engineer',
+    description: 'I build software people use, and I keep it running. Principal AI engineer in the Seattle area.',
   },
   '/meet': {
     title: 'Book a call with Charlton Smith',
-    description: 'A 30-minute call with Charlton Smith, principal software engineer.',
+    description: 'A 30-minute call with Charlton Smith, principal AI engineer.',
   },
   '/about': {
     title: 'About · Charlton Smith',

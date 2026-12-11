@@ -73,10 +73,10 @@ test('says whose call it is and links the resume and LinkedIn', async () => {
   const page = await renderMeet(() => json({}));
   try {
     const heading = page.container.querySelector('.az-meet-heading').textContent;
-    expect(heading).toContain('A 30-minute call with Charlton Smith, principal software engineer in the Seattle area.');
+    expect(heading).toContain('A 30-minute call with Charlton Smith, principal AI engineer in the Seattle area.');
     const host = page.container.querySelector('.az-meet-host');
     expect(host.querySelector('img').getAttribute('src')).toBe('/images/charlton-linkedin.jpg');
-    expect(host.textContent).toContain('Principal software engineer');
+    expect(host.textContent).toContain('Principal AI engineer');
     expect(host.querySelector('a[href="/resume"]')).not.toBeNull();
     expect(host.querySelector('a[href="https://www.linkedin.com/in/charltonsmith"]')).not.toBeNull();
   } finally {

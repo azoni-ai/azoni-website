@@ -11,7 +11,7 @@
 /* The table */
 .home-top { padding-top: clamp(104px, 13vh, 132px); background: var(--table); color: var(--table-ink); overflow: hidden; }
 .home-top h1 { padding-inline: 20px; font-size: min(5.4vw, 6.4rem); line-height: .98; letter-spacing: -.025em; text-align: center; text-wrap: balance; }
-.home-who { max-width: 60ch; margin: 18px auto 0; padding-inline: 20px; color: var(--table-soft); text-align: center; text-wrap: balance; }
+.home-who { max-width: 80ch; margin: 18px auto 0; padding-inline: 20px; color: var(--table-soft); text-align: center; text-wrap: balance; }
 
 /* Everything inside the hand is sized in em, so it scales with the window as one piece. */
 .hand { position: relative; height: 39.2em; margin: 30px 0 0; padding: 0; list-style: none; font-size: clamp(12.5px, 1.111vw, 20px); line-height: 1.32; }
