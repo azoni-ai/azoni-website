@@ -1,10 +1,91 @@
 import React from 'react';
 
-// The picture on each project card. Flat shapes in a 240 x 220 box, drawn here
-// so they stay sharp at any size and load with the page.
+// The picture for each project. Flat shapes in a 240 x 220 box, drawn here so
+// they stay sharp at any size and load with the page. In the hand the next card
+// covers the right third, so the first four keep their subject left of x = 160.
+// The background runs past the box, for places that show it wider (the Work page).
 const Rect = (props) => <rect {...props} />;
 const Dot = ({ x, y, r, ...props }) => <circle cx={x} cy={y} r={r} {...props} />;
-const ground = (fill) => <rect width="240" height="220" fill={fill} />;
+const ground = (fill) => <rect x="-240" y="-4" width="720" height="228" fill={fill} />;
+
+// T-Mobile: a tower on the network its operations teams look after.
+const RINGS = [[34, '#ff9ccb'], [60, '#f0509c'], [86, '#d6006e'], [112, '#97004c'], [138, '#640335'], [164, '#4a0427']];
+const tMobile = (
+  <>
+    {ground('#36041d')}
+    {[...RINGS].reverse().map(([r, stroke]) => <circle key={r} cx="82" cy="62" r={r} fill="none" stroke={stroke} strokeWidth="13" />)}
+    <path d="M82 66 45 226h74z" fill="#36041d" />
+    <g stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d="M82 62 44 230M82 62l38 168" />
+      <path d="M72 108h20L61 152h42L50 202h64" strokeWidth="5" />
+    </g>
+    <Dot x="82" y="60" r="12" fill="#fff" />
+  </>
+);
+
+// Capital One: every customer email gets checked, and a failure raises an alert.
+const MAIL = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
+const capitalOne = (
+  <>
+    {ground('#cfe4f3')}
+    {MAIL.map(([c, r]) => {
+      const failed = c === 1 && r === 1;
+      return (
+        <g key={`${c}${r}`} transform={`translate(${14 + c * 78} ${16 + r * 66})`}>
+          <Rect width="62" height="44" rx="5" fill={failed ? '#d8342b' : '#fff'} />
+          <path d="m3 5 28 20L59 5" fill="none" stroke={failed ? '#fff' : '#0b4a7d'} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <Dot x="58" y="42" r="13" fill={failed ? '#fff' : '#1f9d63'} stroke="#cfe4f3" strokeWidth="4" />
+          {failed ? <path d="M58 35v8M58 48.5v.1" stroke="#d8342b" strokeWidth="5" strokeLinecap="round" />
+            : <path d="m52.5 42.5 4 4 7.5-8.5" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+        </g>
+      );
+    })}
+  </>
+);
+
+// Dustbunny: the fifty machines on their shelves, ten to a shelf, and the bunny.
+const SCREENS = ['#8fe356', '#8fe356', '#f3efff', '#8fe356', '#6cc53a', '#8fe356', '#8fe356', '#6cc53a', '#8fe356', '#f3efff'];
+const dustbunny = (
+  <>
+    {ground('#1c1238')}
+    {[0, 1, 2, 3, 4].map((shelf) => (
+      <g key={shelf} transform={`translate(0 ${9 + shelf * 33})`}>
+        <Rect x="-240" y="21" width="720" height="4" fill="#4a3a86" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <g key={i} transform={`translate(${11 + i * 22} 0)`}>
+            <Rect x="1.5" y="2" width="16" height="13" rx="2" fill={SCREENS[(i * 3 + shelf * 7) % 10]} /><Rect y="16.5" width="19" height="3.5" rx="1.75" fill="#bba6ff" />
+          </g>
+        ))}
+      </g>
+    ))}
+    <Rect x="-240" y="180" width="720" height="40" fill="#34256b" />
+    <g transform="translate(30 150)" fill="#dccfff">
+      <ellipse cx="50" cy="6" rx="5" ry="15" transform="rotate(-14 50 6)" fill="#bba6ff" /><ellipse cx="61" cy="5" rx="5" ry="15" transform="rotate(6 61 5)" />
+      <ellipse cx="30" cy="40" rx="25" ry="18" /><Dot x="57" y="27" r="13" /><Dot x="5" y="36" r="7.5" fill="#fff" />
+      <ellipse cx="27" cy="56" rx="15" ry="4.5" /><ellipse cx="53" cy="56" rx="11" ry="4" />
+      <Dot x="61" y="25" r="2.2" fill="#1c1238" />
+    </g>
+  </>
+);
+
+// OLI Fitness: the 25 joints a Kinect tracks, at the bottom of a squat.
+const J = {
+  head: [86, 42], neck: [86, 62], shoulders: [86, 70], middle: [86, 100], base: [86, 130],
+  sl: [64, 74], el: [44, 96], wl: [43, 76], hl: [42, 67], tl: [41, 59], bl: [48, 62], sr: [108, 74], er: [128, 96], wr: [129, 76], hr: [130, 67], tr: [131, 59], br: [124, 62],
+  pl: [72, 134], kl: [38, 144], al: [52, 190], fl: [38, 200], pr: [100, 134], kr: [134, 144], ar: [120, 190], fr: [134, 200],
+};
+const BONES = ['head neck shoulders middle base', 'shoulders sl el wl hl tl', 'hl bl', 'shoulders sr er wr hr tr', 'hr br', 'base pl kl al fl', 'base pr kr ar fr'];
+const oliFitness = (
+  <>
+    {ground('#d3f3ef')}
+    <Rect x="-240" y="206" width="720" height="14" fill="#8fd3cc" />
+    <Rect x="2" y="64" width="168" height="7" rx="3.5" fill="#0a3438" />
+    {[[10, 62], [22, 46], [140, 46], [152, 62]].map(([x, h], i) => <Rect key={x} x={x} y={67.5 - h / 2} width="10" height={h} rx="3" fill={i % 3 ? '#0a3438' : '#ff5c3d'} />)}
+    {BONES.map((bone) => <polyline key={bone} points={bone.split(' ').map((joint) => J[joint].join(',')).join(' ')} fill="none" stroke="#0c7680" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />)}
+    {Object.entries(J).map(([joint, [x, y]]) => <Dot key={joint} x={x} y={y} r={joint === 'head' ? 13 : 4.5} fill={joint === 'head' ? '#0c7680' : '#fff'} stroke="#0a3438" strokeWidth={joint === 'head' ? 0 : 2.5} />)}
+    {[0, 1, 2].map((i) => <g key={i} transform={`translate(178 ${92 + i * 34})`}><Rect width="50" height="10" rx="5" fill="#a5ddd6" /><Rect width={[44, 36, 48][i]} height="10" rx="5" fill="#0c7680" /></g>)}
+  </>
+);
 
 // FaB Stats: the matchup grid. Nobody plays against their own hero, hence the gaps.
 const SHADES = ['#3a2f12', '#6f5614', '#a98112', '#e0ad12', '#ffd84a'];
@@ -104,6 +185,7 @@ const usageMeter = (
 );
 
 export const cardArt = {
+  't-mobile': tMobile, 'capital-one': capitalOne, dustbunny, 'oli-fitness': oliFitness,
   'fab-stats': fabStats, 'old-ways-today': oldWays, bumblejax: bumbleJax, 'row-crew': rowCrew,
   'bench-only': benchOnly, 'tool-server': toolServer, 'usage-meter': usageMeter,
 };

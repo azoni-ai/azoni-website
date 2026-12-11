@@ -79,7 +79,7 @@ export const experience = [
     title: "Senior software engineer",
     company: "Capital One",
     period: "Nov 2022 – Nov 2023",
-    summary: "I developed Python microservices for test automation on AWS Lambda and S3, and mentored an intern who shipped a test automation tool for the team.",
+    summary: "I maintained the automated tests for the emails Capital One sends its customers: test definitions in S3, Python microservices on AWS Lambda to run them, results in CloudWatch, and a Slack or email alert for every failure. I designed the JSON schemas behind the tests and mentored an intern who shipped a test automation tool for the team.",
     highlights: [
       "Developed Python microservices for test automation on AWS Lambda and S3",
       "Mentored an intern who shipped a test automation tool for the team"
@@ -105,7 +105,7 @@ export const experience = [
     title: "Software Engineer II",
     company: "T-Mobile",
     period: "Jun 2018 – Apr 2022",
-    summary: "I built an internal automation application that reduced a team’s manual workload by about 80%, developed Python/Django services and migrated a frontend to Angular.",
+    summary: "I built an internal automation platform that brought four or five tools used by the network operations teams into one, and cut a team’s manual workload by about 80%. Along the way I split its Python/Django application into services, moved the frontend to Angular and wrote the GitLab CI/CD pipelines.",
     highlights: [
       "Built an internal automation application that reduced a team’s manual workload by about 80%",
       "Designed a Python/Django backend with microservices",

@@ -1,10 +1,30 @@
-// Short first-person summaries of the products in projects.js, used on the
-// Work page, the project pages and Home. These are my own products, not
-// claims about client engagements.
-// The featured case studies, in order. Must match visibility: 'featured'.
-export const selectedWorkIds = ['fab-stats', 'azoni-ai', 'old-ways-today', 'row-crew'];
+// Short first-person summaries for the Work page and the project pages. The
+// projects are my own, not claims about client engagements.
+// What leads the Work page, in order: two entries from `experience` in
+// profile.js, which open their part of About, then the featured projects.
+export const selectedExperienceIds = ['t-mobile', 'capital-one'];
+export const selectedWorkIds = ['dustbunny', 'oli-fitness', 'fab-stats', 'azoni-ai'];
 
 export const workStories = {
+  't-mobile': {
+    label: 'Network operations',
+    preview: { kind: 'art', art: 't-mobile', alt: 'A drawing of a cell tower sending out signal.' },
+  },
+  'capital-one': {
+    label: 'Test automation',
+    preview: { kind: 'art', art: 'capital-one', alt: 'A drawing of customer emails being checked. One has failed and raised an alert.' },
+  },
+  dustbunny: {
+    label: 'Distributed systems',
+    summary: 'An NFT bidding bot I founded and ran. Its 50 machines, coordinated through Redis, kept up about 2,500 requests a minute for six months, with the strategy adapted daily to what the other bots were doing.',
+    // The same photo as on the project page, cropped to the laptops.
+    preview: { src: '/images/dustbunny-photo.jpg', alt: 'A room of laptops running Dustbunny.', width: 689, height: 919, crop: 'middle' },
+  },
+  'oli-fitness': {
+    label: 'Computer vision',
+    summary: 'I co-founded OLI Fitness in college and led a team of five. A Kinect tracked 25 joints as you lifted and scored your form against an expert’s, live. We published it at ACM CHI 2017.',
+    preview: { kind: 'art', art: 'oli-fitness', alt: 'A drawing of a lifter at the bottom of a squat, with the 25 joints a Kinect tracks.' },
+  },
   'fab-stats': {
     label: 'Community & analytics',
     headline: 'Match tracking and analytics for Flesh and Blood.',
@@ -88,7 +108,7 @@ export const workStories = {
       caption: 'An earlier screenshot of the Row Crew app.',
     },
   },
-  // Used on /projects/embedroute; on /projects it sits under "Other things I've built".
+  // Used on /projects/embedroute; on /projects it sits under "Smaller projects".
   embedroute: {
     label: 'AI infrastructure',
     headline: 'An embedding API and model comparison lab.',

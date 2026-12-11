@@ -17,7 +17,7 @@ for (const line of read('src/data/projects.js').split(/\r?\n/)) {
   if (vis && lastId) visibility[lastId] = vis[1];
 }
 const ids = Object.keys(visibility);
-const listed = ids.filter((id) => ['featured', 'other', 'earlier'].includes(visibility[id]));
+const listed = ids.filter((id) => ['featured', 'other'].includes(visibility[id]));
 const unlisted = ids.filter((id) => visibility[id] === 'unlisted');
 const redirected = new Set(
   read('public/_redirects').split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter(([, , s]) => s === '301').map(([from]) => from),

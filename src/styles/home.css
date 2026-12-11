@@ -1,11 +1,11 @@
-/* Home. The projects are a hand of cards on a green table; below it, on white, the
+/* Home. The work is a hand of cards on a green table; below it, on white, the
    dot in "azoni." repeats once for every day of GitHub activity. Tokens come from
    site-light.css. */
 .home { --page: min(100vw, 1500px); font-size: 1.125rem; line-height: 1.45; }
 .home h1, .home h2, .home dd, .hand-name { font-stretch: 80%; font-weight: 700; }
 .home h2 { font-size: clamp(2rem, 2.8vw, 2.6rem); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
-.home p a, .home-running li a > span:first-of-type { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-.home p a:hover, .home-running li a:hover > span:first-of-type { text-decoration-color: var(--dot); text-decoration-thickness: 3px; }
+.home p a, .home-running li a > span:first-of-type, .home-smaller li b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.home p a:hover, .home-running li a:hover > span:first-of-type, .home-smaller li a:hover b { text-decoration-color: var(--dot); text-decoration-thickness: 3px; }
 .home section:not(.home-top) { padding-inline: var(--gutter); }
 
 /* The table */
@@ -13,19 +13,19 @@
 .home-top h1 { padding-inline: 20px; font-size: min(5.4vw, 6.4rem); line-height: .98; letter-spacing: -.025em; text-align: center; text-wrap: balance; }
 .home-who { max-width: 80ch; margin: 18px auto 0; padding-inline: 20px; color: var(--table-soft); text-align: center; text-wrap: balance; }
 
-/* Everything inside the hand is sized in em, so it scales with the window as one piece. */
-.hand { position: relative; height: 39.2em; margin: 30px 0 0; padding: 0; list-style: none; font-size: clamp(12.5px, 1.111vw, 20px); line-height: 1.32; }
-.hand li { --angle: calc(var(--turn) * 6.7deg); position: absolute; left: 50%; top: 3.6em; z-index: var(--lift); width: 18.25em; margin-left: -9.125em; transform: rotate(var(--angle)); transform-origin: 50% 93.75em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
-.hand li.is-middle { transform: translateY(-1.4em); }
-.hand li:hover, .hand li:focus-within { z-index: 20; transform: rotate(var(--angle)) translateY(-2.75em); }
-.hand li.is-middle:hover, .hand li.is-middle:focus-within { transform: translateY(-2.9em); }
-.hand-card { display: flex; flex-direction: column; height: 26.9em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
-.hand-card svg { display: block; width: 100%; border-radius: .56em; }
-.hand-name { padding: .08em .24em .4em; font-size: 1.5em; line-height: 1.05; letter-spacing: -.01em; }
-.hand-line { padding: .75em .375em 0; }
-.hand-fact { margin-top: auto; padding: 0 .35em .25em; font-size: 1.06em; font-stretch: 85%; font-weight: 700; }
-/* Cards on the right show their right edge, so their words sit there. */
-.is-right :is(.hand-name, .hand-fact) { text-align: right; }
+/* Everything inside the hand is sized in em, so it scales with the window as one piece.
+   The cards turn around a point far below them; 4.6 degrees there is a step of 12.6em,
+   which leaves two thirds of each card in view. Its words keep to that part. */
+.hand { position: relative; height: 35.8em; margin: 34px 0 0; padding: 0; list-style: none; font-size: min(1.111vw, 20px); line-height: 1.32; }
+.hand li { --angle: calc(var(--turn) * 4.6deg); position: absolute; left: 50%; top: .6em; width: 17.9em; margin-left: -8.95em; transform: rotate(var(--angle)); transform-origin: 50% 157em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.hand li:hover, .hand li:focus-within { z-index: 1; transform: rotate(var(--angle)) translateY(-1.6em); }
+.hand-card { display: flex; flex-direction: column; height: 29.2em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
+.hand-card svg { display: block; width: 100%; border-radius: .56em; overflow: hidden; }
+.hand-name { padding: .08em .24em 0; font-size: 1.6em; line-height: 1.05; letter-spacing: -.01em; }
+.hand-years { padding: .2em .4em .55em; }
+.hand-line { width: 10.3em; padding: .7em .375em 0; }
+.hand-fact { width: 8.6em; margin-top: auto; padding: 0 .35em .25em; font-size: 1.12em; line-height: 1.15; font-stretch: 85%; font-weight: 700; }
+.hand li:last-child :is(.hand-line, .hand-fact) { width: auto; }
 .hand-card:focus-visible { outline: 3px solid var(--table-ink); outline-offset: 3px; }
 
 /* The year */
@@ -60,7 +60,7 @@
 
 /* The rest of the page: a heading on the left, its content on the right. */
 .home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(28px, 4vw, 56px); }
-.home-ai, .home-running, .home-before { padding-top: clamp(84px, 14vh, 140px); }
+.home-ai, .home-running, .home-smaller, .home-before { padding-top: clamp(84px, 14vh, 140px); }
 .home-ai > div p { margin-top: 12px; max-width: 34ch; color: var(--soft); }
 .home-ai ol { display: grid; gap: 28px; margin: 6px 0 0; padding: 0; list-style: none; }
 .home-ai li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 2px 20px; }
@@ -69,35 +69,42 @@
 .home-running ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(20px, 2.4vw, 32px); margin: 28px 0 32px; padding: 0; list-style: none; }
 .home-running img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 481; object-fit: cover; object-position: top; margin-bottom: 12px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20, 32, 26, .14); }
 .home-running li a { font-weight: 600; }
+.home-smaller ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px clamp(16px, 1.8vw, 26px); margin: 28px 0 32px; padding: 0; list-style: none; }
+.home-smaller li { font-size: 1rem; line-height: 1.4; }
+.home-smaller li a > b, .home-smaller li a > span:not(.sr-only) { display: block; }
+.home-smaller li b { margin: 12px 0 4px; font-weight: 600; }
+.home-smaller li a > span:not(.sr-only) { color: var(--soft); }
+.home-smaller svg { display: block; width: 100%; height: auto; border-radius: 10px; overflow: hidden; }
 .home-before { padding-bottom: clamp(84px, 14vh, 140px); }
 .home-before p:first-child { max-width: 62ch; margin-top: 4px; }
 .home-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 18px; }
 
 /* Two movements, each once: the hand is dealt, and the dots arrive in date order. */
 @media (prefers-reduced-motion: no-preference) {
-  .hand li { animation: deal .7s calc((var(--turn) + 3) * 45ms) cubic-bezier(.2, .85, .25, 1) backwards; }
+  .hand li { animation: deal .7s calc((var(--turn) + 2.5) * 50ms) cubic-bezier(.2, .85, .25, 1) backwards; }
   @keyframes deal { from { transform: translateY(5em) rotate(0deg); opacity: 0; } 45% { opacity: 1; } }
   .is-seen .dot { animation: dot-in .34s calc(var(--i) * 3.2ms) cubic-bezier(.3, 1.5, .6, 1) backwards; }
   @keyframes dot-in { from { transform: scale(0); } }
 }
 @media (prefers-reduced-motion: reduce) { .hand li { transition: none; } }
 
+/* The hand opens into a row you swipe, with the words back at full width. */
 @media (max-width: 1100px) {
-  .github-intro { grid-template-columns: 1fr; gap: 28px; }
-  .home-wordmark { font-size: 30vw; }
-}
-@media (max-width: 900px) {
-  .home { font-size: 1.0625rem; }
   .home-top { padding-top: 92px; }
   .home-top h1 { padding-inline: var(--gutter); font-size: min(12.4vw, 4.6rem); text-align: left; }
   .home-who { margin: 14px 0 0; padding-inline: var(--gutter); text-align: left; text-wrap: wrap; }
   .hand { display: flex; gap: 14px; height: auto; margin-top: 18px; padding: 10px var(--gutter) 44px; font-size: 15.5px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .hand::-webkit-scrollbar { display: none; }
-  .hand li, .hand li:is(.is-middle, :hover, :focus-within), .hand li.is-middle:is(:hover, :focus-within) { position: static; flex: 0 0 17.4em; width: 17.4em; margin: 0; transform: none; scroll-snap-align: start; }
-  .hand li { order: calc(0 - var(--lift)); }
-  .is-right :is(.hand-name, .hand-fact) { text-align: left; }
-  .hand-card { height: 26em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 .7em 1.4em -.5em rgba(0, 0, 0, .5); }
+  .hand li, .hand li:is(:hover, :focus-within) { position: static; flex: 0 0 17.4em; width: 17.4em; margin: 0; transform: none; scroll-snap-align: start; }
+  .hand-card { height: 27.2em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 .7em 1.4em -.5em rgba(0, 0, 0, .5); }
+  .hand-line, .hand-fact { width: auto; }
+  .github-intro { grid-template-columns: 1fr; gap: 28px; }
+  .home-wordmark { font-size: 30vw; }
+}
+@media (max-width: 900px) {
+  .home { font-size: 1.0625rem; }
   .home-split { grid-template-columns: 1fr; gap: 22px; }
+  .home-smaller ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Narrow screens turn the chart on its side: months across, days down. */
 @media (max-width: 1000px) { .dots text, .dots .dots-first text { font-size: 20px; font-stretch: 78%; } }
@@ -115,4 +122,8 @@
   .home-github dd { font-size: 1.7rem; }
   .home-ai li { grid-template-columns: 1fr; }
   .home-running ul { grid-template-columns: 1fr; gap: 30px; }
+  .home-smaller ul { grid-template-columns: 1fr; gap: 20px; }
+  .home-smaller li a { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 16px; }
+  .home-smaller svg { grid-row: span 2; }
+  .home-smaller li b { margin-top: 2px; }
 }

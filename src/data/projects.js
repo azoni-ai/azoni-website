@@ -1,8 +1,7 @@
 // visibility decides where a project appears. Nothing is deleted from this
 // list; entries leave the public path by changing visibility instead.
-//   featured  case study on /projects, with prev/next inside the featured set
-//   other     "Other things I've built" on /projects
-//   earlier   "Earlier work" on /projects
+//   featured  leads /projects, with prev/next inside the featured set
+//   other     "Smaller projects" on /projects
 //   unlisted  page still renders, marked noindex, linked from nowhere
 //   merged    content lives on another page; redirectTo matches public/_redirects
 export const PROOF_AS_OF = 'November 2026';
@@ -13,7 +12,7 @@ export const projects = [
   {
     id: 'fab-stats',
     visibility: 'featured',
-    displayOrder: 1,
+    displayOrder: 3,
     metric: { value: '3,898', label: 'players' },
     proof: {
       asOf: PROOF_AS_OF,
@@ -209,8 +208,8 @@ LangGraph state machine on Render. Every few hours it reads the feed and decides
   },
   {
     id: 'old-ways-today',
-    visibility: 'featured',
-    displayOrder: 3,
+    visibility: 'other',
+    displayOrder: 9,
     // Products and articles counted from oldwaystoday.com's sitemap (/product/<slug>,
     // /blog/<slug>).
     proof: {
@@ -318,8 +317,8 @@ It generates workouts from your history and recent fatigue. It's an offline-firs
   },
   {
     id: 'row-crew',
-    visibility: 'featured',
-    displayOrder: 4,
+    visibility: 'other',
+    displayOrder: 10,
     facts: { role: 'Solo', status: 'Live' },
     proof: {
       asOf: PROOF_AS_OF,
@@ -373,7 +372,7 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
   {
     id: 'azoni-ai',
     visibility: 'featured',
-    displayOrder: 2,
+    displayOrder: 4,
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
     title: 'azoni.ai agent platform',
     tagline: 'The assistant, agents and shared tool API behind this site.',
@@ -844,10 +843,11 @@ The output is plain Scryfall syntax. Drop the result into Scryfall's URL bar and
   },
   {
     id: 'dustbunny',
-    visibility: 'earlier',
-    displayOrder: 21,
+    visibility: 'featured',
+    displayOrder: 1,
     archived: true,
-    facts: { years: 'Sep 2021 – Jun 2022', status: 'Shut down' },
+    closing: false,
+    facts: { years: 'Sep 2021 – Jun 2022', role: 'Founder', status: 'Shut down' },
     metric: { value: '2,500/min', label: 'requests, sustained 6mo' },
     // A compressed copy of /images/dustbunny.png, which stays in the repo.
     photo: { src: '/images/dustbunny-photo.jpg', alt: 'A room of laptops from the Dustbunny years.', width: 689, height: 919 },
@@ -874,9 +874,10 @@ It held around 2,500 req/min for six months. I adapted the strategy daily; when 
   },
   {
     id: 'oli-fitness',
-    visibility: 'earlier',
-    displayOrder: 22,
+    visibility: 'featured',
+    displayOrder: 2,
     archived: true,
+    closing: false,
     facts: { years: 'Jan 2016 – Mar 2018', role: 'Co-founder & technical lead' },
     metric: { value: 'CHI 2017', label: 'ACM published' },
     title: 'OLI Fitness',
@@ -903,9 +904,10 @@ I led a team of five to an ACM CHI 2017 extended abstract and several startup co
   },
   {
     id: 'hashmaps',
-    visibility: 'earlier',
-    displayOrder: 23,
+    visibility: 'other',
+    displayOrder: 17,
     archived: true,
+    closing: false,
     metric: { value: '1st', label: 'hackathon win' },
     title: 'HashMaps',
     tagline: 'A hashtag generator from photos and location. 1st place at the T-Mobile Big Data Hackathon.',
@@ -940,15 +942,14 @@ export const categories = {
   web: 'Web Apps'
 };
 
-export const VISIBILITIES = ['featured', 'other', 'earlier', 'unlisted', 'merged'];
+export const VISIBILITIES = ['featured', 'other', 'unlisted', 'merged'];
 // Only these show up on /projects and in prev/next links.
-export const LISTED_VISIBILITIES = ['featured', 'other', 'earlier'];
+export const LISTED_VISIBILITIES = ['featured', 'other'];
 
 const byOrder = (a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999);
 export const getWorkGroups = (list = projects) => ({
   featured: list.filter((p) => p.visibility === 'featured').sort(byOrder),
   other: list.filter((p) => p.visibility === 'other').sort(byOrder),
-  earlier: list.filter((p) => p.visibility === 'earlier').sort(byOrder),
 });
 // Projects whose content was folded into another project's page.
 // Gallery order is set here, so it doesn't depend on how the list was sorted.

@@ -4,9 +4,11 @@ import Layout from '../components/Layout';
 import Seo from '../components/Seo';
 import ProjectHand from '../components/home/ProjectHand';
 import YearOfDots from '../components/home/YearOfDots';
+import { cardArt } from '../components/home/cardArt';
 import useGithubStats from '../hooks/useGithubStats';
+import keepNamesTogether from '../utils/keepNamesTogether';
 import { getCommitAttribution, getContributionTiles, getDailyContributions } from '../utils/githubTelemetry';
-import { PROOF_CHECKED, fabStatsProof, running } from '../data/timeline';
+import { PROOF_CHECKED, fabStatsProof, running, smaller } from '../data/timeline';
 import { resumePath } from '../data/consulting';
 import '../styles/home.css';
 
@@ -88,13 +90,23 @@ export default function Home() {
             <li key={site}><a href={href} target="_blank" rel="noopener noreferrer"><img src={image} alt={alt} width="1280" height="481" loading="lazy" /><span>{site}</span><span className="sr-only"> (opens in a new tab)</span></a></li>
           ))}
         </ul>
+      </section>
+
+      <section className="home-smaller" aria-labelledby="smaller-heading">
+        <h2 id="smaller-heading">Smaller projects</h2>
+        <ul>
+          {smaller.map(({ art, name, line, to, href }) => {
+            const body = <><svg viewBox="0 0 240 220" aria-hidden="true">{cardArt[art]}</svg><b>{name}</b><span>{line}</span></>;
+            return <li key={art}>{to ? <Link to={to}>{body}</Link> : <a href={href} target="_blank" rel="noopener noreferrer">{body}<span className="sr-only"> (opens in a new tab)</span></a>}</li>;
+          })}
+        </ul>
         <p className="home-links"><Link to="/projects">See all my work</Link><Link to="/projects/embedroute">How I built EmbedRoute</Link></p>
       </section>
 
       <section className="home-before home-split" aria-labelledby="before-heading">
-        <h2 id="before-heading">Before that</h2>
+        <h2 id="before-heading">Where it started</h2>
         <div>
-          <p>I was a senior software engineer at Capital One, building test automation in Python on AWS. Earlier I ran <Link to="/projects/dustbunny">Dustbunny</Link>, an NFT bidding bot that made 2,500 requests a minute, and spent four years at T-Mobile, where one tool I built cut a team’s manual work by about 80%. I started out co-founding <Link to="/projects/oli-fitness">OLI Fitness</Link> in college, and we published our work at ACM CHI 2017.</p>
+          <p>I studied computer science at the University of Washington Tacoma and spent my weekends at hackathons. <Link to="/projects/hashmaps">HashMaps</Link>{keepNamesTogether(', an auto-hashtag tool, took first place at the T-Mobile Big Data Hackathon. I finished my master’s in software engineering while working full-time at T-Mobile.')}</p>
           <p className="home-links"><Link to="/about">More about me</Link><Link to={resumePath}>Resume</Link><Out href="https://github.com/azoni">GitHub profile</Out></p>
         </div>
       </section>

@@ -26,7 +26,7 @@
 .about-page .about-prose strong { color: var(--text-warm); font-weight: 500; }
 .about-page .about-prose a { color: var(--accent-coral); text-decoration: underline; text-underline-offset: 4px; }
 .about-page .about-experience-list { list-style: none; padding: 0; margin: 0; }
-.about-page .about-experience-list li { border-top: 1px solid var(--border-warm); padding: 26px 0; }
+.about-page .about-experience-list li { border-top: 1px solid var(--border-warm); padding: 26px 0; scroll-margin-top: 14px; }
 .about-page .about-experience-list li:first-child { padding-top: 0; border-top: 0; }
 .about-page .about-experience-list li:last-child { padding-bottom: 0; }
 .about-page .about-experience-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; }

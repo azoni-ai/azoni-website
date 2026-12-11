@@ -61,10 +61,10 @@ export default function About() {
             <div className="about-section-label"><h2 id="about-experience">What I’ve worked on since 2016.</h2><Link to={resumePath} className="consult-text-link">Full resume <ArrowRight size={16} aria-hidden="true" /></Link></div>
             <ol className="about-experience-list">
               {experience.map(job => (
-                <li key={job.id}>
+                <li key={job.id} id={job.id}>
                   <div className="about-experience-heading"><h3>{job.company}</h3><span>{job.period}</span></div>
                   <p className="about-role">{job.title}</p>
-                  <p>{job.summary}</p>
+                  <p>{keepNamesTogether(job.summary)}</p>
                   {job.links?.length > 0 && <div className="about-entry-links">{job.links.map(link => <EntryLink key={link.label} link={link} />)}</div>}
                 </li>
               ))}

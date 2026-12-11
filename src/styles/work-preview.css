@@ -4,6 +4,12 @@
 /* Keeps the top of a 1280x820 capture and hides its lower panels. */
 .work-preview-frame--top { aspect-ratio: 1280 / 500; }
 .work-preview-frame--top img { object-fit: cover; object-position: top; }
+/* On the Work page that top part is enlarged to fill a frame as tall as its neighbours'. */
+.projects-story .work-preview-frame--top { aspect-ratio: 1280 / 820; }
+.projects-story .work-preview-frame--top img { transform: scale(1.64); transform-origin: 50% 0; }
+.work-preview-frame--middle img { object-fit: cover; object-position: 50% 48%; }
+/* The home page's card drawings. Their background runs past the viewBox to fill the frame. */
+.work-preview-frame svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 .work-preview figcaption { color: var(--text-warm-muted); font-size: 12px; line-height: 1.6; margin-top: 12px; }
 .work-preview-architecture { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; padding: 14px; color: var(--text-warm-soft); }
 .work-preview-kicker { color: var(--text-warm-muted); font-size: 10px; line-height: 1.2; letter-spacing: .11em; text-transform: uppercase; margin-bottom: 4px; }
