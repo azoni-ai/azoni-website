@@ -65,4 +65,27 @@ function buildContributionStats(calendars = [], now = new Date()) {
   };
 }
 
-module.exports = { TIMEZONE, dayKey, getContributionRanges, buildContributionStats };
+// The home page draws one step per day over the past year, so it asks for its
+// own range: the calendar-year range above is nearly empty every January.
+const DAILY_DAYS = 365;
+function getDailyRange(now = new Date()) {
+  return { from: `${offsetDay(dayKey(now), 1 - DAILY_DAYS)}T00:00:00.000Z`, to: new Date(now).toISOString() };
+}
+
+// Counts only, oldest first. Null unless every day is present and valid, so a
+// partial calendar never shows up as quiet days.
+function buildDailyContributions(calendar, now = new Date()) {
+  const statsDate = dayKey(now);
+  const from = offsetDay(statsDate, 1 - DAILY_DAYS);
+  if (!Array.isArray(calendar?.weeks)) return null;
+  const days = new Map(calendar.weeks.flatMap(week => week?.contributionDays || []).map(day => [day?.date, day?.contributionCount]));
+  const counts = [];
+  for (let date = from; date <= statsDate; date = offsetDay(date, 1)) {
+    const count = days.get(date);
+    if (!Number.isSafeInteger(count) || count < 0) return null;
+    counts.push(count);
+  }
+  return { from, counts };
+}
+
+module.exports = { TIMEZONE, DAILY_DAYS, dayKey, getContributionRanges, buildContributionStats, getDailyRange, buildDailyContributions };

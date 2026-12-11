@@ -26,6 +26,11 @@ function aggregatePayload({ now = NOW, count = 25 } = {}) {
     }
     user[range.name] = { contributionCalendar: { weeks: [{ contributionDays }] } };
   }
+  const dailyDays = [];
+  for (let day = Date.parse(contributions.getDailyRange(now).from); day <= Date.parse(`${statsDate}T00:00:00Z`); day += 86400000) {
+    dailyDays.push({ date: new Date(day).toISOString().slice(0, 10), contributionCount: count });
+  }
+  user.daily = { contributionCalendar: { weeks: [{ contributionDays: dailyDays }] } };
   return { data: { user } };
 }
 function loadHandler({ now = NOW, token = 'test-only-token', aggregate = aggregatePayload({ now }),
@@ -81,6 +86,9 @@ test('full-year contribution totals remain independent from a capped public comm
   const feedQuery = loaded.requests.find(request => request.query?.includes('repository(')).query;
   assert.doesNotMatch(feedQuery, /ownerAffiliations|repositoriesContributedTo|user\(/);
   assert.ok(loaded.requests.filter(request => request.url.endsWith('/graphql')).length === 2);
+  assert.equal(result.dailyContributions.counts.length, 365);
+  assert.deepEqual(Object.keys(result.dailyContributions), ['from', 'counts']);
+  assert.match(response.headers['Netlify-CDN-Cache-Control'], /max-age=300/);
 });
 
 test('missing credentials are unavailable instead of a convincing zero and make no requests', async () => {
@@ -99,6 +107,8 @@ test('failed or partially errored aggregate queries do not reuse public sample c
     const result = JSON.parse(response.body);
     assert.equal(response.statusCode, 200);
     assert.equal(result.totalsAvailable, false);
+    assert.equal(result.dailyContributions, null);
+    assert.equal(response.headers['Netlify-CDN-Cache-Control'], undefined);
     assert.equal(result.feedAvailable, true);
     assert.equal(result.recentCommits.length, 1);
     for (const field of ['today', 'last7Days', 'last30Days', 'thisMonth', 'thisYear']) assert.equal(result[field], null);

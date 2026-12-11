@@ -1,5 +1,5 @@
 const { PUBLIC_REPOSITORIES, HISTORY_PER_REPO, buildPublicStats } = require('./lib/public-github');
-const { getContributionRanges, buildContributionStats } = require('./lib/github-contributions');
+const { getContributionRanges, buildContributionStats, getDailyRange, buildDailyContributions } = require('./lib/github-contributions');
 
 const STATS_SCOPE = 'github-contributions-with-public-feed';
 const FEED_SCOPE = 'public-independent-sample';
@@ -18,7 +18,7 @@ exports.handler = async (event = {}) => {
   const { ranges } = getContributionRanges(now);
   // Counters query only the user's contribution calendar: never derive an
   // account-wide month/year total from a paginated recent-commit feed.
-  const contributionFields = ranges.map(range => range.name + ': contributionsCollection(from: ' + JSON.stringify(range.from) + ', to: ' + JSON.stringify(range.to) + ') { contributionCalendar { weeks { contributionDays { date contributionCount } } } }').join('\n');
+  const contributionFields = [...ranges, { name: 'daily', ...getDailyRange(now) }].map(range => range.name + ': contributionsCollection(from: ' + JSON.stringify(range.from) + ', to: ' + JSON.stringify(range.to) + ') { contributionCalendar { weeks { contributionDays { date contributionCount } } } }').join('\n');
   const aggregateQuery = 'query { user(login: "azoni") { ' + contributionFields + ' } }';
   // Detailed commits still come only from explicitly approved public projects.
   // No private repository names, messages, or URLs enter the response.
@@ -51,6 +51,8 @@ exports.handler = async (event = {}) => {
   const calendars = aggregate.status === 'fulfilled'
     ? ranges.map(range => aggregate.value.user?.[range.name]?.contributionCalendar) : [];
   const totals = buildContributionStats(calendars, now);
+  const dailyContributions = aggregate.status === 'fulfilled'
+    ? buildDailyContributions(aggregate.value.user?.daily?.contributionCalendar, now) : null;
   const feedAvailable = feed.status === 'fulfilled';
   const sample = buildPublicStats({
     repositories: feedAvailable ? Object.values(feed.value).filter(Boolean) : [],
@@ -59,8 +61,12 @@ exports.handler = async (event = {}) => {
   if (!totals.totalsAvailable && !feedAvailable) return {
     statusCode: 502, headers, body: JSON.stringify({ error: 'GitHub activity is temporarily unavailable' }),
   };
-  return { statusCode: 200, headers, body: JSON.stringify({
-    ...sample, ...totals, statsScope: STATS_SCOPE, feedScope: FEED_SCOPE,
+  // A complete answer is kept at the CDN for five minutes, so the home page
+  // doesn't wait on GitHub for every visitor. Browsers still never store it.
+  const complete = totals.totalsAvailable && feedAvailable && dailyContributions;
+  const cached = complete ? { 'Netlify-CDN-Cache-Control': 'public, max-age=300, stale-while-revalidate=3600' } : {};
+  return { statusCode: 200, headers: { ...headers, ...cached }, body: JSON.stringify({
+    ...sample, ...totals, dailyContributions, statsScope: STATS_SCOPE, feedScope: FEED_SCOPE,
     countsAreSample: false, feedAvailable, updatedAt: now.toISOString(),
   }) };
 };

@@ -18,6 +18,14 @@ export function getContributionTiles(data) {
   ].map((tile) => ({ ...tile, value: valid && data.totalsAvailable === true && isCount(data[tile.key]) ? data[tile.key] : null }));
 }
 
+// One count per day, oldest first, for the past year: { from: 'YYYY-MM-DD', counts }.
+export function getDailyContributions(data) {
+  if (!isContributionPayload(data)) return null;
+  const { from, counts } = data.dailyContributions || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from || '') || !Array.isArray(counts) || counts.length < 2 || !counts.every(isCount)) return null;
+  return { from, counts };
+}
+
 export function getContributionDate(data) {
   if (!isContributionPayload(data) || !/^\d{4}-\d{2}-\d{2}$/.test(data.statsDate || '')) return null;
   const date = new Date(`${data.statsDate}T12:00:00Z`);
