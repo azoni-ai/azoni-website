@@ -7,10 +7,29 @@ import ProductCard from '../components/ProductCard';
 import WorkPreview from '../components/WorkPreview';
 import { useProjects } from '../hooks/useProjects';
 import { getWorkGroups, proofLine } from '../data/projects';
-import { selectedWorkIds, workStories } from '../data/workStories';
+import { selectedExperienceIds, selectedWorkIds, workStories } from '../data/workStories';
+import { experience } from '../data/profile';
 import { resumePath } from '../data/consulting';
+import keepNamesTogether from '../utils/keepNamesTogether';
 import '../styles/products-warm.css';
 import '../styles/projects-warm.css';
+
+const employers = selectedExperienceIds.map((id) => experience.find((entry) => entry.id === id));
+
+// One of the leading entries: an employer, which opens its part of About, or a project.
+function Story({ id, to, title, summary, proof, meta, live, priority }) {
+  const story = workStories[id];
+  return <article className="projects-story">
+    <Link to={to} className="projects-story-main">
+      <WorkPreview story={story} showCaption={false} priority={priority} />
+      <p className="projects-story-label">{story.label}</p>
+      <div className="projects-story-heading"><h3>{title}</h3><ArrowRight size={20} aria-hidden="true" /></div>
+      <p className="projects-story-description">{keepNamesTogether(summary)}</p>
+      {proof && <p className="projects-story-proof">{proof}</p>}
+    </Link>
+    <div className="projects-story-links"><span>{meta}</span>{live && <a href={live} target="_blank" rel="noopener noreferrer" className="projects-live-link" aria-label={`Visit ${title} website (opens in a new tab)`}>Visit website <ArrowUpRight size={15} aria-hidden="true" /></a>}</div>
+  </article>;
+}
 
 export default function Projects() {
   const { allProjects } = useProjects('all');
@@ -19,46 +38,36 @@ export default function Projects() {
 
   return (
     <Layout>
-      <Seo title="Work" description="Products Charlton Smith builds and runs: FaB Stats, the agent platform behind azoni.ai, Old Ways Today and Row Crew, plus other projects and earlier work." path="/projects" />
+      <Seo title="Work" description="Work by Charlton Smith at T-Mobile and Capital One, the ventures Dustbunny and OLI Fitness, and the products Charlton builds and runs now, such as FaB Stats." path="/projects" />
       <div className="projects-page">
         <div className="projects-page-inner">
           <header className="projects-page-header">
-            <h1 className="projects-heading">Products I build and run</h1>
-            <p className="projects-tagline">I design, build and run the case-study products myself. Each case study covers what I built and the decisions behind it. The earlier work includes OLI Fitness, which I co-founded and led with a team of five.</p>
+            <h1 className="projects-heading">What I’ve built</h1>
+            <p className="projects-tagline">My work at <span className="projects-nowrap">T-Mobile</span> and Capital One, two ventures I started, and the products I build and run today.</p>
           </header>
 
           <section className="projects-selected" aria-labelledby="projects-selected-heading">
-            <h2 id="projects-selected-heading" className="projects-section-title">Case studies</h2>
-            <div className="projects-selected-grid">{featured.map((project, index) => {
-              const story = workStories[project.id];
-              const proof = proofLine(project.proof);
-              return <article key={project.id} className="projects-story">
-                <Link to={`/projects/${project.id}`} className="projects-story-main">
-                  <WorkPreview story={story} showCaption={false} priority={index < 2} />
-                  {story?.label && <p className="projects-story-label">{story.label}</p>}
-                  <div className="projects-story-heading"><h3>{project.title}</h3><ArrowRight size={20} aria-hidden="true" /></div>
-                  <p className="projects-story-description">{story?.summary || project.description}</p>
-                  {proof && <p className="projects-story-proof">{proof}</p>}
-                </Link>
-                <div className="projects-story-links"><span>{project.facts?.role || 'Solo'}{project.facts?.years ? ` · ${project.facts.years}` : ''}</span>{project.links?.live && !/^https:\/\/azoni\.ai(\/|$)/.test(project.links.live) && <a href={project.links.live} target="_blank" rel="noopener noreferrer" className="projects-live-link" aria-label={`Visit ${project.title} website (opens in a new tab)`}>Visit website <ArrowUpRight size={15} aria-hidden="true" /></a>}</div>
-              </article>;
-            })}</div>
+            <h2 id="projects-selected-heading" className="projects-section-title">Selected work</h2>
+            <div className="projects-selected-grid">
+              {employers.map(({ id, title, company, period, summary }) => <Story key={id} id={id} to={`/about#${id}`} title={company} summary={summary} meta={`${title} · ${period}`} priority />)}
+              {featured.map((project) => <Story
+                key={project.id} id={project.id} to={`/projects/${project.id}`} title={project.title}
+                summary={workStories[project.id].summary} proof={proofLine(project.proof)}
+                meta={[project.facts?.role || 'Solo', project.facts?.years].filter(Boolean).join(' · ')}
+                live={/^https:\/\/azoni\.ai(\/|$)/.test(project.links?.live) ? null : project.links?.live}
+              />)}
+            </div>
           </section>
 
-          {groups.other.length > 0 && <section className="projects-list" id="other-work" aria-labelledby="projects-other-heading">
-            <h2 id="projects-other-heading" className="projects-section-title">Other things I&rsquo;ve built</h2>
+          <section className="projects-list" id="other-work" aria-labelledby="projects-other-heading">
+            <h2 id="projects-other-heading" className="projects-section-title">Smaller projects</h2>
             <div className="product-grid">{groups.other.map((project) => <ProductCard key={project.id} project={project} />)}</div>
-          </section>}
-
-          {groups.earlier.length > 0 && <section className="projects-list" id="earlier-work" aria-labelledby="projects-earlier-heading">
-            <h2 id="projects-earlier-heading" className="projects-section-title">Earlier work</h2>
-            <div className="product-grid">{groups.earlier.map((project) => <ProductCard key={project.id} project={project} />)}</div>
-          </section>}
+          </section>
 
           <section className="projects-atwork" aria-labelledby="projects-atwork-heading">
             <div>
-              <h2 id="projects-atwork-heading">At work</h2>
-              <p>This page covers my own products and earlier projects. My professional experience, at <span className="projects-nowrap">T-Mobile</span>, Capital One and in my current principal engineering role, is on my About page and resume.</p>
+              <h2 id="projects-atwork-heading">The full history</h2>
+              <p>My current principal engineering role and everything else since 2016 are on my About page and resume.</p>
             </div>
             <div className="projects-atwork-links">
               <Link to="/about#experience" className="projects-atwork-link">Experience <ArrowRight size={16} aria-hidden="true" /></Link>

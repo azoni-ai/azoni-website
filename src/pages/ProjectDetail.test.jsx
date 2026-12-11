@@ -70,9 +70,10 @@ test('the Discord line falls back to dated figures and prefers a live report', (
 
 test('prev and next stay inside the featured set', () => {
   render('fab-stats');
+  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/oli-fitness');
   expect(container.querySelector('.project-detail-foot-link--next').getAttribute('href')).toBe('/projects/azoni-ai');
-  render('row-crew');
-  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/old-ways-today');
+  render('azoni-ai');
+  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/fab-stats');
   expect(container.querySelector('.project-detail-foot-link--next')).toBeNull();
 });
 
@@ -131,9 +132,15 @@ test('a missing project is a noindex not-found page', () => {
   expect(container.querySelector('[data-robots="noindex"]')).not.toBeNull();
 });
 
-test('earlier work shows its dates and photo', () => {
+test('the ventures show their dates and a picture, without the consulting close', () => {
   render('dustbunny');
   expect(container.querySelector('.project-facts').textContent).toContain('Sep 2021 – Jun 2022');
+  expect(container.querySelector('.project-facts').textContent).toContain('Founder');
   expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/dustbunny-photo.jpg');
   expect(container.textContent).not.toContain('24/7');
+  expect(container.querySelector('.project-detail-closing')).toBeNull();
+  render('oli-fitness');
+  expect(container.querySelector('.project-facts').textContent).toContain('Jan 2016 – Mar 2018');
+  expect(container.querySelector('.project-detail-preview svg[role="img"]').getAttribute('aria-label')).toContain('25 joints');
+  expect(container.querySelector('.project-detail-closing')).toBeNull();
 });

@@ -5,7 +5,8 @@ import path from 'path';
 import Home from './Home';
 import { cardArt } from '../components/home/cardArt';
 import { monthRows } from '../components/home/YearOfDots';
-import { fabStatsProof, hand, running, timeline } from '../data/timeline';
+import { fabStatsProof, hand, running, smaller, timeline } from '../data/timeline';
+import { experience } from '../data/profile';
 import { GITHUB_STATS_URL } from '../utils/githubTelemetry';
 
 jest.mock('react-router-dom', () => ({ Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a> }), { virtual: true });
@@ -87,17 +88,18 @@ test('pointing at a day shows its count', async () => {
   expect(container.querySelector('.dots-read').textContent).toContain('First commit of FaB Stats');
 });
 
-test('the intro, the hand of projects and the screenshots', async () => {
+test('the intro, the hand of cards, the screenshots and the smaller projects', async () => {
   await renderHome();
   expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
   expect(container.querySelector('.home-top img')).toBeNull();
-  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(hand.map(({ name }) => name));
-  hand.forEach(({ art, fact, to, href }) => {
+  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'FaB Stats', 'BumbleJax']);
+  expect([...container.querySelectorAll('.home-smaller li b')].map(node => node.textContent)).toEqual(['Old Ways Today', 'Row Crew', 'Bench Only', 'Tool server', 'Usage meter']);
+  [...hand, ...smaller].forEach(({ art, to, href }) => {
     expect(cardArt[art]).toBeDefined();
-    expect(Boolean(fact)).toBe(art !== 'fab-stats');
     expect(Boolean(to) !== Boolean(href)).toBe(true);
   });
-  expect(container.querySelector('.is-middle .hand-fact').textContent).toBe('1,671,696 matches');
+  hand.forEach(({ art, fact }) => expect(Boolean(fact)).toBe(art !== 'fab-stats'));
+  expect(container.querySelector('.hand a[href="/projects/fab-stats"] .hand-fact').textContent).toBe('1,671,696 matches');
   expect([...container.querySelectorAll('.home-running img')].map(node => node.getAttribute('src'))).toEqual(running.map(({ image }) => image));
   running.forEach(({ image }) => expect(fs.existsSync(path.join(process.cwd(), 'public', image))).toBe(true));
   expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
@@ -123,10 +125,25 @@ test('links go to listed project pages, and start years match them', async () =>
     const project = projects.find(p => p.id === id);
     expect(project).toBeDefined();
     expect(project.redirectTo).toBeFalsy();
-    expect(['featured', 'other', 'earlier']).toContain(project.visibility);
+    expect(['featured', 'other']).toContain(project.visibility);
   });
   timeline.forEach((entry) => {
     const years = projects.find(project => project.id === entry.id)?.facts?.years;
     if (years) expect(years).toBe(`${entry.start[0]} – present`);
+  });
+});
+
+test('the cards that open About point at an entry there, and their years match its dates', () => {
+  const { projects } = jest.requireActual('../data/projects');
+  const span = (dates) => dates.match(/\d{4}/g).join(' – ');
+  const about = hand.filter(({ to }) => to?.startsWith('/about#'));
+  expect(about.map(({ name }) => name)).toEqual(['T-Mobile', 'Capital One']);
+  about.forEach(({ name, to, years }) => {
+    const entry = experience.find(({ id }) => id === to.slice('/about#'.length));
+    expect(entry.company).toBe(name);
+    expect(years).toBe(span(entry.period));
+  });
+  ['dustbunny', 'oli-fitness'].forEach((id) => {
+    expect(hand.find(({ art }) => art === id).years).toBe(span(projects.find(project => project.id === id).facts.years));
   });
 });

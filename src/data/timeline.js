@@ -33,17 +33,26 @@ export const timeline = [
   },
 ];
 
-// The hand of cards at the top of the home page, left to right. The middle card
-// sits on top and leads on phones. `art` picks the picture in cardArt.jsx;
-// `table` and `ink` are the card's colours.
+// The hand of cards at the top of the home page, left to right: T-Mobile and
+// Capital One, two ventures, then what is running now. `art` picks the picture in
+// cardArt.jsx; `table` and `ink` are the card's colours. The first four restate
+// the resume (src/data/resume.js) and the About page, and the first two open it.
 export const hand = [
-  { art: 'usage-meter', name: 'Usage meter', line: 'A plugin that shows how much of your Claude plan you’ve used, and when it resets.', fact: 'Free to install', href: 'https://github.com/azoni/claude-usage-meter', table: '#7a2415', ink: '#ffe7dc' },
-  { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time.', fact: 'Works with no signal', to: '/projects/bench-only', table: '#22281a', ink: '#f3f7dc' },
-  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant.', fact: 'Code checks every link', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
-  { art: 'fab-stats', name: 'FaB Stats', line: 'Match tracking for Flesh and Blood. Import a whole tournament in one click.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
-  { art: 'bumblejax', name: 'BumbleJax', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
-  { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet.', fact: '40,075 km to go round', to: '/projects/row-crew', table: '#123a66', ink: '#ffffff' },
-  { art: 'tool-server', name: 'Tool server', line: 'The one server my agents get their data from, with access and rate limits.', fact: 'The code is public', href: 'https://github.com/azoni/azoni-mcp', table: '#33269f', ink: '#ffffff' },
+  { art: 't-mobile', name: 'T-Mobile', years: '2018 – 2022', line: 'Merged four or five network operations tools into one.', fact: 'About 80% less manual work', to: '/about#t-mobile', table: '#e20074', ink: '#ffffff' },
+  { art: 'capital-one', name: 'Capital One', years: '2022 – 2023', line: 'Automated tests for the emails it sends customers.', fact: 'Python on AWS Lambda', to: '/about#capital-one', table: '#0b4a7d', ink: '#ffffff' },
+  { art: 'dustbunny', name: 'Dustbunny', years: '2021 – 2022', line: 'An NFT bidding bot that ran on 50 machines at once.', fact: 'About 2,500 requests a minute', to: '/projects/dustbunny', table: '#bba6ff', ink: '#1c1238' },
+  { art: 'oli-fitness', name: 'OLI Fitness', years: '2016 – 2018', line: 'A camera watched you lift and scored your form live.', fact: 'Published at ACM CHI 2017', to: '/projects/oli-fitness', table: '#0c7680', ink: '#ffffff' },
+  { art: 'fab-stats', name: 'FaB Stats', years: 'Since 2026', line: 'Match tracking for the card game Flesh and Blood.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
+  { art: 'bumblejax', name: 'BumbleJax', years: 'Since 2026', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
+];
+
+// Further down the page, each with its own picture from cardArt.jsx.
+export const smaller = [
+  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant. Code checks every link it gives.', to: '/projects/old-ways-today' },
+  { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet, all 40,075 km of it.', to: '/projects/row-crew' },
+  { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time, even with no signal.', to: '/projects/bench-only' },
+  { art: 'tool-server', name: 'Tool server', line: 'A shared server my agents and apps call for data, with access keys and rate limits. The code is public.', href: 'https://github.com/azoni/azoni-mcp', color: '#33269f' },
+  { art: 'usage-meter', name: 'Usage meter', line: 'A free plugin that shows how much of your Claude plan you’ve used, and when it resets.', href: 'https://github.com/azoni/claude-usage-meter', color: '#7a2415' },
 ];
 
 // The small cards among the dots: the first commit of a public repo, in the
@@ -54,8 +63,8 @@ export const firstCommits = [
   { date: '2026-02-23', art: 'fab-stats' },
   { date: '2026-11-03', art: 'usage-meter' },
 ].map(({ date, art }) => {
-  const { name, table } = hand.find((card) => card.art === art);
-  return { date, name, color: table };
+  const { name, table, color } = [...hand, ...smaller].find((card) => card.art === art);
+  return { date, name, color: table || color };
 });
 
 // Screenshots of the running sites, each cropped above anything that names a player.

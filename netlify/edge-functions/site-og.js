@@ -31,7 +31,7 @@ const PAGES = {
   },
   '/projects': {
     title: 'Work · Charlton Smith',
-    description: 'Products Charlton Smith builds and runs: FaB Stats, the agent platform behind azoni.ai, Old Ways Today and Row Crew, plus other projects and earlier work.',
+    description: 'Work by Charlton Smith at T-Mobile and Capital One, the ventures Dustbunny and OLI Fitness, and the products Charlton builds and runs now, such as FaB Stats.',
   },
 };
 

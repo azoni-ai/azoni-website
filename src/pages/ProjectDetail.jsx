@@ -15,8 +15,8 @@ import '../styles/project-detail-warm.css';
 
 // Links back to this site become internal links (links.internal) instead.
 const SELF_LINK = /^https:\/\/azoni\.ai(\/|$)/;
-const BREADCRUMB = { featured: 'Case study', other: 'Project', earlier: 'Earlier work' };
-const SECTION_PATH = { featured: '/projects', other: '/projects#other-work', earlier: '/projects#earlier-work' };
+const BREADCRUMB = { featured: 'Selected work', other: 'Project' };
+const SECTION_PATH = { featured: '/projects', other: '/projects#other-work' };
 
 const toParagraphs = (body) => {
   const parts = Array.isArray(body) ? body : String(body || '').split(/\n\n+/);
@@ -90,7 +90,7 @@ const ProjectDetail = () => {
   ].filter(([, value]) => value);
   const sections = cs?.sections?.length ? cs.sections : [{ heading: 'Overview', body: project.longDescription || project.description }];
   const features = cs?.sections?.length ? [] : project.highlights || [];
-  const preview = story?.preview ? story : project.photo ? { preview: project.photo } : null;
+  const preview = project.photo ? { preview: project.photo } : story?.preview ? story : null;
   const gallery = getMergedInto(id, allProjects).filter((item) => item.galleryLine);
   const reach = botReachLine(project.discordBot, liveReach);
 
@@ -149,7 +149,7 @@ const ProjectDetail = () => {
             {project.galleryNote && <p className="project-gallery-note">{project.galleryNote.text} <Link to={project.galleryNote.to}>{project.galleryNote.label}</Link></p>}
           </section>}
 
-          {(isFeatured || visibility === 'other') && project.closing !== false && <section className="project-detail-closing" aria-labelledby="project-closing-heading">
+          {listed && project.closing !== false && <section className="project-detail-closing" aria-labelledby="project-closing-heading">
             <div>
               <h2 id="project-closing-heading">Need something like this?</h2>
               <p>If you&rsquo;re working on something similar, I&rsquo;d like to hear about it.</p>
@@ -161,9 +161,9 @@ const ProjectDetail = () => {
           </section>}
 
           <nav className="project-detail-footer-nav" aria-label="More work">
-            {prevProject ? <Link to={'/projects/' + prevProject.id} className="project-detail-foot-link"><span>Previous{isFeatured ? ' case study' : ''}</span><strong><span aria-hidden="true">&larr; </span>{prevProject.title}</strong></Link> : <div />}
+            {prevProject ? <Link to={'/projects/' + prevProject.id} className="project-detail-foot-link"><span>Previous</span><strong><span aria-hidden="true">&larr; </span>{prevProject.title}</strong></Link> : <div />}
             <Link to={collectionPath} className="project-detail-all-work">All work</Link>
-            {nextProject ? <Link to={'/projects/' + nextProject.id} className="project-detail-foot-link project-detail-foot-link--next"><span>Next{isFeatured ? ' case study' : ''}</span><strong>{nextProject.title}<span aria-hidden="true"> &rarr;</span></strong></Link> : <div />}
+            {nextProject ? <Link to={'/projects/' + nextProject.id} className="project-detail-foot-link project-detail-foot-link--next"><span>Next</span><strong>{nextProject.title}<span aria-hidden="true"> &rarr;</span></strong></Link> : <div />}
           </nav>
         </div>
       </article>
