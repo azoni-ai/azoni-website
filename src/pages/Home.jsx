@@ -88,7 +88,7 @@ export default function Home() {
             <li key={site}><a href={href} target="_blank" rel="noopener noreferrer"><img src={image} alt={alt} width="1280" height="481" loading="lazy" /><span>{site}</span><span className="sr-only"> (opens in a new tab)</span></a></li>
           ))}
         </ul>
-        <p><Link to="/projects">See all my work</Link></p>
+        <p className="home-links"><Link to="/projects">See all my work</Link><Link to="/projects/embedroute">How I built EmbedRoute</Link></p>
       </section>
 
       <section className="home-before home-split" aria-labelledby="before-heading">
