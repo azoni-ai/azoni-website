@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
 import { bookingCta, consulting, projectEmailHref, resumePath, services } from '../data/consulting';
@@ -84,7 +84,7 @@ export default function Services() {
           </div>
           <div className="consult-actions">
             <Link className="consult-button" to={bookingCta.to}>{bookingCta.label} <ArrowRight size={17} aria-hidden="true" /></Link>
-            <a className="consult-text-link" href={projectEmailHref}>{consulting.email} <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className="consult-text-link" href={projectEmailHref}>{consulting.email}</a>
           </div>
         </section>
       </div>

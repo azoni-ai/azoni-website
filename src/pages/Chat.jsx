@@ -1,19 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, SlidersHorizontal, Send, MessageSquare, Database, Workflow, RotateCw, ChevronDown } from 'lucide-react';
+import { Send, MessageSquare, Database, Workflow, RotateCw, ChevronDown } from 'lucide-react';
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
-import { useChat, AVAILABLE_MODELS } from '../hooks/useChat';
+import { useChat } from '../hooks/useChat';
 import useVisitTracker from '../hooks/useVisitTracker';
 import { projectEmailHref } from '../data/consulting';
 import '../styles/chat-warm.css';
 
-const MODES = ['professional', 'friendly', 'casual', 'funny'];
 const TOPICS = [
   { id: 'work', label: 'Charlton’s work', questions: [
     'What has Charlton built?', 'How did Charlton get into software and AI?',
     'Tell me about Charlton’s college hackathons.', 'What did Charlton work on at T-Mobile?',
-    'How does EmbedRoute work?', 'What is Row Crew?',
+    'How does EmbedRoute work?', 'What is FaB Stats?',
   ] },
   { id: 'business', label: 'Working with Charlton', questions: [
     'What could AI improve in my business?', 'Can Charlton help automate a repetitive workflow?',
@@ -23,7 +22,7 @@ const TOPICS = [
   { id: 'technical', label: 'Under the hood', questions: [
     'How does this assistant work?', 'How do retrieval and live tools work together?',
     'How does Charlton build AI workflows?', 'What keeps an AI assistant grounded?',
-    'What does the MCP server do?', 'How are model costs tracked?',
+    'What does the tool server do?', 'How does Old Ways Today find answers?',
   ] },
 ];
 const INITIAL_QUESTIONS = [
@@ -42,7 +41,7 @@ const FOLLOW_UPS = {
 const PIPELINE_STEPS = [
   { name: 'Your question', icon: MessageSquare, detail: 'Start with a business problem, an idea, or something you’re curious about. Follow-up questions keep the conversation in context.' },
   { name: 'Knowledge + tools', icon: Database, detail: 'Curated background and project notes ground the answer. Relevant questions can also use live tools for public app data.' },
-  { name: 'A useful answer', icon: Workflow, detail: 'The selected model brings that context together. Open Sources and details below an answer to inspect its sources, model, and usage.' },
+  { name: 'A useful answer', icon: Workflow, detail: 'A language model brings that context together. Open Sources and details below an answer to inspect its sources, model, and usage.' },
 ];
 
 function ChatArchitecture() {
@@ -92,24 +91,25 @@ function AnswerSources({ message }) {
 const Chat = () => {
   useVisitTracker('azoni-ai');
   const {
-    messages, input, setInput, isLoading, chatMode, model, modelReady,
-    messagesEndRef, sendMessage, seedThread, changeMode, changeModel,
+    messages, input, setInput, isLoading, modelReady,
+    messagesEndRef, sendMessage, seedThread,
   } = useChat();
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [topic, setTopic] = useState(null);
   const [suggestionOffset, setSuggestionOffset] = useState(0);
   const inputRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const seededRef = useRef(false);
-  // Continue the hero-widget thread (router state) or seed from ?q= (fallback for
-  // direct/shared URLs). Waits for modelReady so a seeded send doesn't race the
-  // Firestore default-model fetch and run on the wrong model.
+  // Continue the hero-widget thread (router state), or put a ?q= question from a
+  // shared link in the input box. A hero retry waits for modelReady so the send
+  // doesn't race the Firestore default-model fetch and run on the wrong model; a
+  // ?q= question is only filled in, so the visitor decides whether to send it.
   useEffect(() => {
-    if (seededRef.current || !modelReady) return;
+    if (seededRef.current) return;
 
     const heroThread = location.state?.heroThread;
     if (Array.isArray(heroThread) && heroThread.length > 0) {
+      if (!modelReady) return;
       seededRef.current = true;
       const last = heroThread[heroThread.length - 1];
       if (last.role === 'user') {
@@ -130,16 +130,15 @@ const Chat = () => {
       return;
     }
 
-    const params = new URLSearchParams(location.search);
-    const seed = params.get('q');
+    const seed = new URLSearchParams(location.search).get('q');
     if (seed && seed.trim()) {
       seededRef.current = true;
-      sendMessage(seed.trim());
-      // Strip ?q= so refresh/back/re-open doesn't re-send the question. seededRef
-      // short-circuits the effect re-run this navigation triggers.
+      setInput(seed.trim().slice(0, 12000));
+      // Strip ?q= so refresh or back doesn't fill the box again over the
+      // visitor's own text. seededRef short-circuits the re-run this triggers.
       navigate(location.pathname, { replace: true });
     }
-  }, [location, navigate, sendMessage, seedThread, modelReady]);
+  }, [location, navigate, sendMessage, seedThread, setInput, modelReady]);
 
 
   const hasConversation = messages.some(message => message.role === 'user');
@@ -148,11 +147,8 @@ const Chat = () => {
     ? TOPICS.find(item => item.id === topic).questions
     : hasConversation ? (FOLLOW_UPS[lastIntent] || FOLLOW_UPS.services) : INITIAL_QUESTIONS;
   const suggestions = Array.from({ length: Math.min(4, questionPool.length) }, (_, index) => questionPool[(index + suggestionOffset) % questionPool.length]);
-  const activeModelName = AVAILABLE_MODELS.find(item => item.id === model)?.name || model;
-  const seedPending = !seededRef.current && !modelReady && (
-    (Array.isArray(location.state?.heroThread) && location.state.heroThread.length > 0) ||
-    !!new URLSearchParams(location.search).get('q')
-  );
+  const seedPending = !seededRef.current && !modelReady &&
+    Array.isArray(location.state?.heroThread) && location.state.heroThread.length > 0;
   const busy = isLoading || seedPending;
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -170,30 +166,11 @@ const Chat = () => {
             <h1 className="chat-title">Azoni AI</h1>
             <p className="chat-intro">I told this assistant to answer questions about me only from records I wrote or checked, and to say when it doesn’t know.</p>
           </div>
-          <button type="button" className="chat-settings-toggle" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen} aria-controls="chat-settings-panel">
-            <SlidersHorizontal size={16} aria-hidden="true" /><span><strong>Model &amp; tone</strong><small>{activeModelName} · {chatMode}</small></span>
-          </button>
         </header>
         <div className="chat-direct-links">
-          <a href={projectEmailHref}>Email Charlton <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <Link to="/projects">Explore the work <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <a href={projectEmailHref}>Email Charlton</a>
+          <Link to="/projects">Explore the work</Link>
         </div>
-        {settingsOpen && (
-          <div className="chat-settings-panel" id="chat-settings-panel">
-            <div className="chat-control">
-              <label htmlFor="chat-model">Model</label>
-              <select id="chat-model" value={model} onChange={event => changeModel(event.target.value)} className="chat-select" disabled={busy}>
-                {AVAILABLE_MODELS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
-            </div>
-            <div className="chat-control">
-              <label htmlFor="chat-tone">Tone</label>
-              <select id="chat-tone" value={chatMode} onChange={event => changeMode(event.target.value)} className="chat-select" disabled={busy}>
-                {MODES.map(item => <option key={item} value={item}>{item[0].toUpperCase() + item.slice(1)}</option>)}
-              </select>
-            </div>
-          </div>
-        )}
         <div className="chat-messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text" aria-busy={isLoading}>
           <ChatArchitecture />
           {messages.map((message, index) => (

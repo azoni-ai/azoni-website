@@ -7,8 +7,8 @@ import YearOfDots from '../components/home/YearOfDots';
 import { cardArt } from '../components/home/cardArt';
 import useGithubStats from '../hooks/useGithubStats';
 import keepNamesTogether from '../utils/keepNamesTogether';
-import { getCommitAttribution, getContributionTiles, getDailyContributions } from '../utils/githubTelemetry';
-import { PROOF_CHECKED, fabStatsProof, running, smaller } from '../data/timeline';
+import { commitSplitOf, getCommitAttribution, getContributionTiles, getDailyContributions, isShownCommit } from '../utils/githubTelemetry';
+import { PROOF_CHECKED, fabStatsProof, homeSections, running, smaller } from '../data/timeline';
 import { resumePath } from '../data/consulting';
 import '../styles/home.css';
 
@@ -22,7 +22,9 @@ export default function Home() {
   const { githubStats, loading } = useGithubStats();
   const tiles = getContributionTiles(githubStats);
   const unavailable = !loading && tiles.some(({ value }) => value == null);
-  const attribution = getCommitAttribution(githubStats);
+  // Counted from the commits /live lists, so both pages give the same figure.
+  const shownCommits = Array.isArray(githubStats?.recentCommits) ? githubStats.recentCommits.filter(isShownCommit) : [];
+  const attribution = getCommitAttribution(githubStats && { ...githubStats, commitSplit: commitSplitOf(shownCommits) });
   const tagged = attribution?.segments.filter(({ key }) => key === 'claude' || key === 'both').reduce((sum, { value }) => sum + value, 0);
 
   return <Layout>
@@ -83,16 +85,16 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="home-running" aria-labelledby="running-heading">
+      {homeSections.running && <section className="home-running" aria-labelledby="running-heading">
         <h2 id="running-heading">See them running</h2>
         <ul>
           {running.map(({ site, href, image, alt }) => (
             <li key={site}><a href={href} target="_blank" rel="noopener noreferrer"><img src={image} alt={alt} width="1280" height="481" loading="lazy" /><span>{site}</span><span className="sr-only"> (opens in a new tab)</span></a></li>
           ))}
         </ul>
-      </section>
+      </section>}
 
-      <section className="home-smaller" aria-labelledby="smaller-heading">
+      {homeSections.smaller && <section className="home-smaller" aria-labelledby="smaller-heading">
         <h2 id="smaller-heading">Smaller projects</h2>
         <ul>
           {smaller.map(({ art, name, line, to, href }) => {
@@ -101,13 +103,13 @@ export default function Home() {
           })}
         </ul>
         <p className="home-links"><Link to="/projects">See all my work</Link><Link to="/projects/embedroute">How I built EmbedRoute</Link></p>
-      </section>
+      </section>}
 
       <section className="home-before home-split" aria-labelledby="before-heading">
         <h2 id="before-heading">Where it started</h2>
         <div>
           <p>I studied computer science at the University of Washington Tacoma and spent my weekends at hackathons. <Link to="/projects/hashmaps">HashMaps</Link>{keepNamesTogether(', an auto-hashtag tool, took first place at the T-Mobile Big Data Hackathon. I finished my master’s in software engineering while working full-time at T-Mobile.')}</p>
-          <p className="home-links"><Link to="/about">More about me</Link><Link to={resumePath}>Resume</Link><Out href="https://github.com/azoni">GitHub profile</Out></p>
+          <p className="home-links"><Link to="/projects">See all my work</Link><Link to="/about">More about me</Link><Link to={resumePath}>Resume</Link><Out href="https://github.com/azoni">GitHub profile</Out></p>
         </div>
       </section>
     </div>

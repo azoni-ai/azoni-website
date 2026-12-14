@@ -4,7 +4,8 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import keepNamesTogether from '../utils/keepNamesTogether';
 
 // A compact card for the Work page lists. It shows what a project is and, when
-// projects.js has one, a dated figure. No live traffic or status telemetry.
+// projects.js has one, a figure. Dates are on the project page. No live traffic
+// or status telemetry.
 
 const FALLBACK = {
   'fab-stats': 'FAB', 'old-ways-today': 'OW', 'azoni-ai': 'AI', 'azoni-mcp': 'MCP',
@@ -21,7 +22,6 @@ function ProductCard({ project }) {
   const stat = proof
     ? { value: proof.value, label: proof.label, note: `As of ${project.proof.asOf}` }
     : project.metric || null;
-  const years = project.facts?.years;
   const external = !hasOwnPage(project) && project.links?.live;
 
   const body = <>
@@ -39,20 +39,12 @@ function ProductCard({ project }) {
       </div>
     </div>
 
-    {(stat || years) && (
+    {stat && (
       <div className="product-card-metrics">
-        {stat && (
-          <div className="product-metric product-metric--impact">
-            <span className="product-metric-value">{stat.value}</span>
-            <span className="product-metric-label">{stat.label}{stat.note ? ` · ${stat.note}` : ''}</span>
-          </div>
-        )}
-        {years && (
-          <div className="product-metric">
-            <span className="product-metric-value">{years}</span>
-            <span className="product-metric-label">dates</span>
-          </div>
-        )}
+        <div className="product-metric product-metric--impact">
+          <span className="product-metric-value">{stat.value}</span>
+          <span className="product-metric-label">{stat.label}{stat.note ? ` · ${stat.note}` : ''}</span>
+        </div>
       </div>
     )}
 

@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
+import NotFound from '../components/NotFound';
 import WorkPreview from '../components/WorkPreview';
 import { useProjects } from '../hooks/useProjects';
 import useVisitTracker from '../hooks/useVisitTracker';
@@ -15,7 +16,7 @@ import '../styles/project-detail-warm.css';
 
 // Links back to this site become internal links (links.internal) instead.
 const SELF_LINK = /^https:\/\/azoni\.ai(\/|$)/;
-const BREADCRUMB = { featured: 'Selected work', other: 'Project' };
+const BREADCRUMB = { featured: 'Selected work', other: 'More projects' };
 const SECTION_PATH = { featured: '/projects', other: '/projects#other-work' };
 
 const toParagraphs = (body) => {
@@ -62,7 +63,7 @@ const ProjectDetail = () => {
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
 
   if (!project) {
-    return <Layout><Seo title="Work not found" description="Explore selected engineering work by Charlton Smith." path={'/projects/' + id} noIndex /><div className="project-detail-page"><div className="project-detail-inner"><h1 className="project-detail-title">Project not found.</h1><p className="project-detail-status">This project may have moved. The current work is on the Work page.</p><Link to="/projects" className="project-detail-cta">Back to work <span aria-hidden="true">&rarr;</span></Link></div></div></Layout>;
+    return <NotFound seoTitle="Project not found" title="Project not found." message="This project may have moved. The current work is on the Work page." />;
   }
 
   // Merged projects live on another page now (public/_redirects covers direct loads).
@@ -78,7 +79,8 @@ const ProjectDetail = () => {
   const linkItems = [
     ...(links.internal || []).map((item) => ({ key: item.to, to: item.to, label: item.label })),
     liveUrl && { key: 'live', href: liveUrl, label: 'Visit website' },
-    links.github && { key: 'github', href: links.github, label: 'View code' },
+    links.github && !project.codeLinkHidden && { key: 'github', href: links.github, label: 'View code' },
+    ...(project.codeLinkHidden ? [] : links.code || []).map((item) => ({ key: item.href, href: item.href, label: item.label })),
     links.paper && { key: 'paper', href: links.paper, label: 'Read the paper' },
   ].filter(Boolean);
   const facts = [
@@ -88,8 +90,9 @@ const ProjectDetail = () => {
     // One item per chip, so a line never breaks inside a name.
     ['Stack', project.tech?.length > 0 && <ul className="project-facts-stack">{project.tech.map((item) => <li key={item}>{item}</li>)}</ul>],
   ].filter(([, value]) => value);
-  const sections = cs?.sections?.length ? cs.sections : [{ heading: 'Overview', body: project.longDescription || project.description }];
-  const features = cs?.sections?.length ? [] : project.highlights || [];
+  // A section marked hidden stays in projects.js but doesn't render.
+  const shown = cs?.sections?.filter((section) => !section.hidden) || [];
+  const sections = shown.length ? shown : [{ heading: 'Overview', body: project.longDescription || project.description }];
   const preview = project.photo ? { preview: project.photo } : story?.preview ? story : null;
   const gallery = getMergedInto(id, allProjects).filter((item) => item.galleryLine);
   const reach = botReachLine(project.discordBot, liveReach);
@@ -114,7 +117,7 @@ const ProjectDetail = () => {
           <header className="project-detail-header">
             {story?.label && <p className="project-detail-eyebrow">{story.label}</p>}
             <h1 className="project-detail-title">{project.title}</h1>
-            <p className="project-detail-lede">{keepNamesTogether(story?.summary || project.tagline || project.description)}</p>
+            <p className="project-detail-lede">{keepNamesTogether(project.tagline || story?.summary || project.description)}</p>
           </header>
 
           {(facts.length > 0 || linkItems.length > 0) && <dl className="project-facts">
@@ -133,7 +136,6 @@ const ProjectDetail = () => {
 
           <div className="project-detail-story">
             {sections.map((section) => <DetailSection key={section.heading} section={section} reach={reach} />)}
-            {features.length > 0 && <section className="project-detail-block"><h2 className="project-detail-block-heading">Features</h2><ul className="project-detail-highlights">{features.map((item) => <li key={item}>{keepNamesTogether(item)}</li>)}</ul></section>}
           </div>
 
           {gallery.length > 0 && <section className="project-gallery" aria-labelledby="project-gallery-heading">

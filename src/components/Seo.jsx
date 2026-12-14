@@ -3,7 +3,7 @@ import React from 'react';
 // Per-route <head> management using React 19's native metadata hoisting.
 // Link-preview crawlers (LinkedIn, Slack, Twitter/X) don't run JS, so they read
 // the og:* tags in public/index.html, which netlify/edge-functions/site-og.js
-// rewrites for the main routes. This component's job is the JS-rendered surface:
+// rewrites for the main routes. This component handles the JS-rendered surface:
 // the browser-tab title, per-page description + canonical for Google's rendered
 // pass, and an optional noindex. Kept intentionally to that clean set so we
 // don't emit duplicate/ conflicting og tags against the static defaults.

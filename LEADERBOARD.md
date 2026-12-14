@@ -1,5 +1,7 @@
 # Traffic Leaderboard
 
+> Status (December 2026): /leaderboard redirects to /live and the page is not shown. Kept for reference.
+
 Cross-site visitor leaderboard at **/leaderboard**. Ranks every site I run by
 visitors, with 24h / 7d / 30d windows and per-site icons.
 
@@ -37,7 +39,7 @@ each site  ──(1 session beacon)──►  azoni.ai/.netlify/functions/log-vi
 
 ## One-time setup (Firebase console — not in repo)
 
-This repo has no `firebase.json`, so these are done in the console once:
+The `site_visits` index is in `firestore.indexes.json`. Set the TTL policy once in the Firebase console:
 
 1. **Composite index** for the count query. On first load the function logs a
    `FAILED_PRECONDITION` with a direct "create index" link — click it. Or create

@@ -53,19 +53,19 @@ export default function About() {
             <div className="about-prose">
               <p>In college, I was at hackathons every weekend. I loved taking an idea, building it with a team, and getting it in front of people. <Link to="/projects/hashmaps">HashMaps</Link>, an auto-hashtag tool, took first place at the <span className="about-nowrap">T-Mobile</span> Big Data Hackathon. Those weekends led to co-founding OLI Fitness, where we built computer vision software to help people exercise and published <a href={CHI_PAPER} target="_blank" rel="noopener noreferrer" aria-label="an extended abstract at ACM CHI 2017 (opens in a new tab)">an extended abstract at ACM CHI 2017</a>.</p>
               <p>I went on to build internal tools at <span className="about-nowrap">T-Mobile</span>, complete my <strong>master’s in software engineering while working there</strong>, and develop test automation at Capital One. Over the last few years, I’ve spent much of my time deep in AI: retrieval, agents, and the software that makes them useful.</p>
-              <p>I’ve been building and running independent products since late 2023 and formed <strong>Azoni LLC in 2026</strong>. Some start with my own interests: <Link to="/projects/fab-stats">FaB Stats</Link> came from a card game I play; <Link to="/projects/row-crew">Row Crew</Link> makes rowing with friends more interesting. Running them keeps me close to the people using what I build.</p>
+              <p>I’ve been building and running independent products since late 2023 and formed <strong>Azoni LLC in 2026</strong>. Some start with my own interests: <Link to="/projects/fab-stats">FaB Stats</Link> came from a card game I play, and <Link to="/projects/bench-only">Bench Only</Link> came from being tired of spreadsheets between sets. Running them keeps me close to the people using what I build.</p>
             </div>
           </section>
 
           <section id="experience" className="about-editorial" aria-labelledby="about-experience">
             <div className="about-section-label"><h2 id="about-experience">What I’ve worked on since 2016.</h2><Link to={resumePath} className="consult-text-link">Full resume <ArrowRight size={16} aria-hidden="true" /></Link></div>
             <ol className="about-experience-list">
-              {experience.map(job => (
-                <li key={job.id} id={job.id}>
-                  <div className="about-experience-heading"><h3>{job.company}</h3><span>{job.period}</span></div>
-                  <p className="about-role">{job.title}</p>
-                  <p>{keepNamesTogether(job.summary)}</p>
-                  {job.links?.length > 0 && <div className="about-entry-links">{job.links.map(link => <EntryLink key={link.label} link={link} />)}</div>}
+              {experience.map(entry => (
+                <li key={entry.id} id={entry.id}>
+                  <div className="about-experience-heading"><h3>{entry.company}</h3><span>{entry.period}</span></div>
+                  <p className="about-role">{entry.title}</p>
+                  <p>{keepNamesTogether(entry.summary)}</p>
+                  {entry.links?.length > 0 && <div className="about-entry-links">{entry.links.map(link => <EntryLink key={link.label} link={link} />)}</div>}
                 </li>
               ))}
             </ol>

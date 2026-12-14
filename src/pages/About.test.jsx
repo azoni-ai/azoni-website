@@ -24,7 +24,7 @@ test('renders history and awards from profile.js and ends on two paths', () => {
 
     const rows = container.querySelectorAll('#experience .about-experience-list > li');
     expect(rows).toHaveLength(experience.length);
-    expect(rows[0].querySelector('.about-role').textContent).toBe('Principal software engineer');
+    expect(rows[0].querySelector('.about-role').textContent).toBe('Principal Software Engineer');
     expect(container.querySelector('#experience').textContent).toContain('Nov 2023 – Present');
     expect(container.querySelectorAll('.about-awards > li')).toHaveLength(awards.length);
     expect(container.querySelector('a[href="https://dl.acm.org/doi/abs/10.1145/3027063.3048429"]')).not.toBeNull();

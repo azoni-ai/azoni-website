@@ -1,3 +1,5 @@
+import publicWritingPolicy from '../data/publicWritingPolicy.json';
+
 export const GITHUB_STATS_SCOPE = 'github-contributions-with-public-feed';
 export const PUBLIC_FEED_SCOPE = 'public-independent-sample';
 export const GITHUB_STATS_URL = '/.netlify/functions/github-stats?scope=contributions-v2';
@@ -51,3 +53,29 @@ export function getCommitAttribution(data) {
   if (segments.reduce((sum, { value }) => sum + value, 0) !== split.sampleSize) return null;
   return { sampleSize: split.sampleSize, segments };
 }
+
+// The policy says which repositories are public. Of those, the site lists only
+// the repos of projects it still shows: this site, the tool server, FaB Stats,
+// the Claude usage meter and Bench Only. The usage meter's commits appear once
+// publicWritingPolicy.json lists its repository.
+const PUBLIC_REPOSITORIES = new Set(publicWritingPolicy.publicRepositoryFullNames);
+export const SHOWN_REPOSITORIES = new Set([
+  'azoni-ai/azoni-website',
+  'azoni/azoni-mcp',
+  'azoni/fab-stats',
+  'azoni/claude-usage-meter',
+  'azoni/benchonly',
+]);
+export const isShownRepository = (fullName) => PUBLIC_REPOSITORIES.has(fullName) && SHOWN_REPOSITORIES.has(fullName);
+// Commits whose messages match this pattern stay off the list.
+export const HIDDEN_MESSAGE = /leak|secret|vulnerab|expos|security|password|credential|token|\bkeys?\b|permission|xss|csrf/i;
+export const isShownCommit = (commit) => commit?.isPrivate === false
+  && isShownRepository(`${commit.owner}/${commit.repo}`)
+  && !HIDDEN_MESSAGE.test(String(commit.message || ''));
+
+// The AI-tag split, counted from the commits the site lists. The payload's own
+// split also covers repos the site leaves out.
+export const commitSplitOf = (commits) => commits.reduce((split, commit) => {
+  split[commit.claudeCode && commit.codexCode ? 'both' : commit.claudeCode ? 'claudeCode' : commit.codexCode ? 'codexCode' : 'untagged'] += 1;
+  return split;
+}, { sampleSize: commits.length, claudeCode: 0, codexCode: 0, both: 0, untagged: 0 });

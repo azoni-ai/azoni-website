@@ -1,12 +1,15 @@
 /* Azoni AI: warm dark surfaces, playful exploration, and useful technical depth. */
 .chat-page-warm.consulting-chat {
-  max-width: 940px;
+  max-width: none;
+  margin: 0;
   height: 100dvh;
   min-height: 560px;
-  padding: 110px 24px 0;
+  padding: 110px var(--gutter) 0;
   background: var(--bg-warm);
   color: var(--text-warm);
 }
+/* The conversation keeps a readable width, starting at the site's left edge. */
+.chat-page-warm.consulting-chat > * { width: 100%; max-width: 940px; }
 .consulting-chat .chat-header {
   display: flex;
   align-items: flex-start;
@@ -15,16 +18,14 @@
   padding: 20px 0 16px;
   border: 0;
 }
-.consulting-chat .chat-eyebrow,
 .consulting-chat .chat-speaker {
   font-family: var(--font-mono);
-  font-size: .66rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: .12em;
   color: var(--text-warm-muted);
 }
-.consulting-chat .chat-eyebrow { margin: 0 0 10px; }
 .consulting-chat .chat-title {
   display: flex;
   align-items: center;
@@ -40,29 +41,9 @@
 .consulting-chat .chat-intro {
   margin: 10px 0 0;
   color: var(--text-warm-soft);
-  font-size: .92rem;
+  font-size: var(--fs-body);
   line-height: 1.55;
 }
-.consulting-chat .chat-settings-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 8px 12px;
-  background: transparent;
-  border: 1px solid var(--border-warm);
-  border-radius: 8px;
-  color: var(--text-warm-soft);
-  font: inherit;
-  font-size: .78rem;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.consulting-chat .chat-settings-toggle span { display: grid; gap: 4px; text-align: left; }
-.consulting-chat .chat-settings-toggle strong { font-weight: 500; color: var(--text-warm); }
-.consulting-chat .chat-settings-toggle small { font-size: .64rem; color: var(--text-warm-muted); }
-.consulting-chat .chat-settings-toggle[aria-expanded="true"] { border-color: var(--accent-coral); }
 .consulting-chat .chat-direct-links {
   display: flex;
   flex-wrap: wrap;
@@ -75,38 +56,12 @@
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  font-size: .82rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--accent-coral);
   text-decoration: none;
 }
 .consulting-chat .chat-direct-links a:hover { text-decoration: underline; }
-.consulting-chat .chat-settings-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  padding: 14px;
-  background: var(--bg-warm-card);
-  border-bottom: 1px solid var(--border-warm);
-}
-.consulting-chat .chat-control { flex: 1; min-width: 150px; }
-.consulting-chat .chat-control label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: .75rem;
-  color: var(--text-warm-soft);
-}
-.consulting-chat .chat-select {
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid var(--border-warm-strong);
-  border-radius: 6px;
-  color: var(--text-warm);
-  background: var(--bg-warm);
-  padding: 8px 30px 8px 10px;
-  font: inherit;
-  font-size: .9rem;
-}
 .consulting-chat .chat-messages {
   padding: 24px 0;
   scrollbar-width: thin;
@@ -120,7 +75,7 @@
   padding: 16px 18px;
   border-radius: 10px;
   font-family: var(--font-body);
-  font-size: .96rem;
+  font-size: var(--fs-body);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -138,12 +93,12 @@
   border: 1px solid var(--accent-coral);
   color: var(--on-accent, #18110e);
 }
-.consulting-chat .chat-thinking { color: var(--text-warm-muted); font-size: .9rem; }
-.consulting-chat .chat-answer-sources { max-width: 90%; color: var(--text-warm-muted); font-size: .74rem; }
+.consulting-chat .chat-thinking { color: var(--text-warm-muted); font-size: var(--fs-small); }
+.consulting-chat .chat-answer-sources { max-width: 90%; color: var(--text-warm-muted); font-size: var(--fs-label); }
 .consulting-chat .chat-answer-sources summary { cursor: pointer; padding: 12px 0; min-height: 40px; }
 .consulting-chat .chat-answer-sources ul { padding-left: 18px; margin: 0 0 8px; }
 .consulting-chat .chat-answer-sources li { margin: 5px 0; }
-.consulting-chat .chat-answer-sources p { font-size: .74rem; line-height: 1.5; color: var(--text-warm-muted); }
+.consulting-chat .chat-answer-sources p { font-size: var(--fs-label); line-height: 1.5; color: var(--text-warm-muted); }
 .consulting-chat .chat-technical-details { border-top: 1px solid var(--border-warm); margin-top: 10px; }
 .consulting-chat .chat-technical-details dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; }
 .consulting-chat .chat-technical-details dd { margin: 0; overflow-wrap: anywhere; }
@@ -166,7 +121,7 @@
   background: transparent;
   color: var(--text-warm-soft);
   cursor: pointer;
-  font: .78rem var(--font-body);
+  font: var(--fs-label) var(--font-body);
   text-align: left;
 }
 .consulting-chat .chat-architecture-toggle span { display: flex; align-items: center; gap: 8px; }
@@ -185,11 +140,11 @@
   border-radius: 8px;
   background: var(--bg-warm);
   color: var(--text-warm-soft);
-  font: .74rem var(--font-body);
+  font: var(--fs-label) var(--font-body);
   cursor: pointer;
 }
 .consulting-chat .chat-pipeline button[aria-pressed="true"] { border-color: var(--accent-coral); color: var(--accent-coral); background: color-mix(in srgb, var(--accent-coral) 8%, var(--bg-warm)); }
-.consulting-chat .chat-pipeline-explanation { margin: 0; padding: 0 14px 14px; color: var(--text-warm-soft); font-size: .8rem; line-height: 1.6; }
+.consulting-chat .chat-pipeline-explanation { margin: 0; padding: 0 14px 14px; color: var(--text-warm-soft); font-size: var(--fs-label); line-height: 1.6; }
 .consulting-chat .chat-discovery { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .consulting-chat .chat-topics { display: flex; flex-wrap: wrap; gap: 3px; }
 .consulting-chat .chat-topics button {
@@ -199,7 +154,7 @@
   padding: 7px 9px;
   background: transparent;
   color: var(--text-warm-muted);
-  font: .72rem var(--font-body);
+  font: var(--fs-label) var(--font-body);
   cursor: pointer;
 }
 .consulting-chat .chat-topics button:hover,
@@ -214,13 +169,12 @@
   border-radius: 7px;
   background: transparent;
   font-family: var(--font-body);
-  font-size: .78rem;
+  font-size: var(--fs-label);
   color: var(--text-warm-soft);
   text-align: left;
   white-space: normal;
 }
-.consulting-chat .chat-suggestion:hover:not(:disabled),
-.consulting-chat .chat-settings-toggle:hover { border-color: var(--accent-coral); color: var(--accent-coral); }
+.consulting-chat .chat-suggestion:hover:not(:disabled) { border-color: var(--accent-coral); color: var(--accent-coral); }
 .consulting-chat .chat-suggestion:disabled { opacity: .5; cursor: not-allowed; }
 .consulting-chat .chat-form { gap: 10px; align-items: stretch; }
 .consulting-chat .chat-input {
@@ -251,7 +205,7 @@
 .consulting-chat .chat-form .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
 .consulting-chat .chat-disclaimer {
   font-family: var(--font-body);
-  font-size: .72rem;
+  font-size: var(--fs-label);
   line-height: 1.6;
   color: var(--text-warm-muted);
   text-transform: none;
@@ -264,26 +218,21 @@
   outline-offset: 3px;
 }
 @media (max-width: 600px) {
-  .chat-page-warm.consulting-chat { padding: 76px 16px 0; min-height: 520px; }
+  .chat-page-warm.consulting-chat { padding: 76px var(--gutter) 0; min-height: 520px; }
   .consulting-chat .chat-header { gap: 10px; padding-top: 16px; padding-bottom: 8px; }
   .consulting-chat .chat-title { font-size: 1.55rem; }
-  .consulting-chat .chat-intro { font-size: .8rem; }
-  .consulting-chat .chat-eyebrow { font-size: .58rem; letter-spacing: .08em; }
-  .consulting-chat .chat-settings-toggle { padding: 8px; font-size: .7rem; }
-  .consulting-chat .chat-settings-toggle small { max-width: 98px; font-size: .6rem; line-height: 1.4; }
-  .consulting-chat .chat-settings-toggle svg { display: none; }
+  .consulting-chat .chat-intro { font-size: var(--fs-small); }
   .consulting-chat .chat-direct-links { gap: 4px 16px; }
-  .consulting-chat .chat-direct-links a { font-size: .75rem; }
+  .consulting-chat .chat-direct-links a { font-size: var(--fs-label); }
   .consulting-chat .chat-messages { padding: 18px 0; }
-  .consulting-chat .chat-message { max-width: 96%; padding: 12px 14px; font-size: .88rem; }
+  .consulting-chat .chat-message { max-width: 96%; padding: 12px 14px; font-size: var(--fs-small); }
   .consulting-chat .chat-input-area { padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  .consulting-chat .chat-suggestions { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; gap: 6px; }
-  .consulting-chat .chat-suggestion { flex-shrink: 0; max-width: 235px; font-size: .74rem; }
-  .consulting-chat .chat-topics { flex-wrap: nowrap; overflow-x: auto; }
-  .consulting-chat .chat-topics button { flex-shrink: 0; padding: 6px; font-size: .64rem; }
+  .consulting-chat .chat-suggestions { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; gap: 6px; scrollbar-width: none; }
+  .consulting-chat .chat-suggestion { flex-shrink: 0; max-width: 235px; font-size: var(--fs-label); }
+  .consulting-chat .chat-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .consulting-chat .chat-topics button { flex-shrink: 0; padding: 6px; }
   .consulting-chat .chat-pipeline { gap: 5px; padding: 2px 10px 10px; }
-  .consulting-chat .chat-pipeline button { font-size: .65rem; }
   .consulting-chat .chat-form .btn-primary { min-width: 48px; padding: 12px; }
   .consulting-chat .chat-form .btn-primary span { display: none; }
-  .consulting-chat .chat-disclaimer { font-size: .67rem; }
+  .consulting-chat .chat-disclaimer { font-size: var(--fs-label); }
 }

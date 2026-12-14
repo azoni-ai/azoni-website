@@ -60,14 +60,14 @@ export default function Projects() {
           </section>
 
           <section className="projects-list" id="other-work" aria-labelledby="projects-other-heading">
-            <h2 id="projects-other-heading" className="projects-section-title">Smaller projects</h2>
+            <h2 id="projects-other-heading" className="projects-section-title">More projects</h2>
             <div className="product-grid">{groups.other.map((project) => <ProductCard key={project.id} project={project} />)}</div>
           </section>
 
           <section className="projects-atwork" aria-labelledby="projects-atwork-heading">
             <div>
               <h2 id="projects-atwork-heading">The full history</h2>
-              <p>My current principal engineering role and everything else since 2016 are on my About page and resume.</p>
+              <p>My current principal engineering role is on my About page, and my work since 2016 is on my resume.</p>
             </div>
             <div className="projects-atwork-links">
               <Link to="/about#experience" className="projects-atwork-link">Experience <ArrowRight size={16} aria-hidden="true" /></Link>

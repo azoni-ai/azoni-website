@@ -4,11 +4,9 @@ import { AppProvider } from "./context/AppContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Loading from "./components/Loading";
 import ScrollToTop from "./components/ScrollToTop";
-import Layout from "./components/Layout";
-import Seo from "./components/Seo";
-import FloatingAssistant from "./components/FloatingAssistant";
-import { Link } from "react-router-dom";
-import { bookingCta, resumePath } from "./data/consulting";
+import NotFound from "./components/NotFound";
+// The floating chat bubble (components/FloatingAssistant) isn't mounted; /chat
+// is the way into the assistant. The component and its test stay.
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import("./pages/Home"));
@@ -74,10 +72,11 @@ const App = () => {
               <Route path="/moltbook" element={<MoltbookAgent />} />
               <Route path="/game" element={<SpellBrigade />} />
               <Route path="/live" element={<Live />} />
-              {/* Consolidated into /live; keep redirects for old links + SEO */}
-              <Route path="/activity" element={<Navigate to="/live?view=activity" replace />} />
-              <Route path="/commits" element={<Navigate to="/live?view=commits" replace />} />
-              <Route path="/leaderboard" element={<Navigate to="/live?view=traffic" replace />} />
+              {/* Consolidated into /live, which shows only code changes now; keep
+                  redirects for old links + SEO */}
+              <Route path="/activity" element={<Navigate to="/live" replace />} />
+              <Route path="/commits" element={<Navigate to="/live" replace />} />
+              <Route path="/leaderboard" element={<Navigate to="/live" replace />} />
               {/* Board kanban stays; Hub retired into the live project cards */}
               <Route path="/board" element={<Board />} />
               <Route path="/hub" element={<Navigate to="/projects" replace />} />
@@ -86,22 +85,10 @@ const App = () => {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-          <FloatingAssistant />
         </Router>
       </AppProvider>
     </ErrorBoundary>
   );
 };
 
-// Seo leaves out the canonical on noindex pages, so the 404 has none.
-const NotFound = () => (
-  <Layout>
-    <Seo title="Page not found" noIndex />
-    <div className="consult-page consult-container" style={{ minHeight: '70vh', paddingBottom: 80 }}>
-      <p className="consult-eyebrow">404</p><h1 style={{ fontFamily: 'var(--font-body)' }}>Page not found.</h1>
-      <p style={{ margin: '24px 0', color: 'var(--text-warm-soft)' }}>This page may have moved. You can see my work, read my resume or get in touch.</p>
-      <div className="consult-actions"><Link className="consult-button" to="/projects">See my work</Link><Link className="consult-text-link" to={resumePath}>Resume</Link><Link className="consult-text-link" to={bookingCta.to}>{bookingCta.label}</Link></div>
-    </div>
-  </Layout>
-);
 export default App;

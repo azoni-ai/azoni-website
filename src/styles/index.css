@@ -977,7 +977,13 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-primary);
+  /* The public site's light colours (site-light.css), so a slow load doesn't flash dark. */
+  --border-light: #bcc7c0;
+  --accent-primary: #b8320f;
+  --text-secondary: #55625b;
+  --text-muted: #55625b;
+  background: #fff;
+  color: #16211b;
 }
 
 .loading-container {
@@ -2556,7 +2562,7 @@ span.commit-message.private {
   color: #a78bfa;
 }
 
-.source-autoenhance {
+.source-external {
   background: rgba(59, 130, 246, 0.15);
   color: #60a5fa;
 }

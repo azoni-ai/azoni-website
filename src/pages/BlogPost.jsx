@@ -192,7 +192,8 @@ const BlogPost = () => {
 
   return (
     <Layout>
-      {/* Automated notes stay out of search results; /blog itself is indexed. */}
+      {/* Automated notes stay out of search results, and so does /blog while the
+          build notes are switched off. */}
       <Seo
         title={post.title}
         description={post.excerpt || undefined}

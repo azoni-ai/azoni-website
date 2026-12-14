@@ -81,7 +81,7 @@ test('chat projects old activity payloads to safe aggregates before using them a
 // ---- daily-blog generator, with Firestore, GitHub and the model stubbed ----
 
 const yesterday = () => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-const PRIVATE_TERMS = 'Acme Corp,\nsecret-take-home';
+const PRIVATE_TERMS = 'Acme Corp,\nsecret-side-project';
 const plain = value => JSON.parse(JSON.stringify(value));
 const run = (generator, body = { date: yesterday() }) => generator.handler({ httpMethod: 'POST', body: JSON.stringify(body) });
 

@@ -17,7 +17,7 @@ function fakeDb(rows) {
 
 test('serves only source, type and timestamp, never row text', async () => {
   const db = fakeDb([
-    { source: 'azoni-ai', type: 'assistant_chat', title: 'Chat: my salary is...', description: 'reply text', timestamp: { toDate: () => new Date('2026-11-02T10:00:00Z') } },
+    { source: 'azoni-ai', type: 'assistant_chat', title: 'Chat: my phone number is...', description: 'reply text', timestamp: { toDate: () => new Date('2026-11-02T10:00:00Z') } },
     { source: 'fabstats', type: 'deploy', timestamp: '2026-11-01T09:00:00Z', metadata: { gapQuery: 'private question' } },
     { type: 'orphan', timestamp: 'not a date' },
   ]);

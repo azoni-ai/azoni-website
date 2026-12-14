@@ -42,14 +42,14 @@ export const skillLabels = {
 };
 
 // The one source for About's experience list (/resume shows the PDF resume).
-// kind: 'role' is a job or engagement; 'project' is something I built and ran myself.
+// kind: 'role' is an employer or engagement; 'project' is something I built and ran myself.
 // summary is the one-paragraph version About shows. highlights (like skills
 // below) are kept as source text and are not shown on any page.
 export const experience = [
   {
     id: "principal",
     kind: "role",
-    title: "Principal software engineer",
+    title: "Principal Software Engineer",
     company: "Independent consulting",
     period: "Current",
     type: "AI & software engineering",
@@ -61,13 +61,13 @@ export const experience = [
   {
     id: "independent-products",
     kind: "role",
-    title: "Independent software engineer",
+    title: "Independent Software Engineer",
     company: "My own products",
     period: "Nov 2023 – Present",
     type: "AI & full-stack",
-    summary: "I build and operate my own products, including AI agents, retrieval systems and web applications, on a shared agent and retrieval stack.",
+    summary: "I build and operate my own products, including AI assistants, retrieval systems and web applications.",
     highlights: [
-      "Build and operate AI and full-stack products on a shared agent and retrieval stack (Firebase, FastAPI, Netlify, Render)",
+      "Build and operate AI and full-stack products (Firebase, FastAPI, Netlify, Render)",
       "Built EmbedRoute, a shared API for embedding providers and a lab for comparing models",
       "Run autonomous agents (Conductor, Scribe) with per-call cost and error logging"
     ],
@@ -76,7 +76,7 @@ export const experience = [
   {
     id: "capital-one",
     kind: "role",
-    title: "Senior software engineer",
+    title: "Senior Software Engineer",
     company: "Capital One",
     period: "Nov 2022 – Nov 2023",
     summary: "I maintained the automated tests for the emails Capital One sends its customers: test definitions in S3, Python microservices on AWS Lambda to run them, results in CloudWatch, and a Slack or email alert for every failure. I designed the JSON schemas behind the tests and mentored an intern who shipped a test automation tool for the team.",
@@ -88,12 +88,12 @@ export const experience = [
   {
     id: "dustbunny",
     kind: "project",
-    title: "Independent project",
+    title: "Founder",
     company: "Dustbunny",
     period: "Sep 2021 – Jun 2022",
-    summary: "A distributed NFT bidding bot I built and ran: 50 Dockerized workers with Redis-backed coordination, handling about 2,500 requests per minute. Eventually the marketplace cooled and I shut it down.",
+    summary: "An NFT bidding bot I founded and ran across 50 machines, coordinated through Redis, handling about 2,500 requests a minute. When the NFT market cooled, I shut it down.",
     highlights: [
-      "Built and ran a distributed NFT bidding bot: 50 Dockerized workers with Redis-backed coordination",
+      "Built and ran a distributed NFT bidding bot across 50 machines, coordinated through Redis",
       "Handled about 2,500 requests per minute, with floor polling, Redis caching and kill-switches for runaway bids",
       "Adapted the bidding strategy daily as other bots changed their patterns"
     ],
@@ -115,14 +115,14 @@ export const experience = [
   {
     id: "oli-fitness",
     kind: "role",
-    title: "Co-founder & technical lead",
+    title: "Co-Founder & Technical Lead",
     company: "OLI Fitness",
     period: "Jan 2016 – Mar 2018",
-    summary: "I led a team of five building computer vision software with the Kinect SDK that gave people real-time exercise feedback. We published an extended abstract at ACM CHI 2017 and reached the Princeton Tiger Launch finals.",
+    summary: "I led a team of five building computer vision software with the Kinect SDK that gave people real-time exercise feedback. We published an extended abstract at ACM CHI 2017, and OLI Fitness was selected for Collision Alpha, Princeton Tiger Launch and the UW Business Plan Competition.",
     highlights: [
       "Led a team of five building Kinect-based computer vision for real-time exercise feedback",
       "Published an extended abstract at ACM CHI 2017",
-      "Princeton Tiger Launch finalist"
+      "Princeton Tiger Launch regional finalist"
     ],
     links: [
       { label: "CHI 2017 paper", href: "https://dl.acm.org/doi/abs/10.1145/3027063.3048429" },

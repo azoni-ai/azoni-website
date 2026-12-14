@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { getCommitAttribution, getContributionDate, getContributionTiles } from '../../utils/githubTelemetry';
 import '../../styles/commit-band.css';
 
@@ -21,7 +20,6 @@ const CommitStats = ({ githubStats, loading = githubStats == null, compact = fal
             </p>
             <h2 id="commit-band-heading" className="commit-band-heading">Contribution activity</h2>
           </div>
-          <Link to="/live?view=commits" className="commit-band-link">Public commit feed &rarr;</Link>
         </div>
 
         <dl className="commit-band-tiles" aria-label="Account-wide GitHub contributions">

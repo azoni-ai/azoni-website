@@ -5,7 +5,7 @@ import path from 'path';
 import Home from './Home';
 import { cardArt } from '../components/home/cardArt';
 import { monthRows } from '../components/home/YearOfDots';
-import { fabStatsProof, hand, running, smaller, timeline } from '../data/timeline';
+import { fabStatsProof, hand, homeSections, running, smaller, timeline } from '../data/timeline';
 import { experience } from '../data/profile';
 import { GITHUB_STATS_URL } from '../utils/githubTelemetry';
 
@@ -18,7 +18,15 @@ const stats = {
   statsScope: 'github-contributions-with-public-feed', metric: 'contributions', countsAreSample: false, totalsAvailable: true,
   feedScope: 'public-independent-sample', feedAvailable: true, statsYear: 2026, statsDate: '2026-12-10',
   today: 36, last7Days: 273, thisMonth: 469, thisYear: 6453,
+  // The server's split covers every public repo. The page counts only the commits /live lists.
   commitSplit: { sampleSize: 202, claudeCode: 80, codexCode: 0, both: 7, untagged: 115 },
+  recentCommits: [
+    { isPrivate: false, owner: 'azoni', repo: 'fab-stats', message: 'Add season filters', claudeCode: true, codexCode: false },
+    { isPrivate: false, owner: 'azoni', repo: 'fab-stats', message: 'Show the hero list', claudeCode: true, codexCode: true },
+    { isPrivate: false, owner: 'azoni-ai', repo: 'azoni-website', message: 'Tighten the footer', claudeCode: false, codexCode: false },
+    { isPrivate: false, owner: 'azoni', repo: 'rowing-tracker', message: 'Add a landmark', claudeCode: true, codexCode: false },
+    { isPrivate: false, owner: 'azoni', repo: 'fab-stats', message: 'Move the API secret to an env var', claudeCode: true, codexCode: false },
+  ],
   dailyContributions: { from: '2025-12-11', counts },
 };
 
@@ -47,7 +55,7 @@ test('GitHub activity is on the home page: a year of days and all four totals', 
   expect(chart.querySelectorAll('.dot')).toHaveLength(344);
   expect([...chart.querySelectorAll('.dots-first text')].map(node => node.textContent)).toEqual(['Tool server', 'FaB Stats', 'Usage meter']);
   expect(chart.getAttribute('aria-label')).toBe('GitHub contributions per day, January 1, 2026 to December 10, 2026. The busiest day was March 21, 2026, with 90 contributions.');
-  expect(container.querySelector('.home-ai').textContent).toContain('Claude Code is tagged on 87 of 202 recent commits I sampled');
+  expect(container.querySelector('.home-ai').textContent).toContain('Claude Code is tagged on 2 of 3 recent commits I sampled');
   expect(container.querySelector('.home-github a[href="/live?view=commits"]')).not.toBeNull();
 });
 
@@ -88,22 +96,31 @@ test('pointing at a day shows its count', async () => {
   expect(container.querySelector('.dots-read').textContent).toContain('First commit of FaB Stats');
 });
 
-test('the intro, the hand of cards, the screenshots and the smaller projects', async () => {
+test('the intro, the hand of cards, and the sections that are switched off', async () => {
   await renderHome();
   expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
   expect(container.querySelector('.home-top img')).toBeNull();
   expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'FaB Stats', 'BumbleJax']);
-  expect([...container.querySelectorAll('.home-smaller li b')].map(node => node.textContent)).toEqual(['Old Ways Today', 'Row Crew', 'Bench Only', 'Tool server', 'Usage meter']);
+  // The screenshots and the smaller projects are off; their data stays.
+  expect(homeSections).toEqual({ running: false, smaller: false });
+  expect(container.querySelector('.home-smaller')).toBeNull();
+  expect(container.querySelector('.home-running')).toBeNull();
   [...hand, ...smaller].forEach(({ art, to, href }) => {
     expect(cardArt[art]).toBeDefined();
     expect(Boolean(to) !== Boolean(href)).toBe(true);
   });
   hand.forEach(({ art, fact }) => expect(Boolean(fact)).toBe(art !== 'fab-stats'));
-  expect(container.querySelector('.hand a[href="/projects/fab-stats"] .hand-fact').textContent).toBe('1,671,696 matches');
-  expect([...container.querySelectorAll('.home-running img')].map(node => node.getAttribute('src'))).toEqual(running.map(({ image }) => image));
+  expect(container.querySelector('.hand a[href="/projects/fab-stats"] .hand-fact').textContent).toBe('1,671,711 matches');
   running.forEach(({ image }) => expect(fs.existsSync(path.join(process.cwd(), 'public', image))).toBe(true));
   expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
   expect(container.textContent).not.toMatch(/[éÉ]/);
+});
+
+test('the page ends with where it started and links to the rest of the site', async () => {
+  await renderHome();
+  const sections = [...container.querySelectorAll('.home > section')];
+  expect(sections[sections.length - 1].querySelector('h2').textContent).toBe('Where it started');
+  expect([...sections[sections.length - 1].querySelectorAll('.home-links a')].map(link => link.textContent)).toEqual(['See all my work', 'More about me', 'Resume', 'GitHub profile (opens in a new tab)']);
 });
 
 test('every AI claim links to something a visitor can open', async () => {

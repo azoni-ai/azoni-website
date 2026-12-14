@@ -42,6 +42,12 @@ export const adminData = async (action, params = {}) => {
 const TEST_SESSION_RE = /^(probe_|deploy_|verify_|diag_|fix_|nft_probe|final_)/;
 const isTestLog = (log) => TEST_SESSION_RE.test(log.sessionId || '');
 
+// Chats from this site: the chat page logs no context (or 'azoni-ai'), and the
+// home widget sends 'home-hero' or 'floating-assistant'. Anything else came from
+// a page outside the site.
+const SITE_CHAT_CONTEXTS = new Set(['azoni-ai', 'home-hero', 'floating-assistant']);
+const isSiteChat = (context) => !context || SITE_CHAT_CONTEXTS.has(context);
+
 // admin-data serializes Firestore Timestamps to ISO strings; the rendering code
 // throughout this file expects Timestamp-like objects (`ts?.toDate?.()`). Wrap the
 // strings back into that shape so nothing downstream changes.
@@ -528,8 +534,8 @@ const UsageTab = ({ onAuthFailure }) => {
               >
                 <div className="session-info">
                   <span className="session-date">{formatDate(session.firstTimestamp)}</span>
-                  <span className={`session-source ${session.context === 'autoenhance-interview' ? 'source-autoenhance' : 'source-portfolio'}`}>
-                    {session.context === 'autoenhance-interview' ? 'Autoenhance' : 'Portfolio'}
+                  <span className={`session-source ${isSiteChat(session.context) ? 'source-portfolio' : 'source-external'}`}>
+                    {isSiteChat(session.context) ? 'Portfolio' : 'External'}
                   </span>
                   <span className="session-model">{session.model || 'gpt-4'}</span>
                   <span className="session-messages">{session.logs.length} msg</span>

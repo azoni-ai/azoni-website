@@ -9,7 +9,7 @@
 export const timeline = [
   {
     id: 'fab-stats', name: 'FaB Stats', start: [2026, 2, 23],
-    summary: 'Match tracking for the card game Flesh and Blood. Players log matches, compare matchups and climb leaderboards, and a one-click import means nobody types matches in by hand.',
+    summary: 'Match tracking for the card game Flesh and Blood. Players log matches, compare matchups and climb leaderboards, and a one-click import from GEM, the game’s official tournament site, saves them from typing matches in by hand.',
     link: { to: '/projects/fab-stats', label: 'How I built FaB Stats' },
     // Cropped above the panels that list real players.
     image: { src: '/images/home-fabstats.jpg', alt: 'The FaB Stats home page, showing 3,976 players and 1.7 million matches.', width: 1425, height: 500 },
@@ -46,6 +46,12 @@ export const hand = [
   { art: 'bumblejax', name: 'BumbleJax', years: 'Since 2026', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
 ];
 
+// Which of the optional home sections show. The data for each stays here even
+// while its section is off: firstCommits reads colours from `smaller`.
+//   running  screenshots of the running sites (they repeat the hand)
+//   smaller  the smaller projects (they are on the Work page under More projects)
+export const homeSections = { running: false, smaller: false };
+
 // Further down the page, each with its own picture from cardArt.jsx.
 export const smaller = [
   { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant. Code checks every link it gives.', to: '/projects/old-ways-today' },
@@ -75,7 +81,8 @@ export const running = [
   { site: 'embedroute.com', href: 'https://www.embedroute.com', image: '/images/home-embedroute.jpg', alt: 'The EmbedRoute home page. It offers one endpoint for every embedding model.' },
 ];
 
-// What the AI section states, as of PROOF_CHECKED.
+// What the AI section and the FaB Stats page state, as of PROOF_CHECKED.
+//   players       fabstats.net home page (public/images/home-fabstats.jpg)
 //   matches       fabstats.net home page, same as app-stats
 //   commits       git rev-list --count --no-merges HEAD, in github.com/azoni/fab-stats
 //   withClaude    git log --no-merges -i --grep='co-authored-by: claude' --format=%h | wc -l
@@ -83,4 +90,4 @@ export const running = [
 // 2024-12-19, Flashbots 2024-12-28, Solana 2025-01-10; the Discord README was
 // published 2025-03-13.
 export const PROOF_CHECKED = 'December 10, 2026';
-export const fabStatsProof = { matches: 1671696, commits: 1415, withClaude: 1327 };
+export const fabStatsProof = { players: 3976, matches: 1671711, commits: 1415, withClaude: 1327 };

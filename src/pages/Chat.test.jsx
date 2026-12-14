@@ -49,21 +49,45 @@ test('keeps Azoni AI visible with varied exploration and direct contact', () => 
   expect(container.querySelector('h1').textContent.trim()).toBe('Azoni AI');
   expect(container.querySelectorAll('.chat-suggestion')).toHaveLength(4);
   expect(container.querySelector('.chat-direct-links a').href).toBe('mailto:charlton@azoni.ai');
-  expect(container.querySelector('#chat-model')).toBeNull();
   expect(container.querySelector('.chat-architecture')).not.toBeNull();
   expect(container.querySelector('textarea').getAttribute('aria-label')).toBe('Your question or idea');
   expect(container.querySelector('.chat-disclaimer').textContent).toContain('aren’t sent as email');
-  expect(button('Model & tone').textContent).toContain('Test model');
   click(button('What could AI improve in my business?'));
   expect(chat.sendMessage).toHaveBeenCalledWith('What could AI improve in my business?');
 });
 
-test('optional settings have labelled controls and stay out of the default conversation', () => {
+test('has no model or tone controls, so useChat keeps its defaults', () => {
   render();
-  click(button('Model & tone'));
-  expect(button('Model & tone').getAttribute('aria-expanded')).toBe('true');
-  expect(container.querySelector('label[for="chat-model"]').textContent).toBe('Model');
-  expect(container.querySelector('label[for="chat-tone"]').textContent).toBe('Tone');
+  expect(button('Model & tone')).toBeUndefined();
+  expect(container.querySelector('select')).toBeNull();
+  expect(container.querySelector('#chat-model')).toBeNull();
+  expect(container.querySelector('#chat-tone')).toBeNull();
+  expect(container.textContent).not.toContain('Test model');
+  expect(chat.changeModel).not.toHaveBeenCalled();
+  expect(chat.changeMode).not.toHaveBeenCalled();
+});
+
+test('the email and Work links stay on the page, so they carry no outside-link arrow', () => {
+  render();
+  const links = container.querySelectorAll('.chat-direct-links a');
+  expect(Array.from(links, link => link.textContent)).toEqual(['Email Charlton', 'Explore the work']);
+  expect(container.querySelectorAll('.chat-direct-links svg')).toHaveLength(0);
+  expect(container.querySelector('.chat-direct-links').textContent).not.toMatch(/[→↗]/);
+});
+
+test('suggested questions name FaB Stats and the tool server', () => {
+  render();
+  const seen = new Set();
+  for (const label of ['Charlton’s work', 'Under the hood']) {
+    click(button(label));
+    for (let round = 0; round < 3; round += 1) {
+      container.querySelectorAll('.chat-suggestion').forEach(item => seen.add(item.textContent));
+      click(container.querySelector('[aria-label="More question ideas"]'));
+    }
+  }
+  expect([...seen]).toEqual(expect.arrayContaining(['What is FaB Stats?', 'What does the tool server do?']));
+  expect([...seen].join(' ')).not.toMatch(/Row Crew|MCP/);
+  expect(chat.sendMessage).not.toHaveBeenCalled();
 });
 
 test('visitors can explore the pipeline without sending a paid chat request', () => {
@@ -116,16 +140,31 @@ test('keeps source information available with technical details collapsed', () =
   expect(container.querySelectorAll('.chat-suggestion')).toHaveLength(2);
 });
 
-test('waits for model selection before sending a shared question, then sends only once', () => {
+test('a shared ?q= link fills the input box once and never sends on load', () => {
   mockLocation = { pathname: '/chat', search: '?q=What%20services%3F', state: null };
+  chat.modelReady = false;
+  render();
+  expect(chat.setInput).toHaveBeenCalledWith('What services?');
+  expect(container.querySelector('textarea').disabled).toBe(false);
+  expect(mockNavigate).toHaveBeenCalledWith('/chat', { replace: true });
+  chat.modelReady = true;
+  render();
+  render();
+  expect(chat.setInput).toHaveBeenCalledTimes(1);
+  expect(chat.sendMessage).not.toHaveBeenCalled();
+});
+
+test('waits for model selection before retrying an unanswered home question, then sends only once', () => {
+  mockLocation = { pathname: '/chat', search: '', state: { heroThread: [{ role: 'user', content: 'What services?' }], heroSessionId: 'hero_1' } };
   chat.modelReady = false;
   render();
   expect(chat.sendMessage).not.toHaveBeenCalled();
   expect(container.querySelector('textarea').disabled).toBe(true);
   chat.modelReady = true;
   render();
-  expect(chat.sendMessage).toHaveBeenCalledWith('What services?');
-  expect(mockNavigate).toHaveBeenCalledWith('/chat', { replace: true });
+  expect(chat.seedThread).toHaveBeenCalledWith([], 'hero_1');
+  expect(chat.sendMessage).toHaveBeenCalledWith('What services?', []);
+  expect(mockNavigate).toHaveBeenCalledWith('/chat', { replace: true, state: null });
   render();
   expect(chat.sendMessage).toHaveBeenCalledTimes(1);
 });

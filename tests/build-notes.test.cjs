@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const notes = require('../netlify/functions/lib/build-notes');
 
 const DATE = '2026-11-01';
-const TERMS = notes.parsePrivateTerms('Acme Corp,\nsecret-take-home');
+const TERMS = notes.parsePrivateTerms('Acme Corp,\nsecret-side-project');
 const oid = (seed) => seed.repeat(40).slice(0, 40);
 
 const commitNode = (message, seed, overrides = {}) => ({
@@ -42,7 +42,7 @@ test('commit collection keeps only public allowlisted repositories and the owner
     repoNode('azoni/fab-stats', [
       commitNode('Add a feature', 'a1'),
       commitNode('Merge pull request #4 from azoni/feature-branch', 'd4'),
-      commitNode('Prepare the Acme Corp take-home', 'e5'),
+      commitNode('Prepare the Acme Corp prototype', 'e5'),
       commitNode('Someone else', 'f6', { author: { user: { login: 'other' } } }),
       commitNode('Short oid', 'a1', { oid: 'abc1234' }),
     ]),
@@ -86,7 +86,7 @@ test('fails closed without a configured private-term list', () => {
 });
 
 test('private terms are caught in any spelling and never echoed in the reason', () => {
-  for (const title of ['FaB Stats: work for ACME corp', 'FaB Stats: acme-corp import', 'FaB Stats: Secret Take Home fixes']) {
+  for (const title of ['FaB Stats: work for ACME corp', 'FaB Stats: acme-corp import', 'FaB Stats: Secret Side Project fixes']) {
     const result = check(modelNote({ title }));
     assert.equal(result.ok, false);
     assert.ok(result.reasons.some((reason) => /^contains private term #\d$/.test(reason)), result.reasons.join());

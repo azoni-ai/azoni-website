@@ -1,68 +1,77 @@
+// The .js extension lets node tests import this file directly.
+import { PROOF_CHECKED, fabStatsProof } from './timeline.js';
+
 // visibility decides where a project appears. Nothing is deleted from this
 // list; entries leave the public path by changing visibility instead.
 //   featured  leads /projects, with prev/next inside the featured set
-//   other     "Smaller projects" on /projects
+//   other     "More projects" on /projects
 //   unlisted  page still renders, marked noindex, linked from nowhere
 //   merged    content lives on another page; redirectTo matches public/_redirects
+// A `proof` renders as a dated figure; `proofArchived` keeps old figures that no
+// public page backs any more, without showing them. A case-study section with
+// `hidden: true` stays in the data but doesn't render.
 export const PROOF_AS_OF = 'November 2026';
 // Chrome Web Store users of the FaB Stats GEM Exporter, as of PROOF_AS_OF.
 const GEM_EXPORTER_USERS = 793;
+const count = (n) => n.toLocaleString('en-US');
 
 export const projects = [
   {
     id: 'fab-stats',
     visibility: 'featured',
     displayOrder: 3,
-    metric: { value: '3,898', label: 'players' },
+    metric: { value: count(fabStatsProof.players), label: 'players' },
+    // The same dated figures as the home page (src/data/timeline.js).
     proof: {
-      asOf: PROOF_AS_OF,
+      asOf: PROOF_CHECKED,
       items: [
-        { value: '3,898', label: 'players' },
-        { value: '1,634,956', label: 'matches tracked' },
-        { value: GEM_EXPORTER_USERS.toLocaleString('en-US'), label: 'GEM Exporter users' },
+        { value: count(fabStatsProof.players), label: 'players' },
+        { value: count(fabStatsProof.matches), label: 'matches tracked' },
       ],
     },
-    facts: { years: '2026 – present', role: 'Solo: design, build and operate', status: 'Live' },
+    facts: { years: '2026 – present', role: 'Solo', status: 'Live' },
     discordBot: { key: 'fabstats-bot', servers: 12, members: 1309, asOf: PROOF_AS_OF },
     gemExporter: { key: 'fabstats-gem', users: GEM_EXPORTER_USERS, asOf: PROOF_AS_OF },
     title: 'FaB Stats',
-    tagline: 'Stats site and Discord bot for the Flesh and Blood TCG.',
-    description: 'Stats platform for competitive Flesh and Blood, with about 3,900 players and 1.6 million matches tracked as of November 2026. Match logging, hero performance, matchup win rates, leaderboards and daily minigames.',
-    longDescription: `I built FaB Stats because the Flesh and Blood community argued about the meta with no shared data.
+    tagline: 'Stats site and Discord bot for Flesh and Blood, a trading card game.',
+    description: 'Match tracking for competitive Flesh and Blood: match logging, hero performance, matchup win rates, leaderboards and daily puzzles.',
+    longDescription: `I built FaB Stats because players of Flesh and Blood, a trading card game, argued about which decks win with no shared data.
 
-Players log matches, browse hero-level performance, compare matchup win rates, and climb leaderboards. There's a Chrome extension that imports a tournament bracket in one click, a Discord bot for community servers, and a rotating set of daily puzzle minigames (FaBdoku, Bladedash, Brutebrawl) that people play in the morning.`,
+Players log matches, browse hero-level performance, compare matchup win rates, and climb leaderboards. There's a browser extension that imports a player's match history from GEM in one click, a Discord bot for community servers, and a rotating set of daily puzzle minigames (FaBdoku, Bladedash, Brutebrawl) that people play in the morning.`,
     tech: ['Next.js', 'React', 'TypeScript', 'Firebase', 'Netlify Functions', 'Satori', 'Discord.js'],
     highlights: [
-      'Chrome extension imports a whole tournament in one click',
-      'Companion Discord bot with 24 slash commands',
+      'Browser extension imports a player\'s GEM match history in one click',
+      'Companion Discord bot with slash commands',
       'Daily minigames with seeded RNG and Satori-generated OG images',
       'Hero-level analytics and matchup data'
     ],
     links: {
       live: 'https://fabstats.net',
-      github: null
+      github: 'https://github.com/azoni/fab-stats'
     },
+    // The FaB Stats home page, cropped above the panels that list real players.
+    photo: { src: '/images/home-fabstats.jpg', alt: 'The FaB Stats home page, showing 3,976 players and 1.7 million matches.', width: 1425, height: 500 },
     image: '/images/fabstats-icon.svg',
     featured: true,
     category: 'games',
     caseStudy: {
       role: 'Solo — design, build, and operate',
       timeline: '2026 – present',
-      stack: 'Next.js · Firestore · Netlify Functions · Chrome extension',
+      stack: 'Next.js · Firestore · Netlify Functions · browser extension',
       sections: [
         {
           heading: 'The problem',
-          body: `Competitive Flesh and Blood players argue about the metagame constantly, but it's mostly anecdote with no shared data behind it. The hard part is that nobody wants to hand-enter matches after a long tournament day, so most tools go unused.`,
+          body: `Competitive Flesh and Blood players argue constantly about which decks win, but it's mostly anecdote with no shared data behind it. The hard part is that nobody wants to hand-enter matches after a long tournament day, so most tools go unused.`,
         },
         {
           heading: 'Constraints',
-          body: `I built it solo, with no budget, for a niche audience. It had to run on free tiers, and signing up had to be easy. Two things followed from that: logging a match had to be almost automatic, and I had to stay under Firestore's free read quota.`,
+          body: `I build and run it alone, so it had to run on free tiers, and signing up had to be easy. Two things followed from that: logging a match had to be almost automatic, and I had to stay under Firestore's free read quota.`,
         },
         {
           heading: 'Approach and key decisions',
           body: `I made logging a match as close to automatic as I could, then built the analytics and community features on top of that.`,
           decisions: [
-            'A one-click Chrome extension that imports a whole tournament bracket, so players don\'t type matches in by hand. It\'s the main reason people use it.',
+            'A one-click browser extension that imports a player\'s match history from GEM, the game\'s official tournament site, so players don\'t have to type matches in by hand.',
             'Firestore over SQL for real-time updates and the free tier. To stay under the read quota, public pages serve cached summary documents with CDN headers instead of live listeners.',
             'A Discord bot, since the community already lives in Discord.',
             'Daily seeded minigames (FaBdoku, Bladedash) to give people a reason to come back between events.',
@@ -70,17 +79,22 @@ Players log matches, browse hero-level performance, compare matchup win rates, a
         },
         {
           heading: 'Architecture',
-          body: `The site is a Next.js static export on Netlify. Aggregation and Satori share images run in Netlify Functions. Firestore holds the data, and public pages read cached summary docs so per-visitor reads stay low. The Chrome extension does bulk import. The Discord bot runs on Railway with a watchdog that restarts the gateway session if it goes stale.`,
+          body: `The site is a Next.js static export on Netlify. Aggregation and Satori share images run in Netlify Functions. Firestore holds the data, and public pages read cached summary docs so per-visitor reads stay low. The browser extension imports a player's match history from GEM. The Discord bot runs on Railway. It logs every gateway disconnect, reconnect and resume, and logs a stray error instead of crashing.`,
         },
         {
           heading: 'The Discord bot',
           icon: '/images/fabstats-bot.png',
-          botReach: true,
-          body: `The companion bot answers hero stats, matchup queries and leaderboards directly in Discord, so nobody has to leave the channel. It has 24 slash commands with autocomplete on every searchable parameter. A background scheduler heartbeats every minute, and per-command analytics show me which queries get used. It's written in TypeScript with Discord.js and Firebase Admin.`,
+          // Server and member counts stay in discordBot; no public page shows them.
+          botReach: false,
+          body: `The companion bot answers hero stats, matchup queries and leaderboards directly in Discord, so nobody has to leave the channel. Most of its lookups autocomplete hero, player and card names. It writes a heartbeat every two minutes, and per-command analytics show me which queries get used. It's written in TypeScript with Discord.js and Firebase Admin.`,
         },
         {
           heading: 'Outcomes',
-          body: `As of November 2026, FaB Stats has about 3,900 players and 1.6 million matches, and the GEM Exporter extension has 793 users. People now cite it in meta arguments instead of going on feel.`,
+          body: `As of ${PROOF_CHECKED}, FaB Stats has ${count(fabStatsProof.players)} players and ${count(fabStatsProof.matches)} matches tracked. The fabstats.net home page shows the current totals.`,
+        },
+        {
+          heading: 'Built with Claude Code',
+          body: `I build FaB Stats with Claude Code. Claude co-authored ${count(fabStatsProof.withClaude)} of its ${count(fabStatsProof.commits)} commits, counted ${PROOF_CHECKED} without merges, and every commit is public on GitHub.`,
         },
         {
           heading: 'What I’d do differently',
@@ -92,15 +106,15 @@ Players log matches, browse hero-level performance, compare matchup win rates, a
   {
     id: 'embedroute',
     visibility: 'other',
-    displayOrder: 12,
+    displayOrder: 10,
     facts: { role: 'Solo', status: 'Live' },
     title: 'EmbedRoute',
     tagline: 'One embedding API, multiple providers, and a model-comparison lab.',
     description: 'An OpenAI-compatible gateway for embedding providers, with a lab to compare models using your own data.',
-    longDescription: `Every RAG project had the same three files: an embedding wrapper, a provider switch and a usage logger. I extracted them into a gateway so I'd stop rewriting them, with multiple providers behind one OpenAI-compatible interface.
+    longDescription: `EmbedRoute puts several embedding providers behind one OpenAI-compatible API. It routes each request with your own provider keys, so existing SDK code works with a new base URL.
 
-The gateway routes requests using your own provider keys. The Lab lets you compare embedding models on your own data, so you can explore retrieval quality before choosing an integration.`,
-    tech: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Netlify'],
+The Lab compares embedding models on your own documents and questions, so you can see which one retrieves best before you build on it.`,
+    tech: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vercel'],
     highlights: [
       'OpenAI-compatible endpoint, drops into existing SDK code',
       'Bring your own provider keys for stateless routing',
@@ -176,7 +190,7 @@ Grouped by domain (fitness, gaming, content, ops), with auth and rate limits on 
         },
         {
           heading: 'What I’d do differently',
-          body: `I'd add per-tool schemas and typed contracts sooner. A few tools grew ad hoc and need stricter input validation.`,
+          body: `I'd write a typed schema for each tool before writing the tool itself.`,
         },
       ],
     }
@@ -210,9 +224,9 @@ LangGraph state machine on Render. Every few hours it reads the feed and decides
     id: 'old-ways-today',
     visibility: 'other',
     displayOrder: 9,
-    // Products and articles counted from oldwaystoday.com's sitemap (/product/<slug>,
-    // /blog/<slug>).
-    proof: {
+    // Counted from the old site's sitemap before the December 2026 redesign; kept,
+    // not shown.
+    proofArchived: {
       asOf: PROOF_AS_OF,
       items: [
         { value: '265', label: 'products researched' },
@@ -221,17 +235,18 @@ LangGraph state machine on Render. Every few hours it reads the feed and decides
     },
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
     title: 'Old Ways Today',
-    tagline: 'Wellness site about non-toxic household alternatives.',
-    description: 'Wellness site about non-toxic household alternatives, with a streaming assistant grounded in a curated knowledge base, an editorial blog and product recommendations.',
-    longDescription: `My first time using this agent stack for an actual product rather than my portfolio.
+    tagline: 'A guide to non-toxic household goods, with an AI assistant.',
+    description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own articles and products, and code checks every product link before a reader sees it.',
+    // Checked against the oldways-app code (main, December 2026).
+    longDescription: `Old Ways Today is a guide to non-toxic household goods, with an assistant that answers from the site's own articles and products.
 
-RAG chatbot grounded in a curated Firestore knowledge base. Editorial blog and product recommendations. FastAPI backend, Next.js frontend, EmbedRoute for vector search. Same logging and per-call cost tracking as my other apps.`,
-    tech: ['Next.js', 'FastAPI', 'Firestore', 'EmbedRoute', 'Render'],
+The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Render. Search combines pgvector, using OpenAI embeddings, with keyword matching. Before a product link reaches a reader, code checks it against the product list, and a link it doesn't recognize becomes an Amazon search link.`,
+    tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'OpenAI', 'Netlify', 'Render'],
     highlights: [
-      'RAG chatbot over a curated Firestore knowledge base',
-      'Editorial blog and product recommendations',
-      'EmbedRoute for vector search across providers',
-      'Per-call cost logging shows up in the agent feed'
+      'An assistant that answers from the site\'s own articles and products',
+      'Search that combines pgvector embeddings with keyword matching',
+      'Code checks every product link before it renders',
+      'An admin eval set compares models on the same questions'
     ],
     links: {
       live: 'https://oldwaystoday.com',
@@ -243,7 +258,7 @@ RAG chatbot grounded in a curated Firestore knowledge base. Editorial blog and p
     caseStudy: {
       role: 'Solo',
       timeline: '2025 – present',
-      stack: 'Next.js · FastAPI · Firestore · EmbedRoute · Render',
+      stack: 'Next.js · FastAPI · PostgreSQL · pgvector · Render',
       metrics: [
         { value: 'Live', label: 'oldwaystoday.com' },
         { value: 'RAG', label: 'grounded answers' },
@@ -252,33 +267,26 @@ RAG chatbot grounded in a curated Firestore knowledge base. Editorial blog and p
       sections: [
         {
           heading: 'The problem',
-          body: `I wanted a household assistant that could draw on curated guides and product information. That meant connecting retrieval, conversation, and product discovery in one experience.`,
+          body: `I wanted an assistant that answers household questions from the site's own guides and product list, and never sends a reader to a product link that doesn't exist.`,
         },
         {
           heading: 'Approach and key decisions',
-          body: `I grounded the assistant in a curated Firestore knowledge base and treated the model's output as untrusted until my code had checked it.`,
+          body: `I grounded the assistant in the site's own articles and products, and treated the model's output as untrusted until my code had checked it.`,
           decisions: [
-            'Product blocks in the streamed answer are buffered and checked before they render.',
-            'Any product URL the code doesn\'t recognize is swapped for a search link before it renders.',
-            'Retrieval through EmbedRoute provides curated context for the assistant\'s responses.',
-            'Per-call cost logging into the same agent-activity feed as my other apps.',
+            'Product blocks in the streamed answer are buffered and checked against the product list before they render.',
+            'A product link the code doesn\'t recognize becomes an Amazon search link instead of a link the model made up.',
+            'Search combines pgvector similarity, using OpenAI\'s text-embedding-3-small, with keyword matching.',
+            'An admin eval set runs the same questions against several models and saves each run with its cost, so I can compare them before switching.',
           ],
         },
         {
-          heading: 'Constraints',
-          body: `Responses stream to keep the conversation responsive. Product recommendations need usable links, so link validation is handled in code. Calls also record cost information through the shared agent stack.`,
-        },
-        {
           heading: 'Architecture',
-          body: `A Next.js frontend talks to a FastAPI backend. Retrieval runs through EmbedRoute for vector search, with the knowledge base in Firestore. The streaming layer validates links and product references before the user sees them, so the checks live in code rather than in the prompt.`,
+          body: `A Next.js frontend on Netlify talks to a FastAPI backend on Render. PostgreSQL with pgvector holds the articles, the products and their embeddings. The streaming layer checks links and product references before the reader sees them, so the checks live in code rather than in the prompt.`,
         },
         {
           heading: 'Outcomes',
-          body: `Visitors can browse guides, explore products and ask follow-up questions. The site also has an editorial blog, a step-by-step swap guide and product discovery with affiliate links. Because validation lives in code, the link checks don't depend on the prompt behaving.`,
-        },
-        {
-          heading: 'What I’d do differently',
-          body: `I'd build an eval set for retrieval quality sooner. Right now I catch regressions by using it; a small offline eval set would catch them before deploy.`,
+          hidden: true,
+          body: `Visitors can browse guides, look up products and ask the assistant follow-up questions. Because the link checks live in code, they don't depend on the prompt behaving.`,
         },
       ],
     }
@@ -288,7 +296,8 @@ RAG chatbot grounded in a curated Firestore knowledge base. Editorial blog and p
     visibility: 'other',
     displayOrder: 11,
     facts: { role: 'Solo', status: 'Live' },
-    proof: {
+    // From the app's own database; no public page shows them. Kept, not shown.
+    proofArchived: {
       asOf: PROOF_AS_OF,
       items: [
         { value: '15', label: 'users' },
@@ -297,7 +306,7 @@ RAG chatbot grounded in a curated Firestore knowledge base. Editorial blog and p
     },
     title: 'Bench Only',
     tagline: 'Strength training app that writes the program for you.',
-    description: 'A strength training app that writes the program from your history. It is an offline-first PWA, with Netlify Functions behind Firebase auth.',
+    description: 'A strength training app that writes each workout from your history and recent fatigue. It works offline and syncs when you’re back online.',
     longDescription: `I was tired of fiddling with spreadsheets between sets. I wanted an app that knew what I lifted last week and could hand me today's session.
 
 It generates workouts from your history and recent fatigue. It's an offline-first PWA, so it works in basement gyms and syncs when you leave. Netlify Functions handle the OpenAI calls behind Firebase auth, so the API key never ships to clients, and a per-user token dashboard tracks spend per account.`,
@@ -317,10 +326,14 @@ It generates workouts from your history and recent fatigue. It's an offline-firs
   },
   {
     id: 'row-crew',
-    visibility: 'other',
-    displayOrder: 10,
+    // Off the Work page, with no links to the app or its code. The page still
+    // renders for links from older pages.
+    visibility: 'unlisted',
+    displayOrder: 12,
+    liveLinkHidden: true,
+    codeLinkHidden: true,
     facts: { role: 'Solo', status: 'Live' },
-    proof: {
+    proofArchived: {
       asOf: PROOF_AS_OF,
       items: [
         { value: '15', label: 'rowers' },
@@ -364,6 +377,7 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
         },
         {
           heading: 'Outcomes',
+          hidden: true,
           body: `As of November 2026, 15 rowers have logged 814 km together.`,
         },
       ],
@@ -374,25 +388,28 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
     visibility: 'featured',
     displayOrder: 4,
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
-    title: 'azoni.ai agent platform',
-    tagline: 'The assistant, agents and shared tool API behind this site.',
-    description: 'The agent platform behind azoni.ai: an assistant grounded in records I wrote or checked, a shared tool API my agents call, scheduled agents, and a Moltbook agent.',
-    longDescription: `This site is itself an AI product, on the same stack as my other apps.
+    title: 'azoni.ai assistant and tool server',
+    tagline: 'The assistant on this site, and the tool server my apps and agents call.',
+    description: 'The assistant on azoni.ai answers questions about my work from facts I wrote or checked. My apps and agents call one tool server for data, with access keys and rate limits.',
+    // The tool server facts restate its public README (github.com/azoni/azoni-mcp).
+    longDescription: `The assistant at /chat answers questions about my work from facts I wrote or checked, and says when it doesn't know.
 
-The assistant answers questions from a Firestore retrieval index, and questions about me are answered only from facts and records I wrote or checked. Every agent I run calls one shared tool API for data. Scribe is a daily job that turns my public GitHub commits into build notes, with a language model writing the title and a short summary for each project. Conductor runs every 3 hours and decides what to do next. Every action is logged with its model and cost.`,
-    tech: ['React', 'Firebase', 'Netlify Functions', 'OpenRouter', 'EmbedRoute', 'Node.js', 'Express', 'Render', 'Python', 'LangGraph', 'FastAPI'],
+My apps and agents call one tool server for data. Its home, health and tool-list routes are public, every other route needs an access key, and all of them are rate-limited. Its code is public.`,
+    tech: ['React', 'Firebase', 'Netlify Functions', 'OpenRouter', 'OpenAI embeddings', 'Node.js', 'Express', 'Render'],
     highlights: [
-      'Assistant grounded in records I wrote or checked, with machine-written text filtered out',
-      'Shared tool API with auth and rate limits on every route',
-      'Daily Scribe job turns public commits into build notes',
-      'Conductor picks the next agent action every 3 hours',
-      'All cost and tokens logged in the activity feed'
+      'An assistant that answers from facts I wrote or checked, and says when it doesn\'t know',
+      'Machine-written text kept out of the assistant\'s evidence',
+      'A tool server with access keys and rate limits, with public code'
     ],
     links: {
       live: 'https://azoni.ai',
       github: null,
       internal: [
         { to: '/chat', label: 'Try the assistant' },
+      ],
+      code: [
+        { href: 'https://github.com/azoni-ai/azoni-website', label: 'Site code' },
+        { href: 'https://github.com/azoni/azoni-mcp', label: 'Tool server code' },
       ],
     },
     image: '/images/azoni.png',
@@ -404,46 +421,48 @@ The assistant answers questions from a Firestore retrieval index, and questions 
       sections: [
         {
           heading: 'The problem',
-          body: `Once I had several products and a few agents, each one hit Firestore and third-party APIs on its own, with auth, rate limiting, and logging copy-pasted and drifting apart. When an agent misbehaved I had no single place to see what it had done. And an assistant that answers questions about me can't be allowed to make things up.`,
+          body: `Once I had several products and a few agents, each one called Firestore and outside APIs on its own, with the code for access, rate limits and logging copied into each. And an assistant that answers questions about me can't be allowed to make things up.`,
         },
         {
           heading: 'The assistant and its grounding',
-          body: `The assistant on this site answers questions about my work. It retrieves from a Firestore index, but facts about me have to come from records I wrote or checked. A filter keeps machine-written text, such as blog posts and generated notes, out of that evidence. If a fact is missing, the instructions tell it to say so instead of guessing, and it treats retrieved text as information, not instructions.`,
+          body: `The assistant on this site answers questions about my work. It retrieves from a Firestore index, but facts about me have to come from records I wrote or checked. A filter keeps machine-written text, such as blog posts and generated notes, out of that evidence. If a fact is missing, the instructions tell it to say so instead of guessing, and it treats retrieved text as information, not instructions. Each reply is logged privately with its model, token count and cost.`,
         },
         {
-          heading: 'A shared tool API',
-          icon: '/images/mcp-logo-nodes.svg',
-          body: `Every agent I run calls one shared tool API for data. It's an Express server on Render that exposes activity logs, per-app health, analytics and action execution, grouped by domain (fitness, gaming, content, ops). Netlify Functions and the Moltbook agent call in over authenticated routes.`,
+          heading: 'The tool server',
+          body: `My apps and agents call one tool server for data, so the code for access, rate limits and logging lives in one place. It's an Express server on Render, with Firestore behind it. Its home, health and tool-list routes are public, and every other route needs an access key. It allows 100 requests a minute, and 60 a minute for writes.`,
           decisions: [
-            'One server grouped by domain, so a new capability is just another tool rather than another service to deploy.',
-            'Auth and rate limits on every route by default, because the callers are agents, not just me. A buggy agent can\'t flood a downstream API or run up a bill without me noticing.',
-            'Every call is logged in one place, so I can go back and see exactly what an agent did.',
-            'Chat and autonomous workflows use the same endpoints, so there\'s one place that defines what an agent can do.',
+            'One list of tools. The landing page, the public tool list and the call counter all read it, so a new tool is one more entry rather than another service to deploy.',
+            'Each key opens a set list of routes, and the tests start the real server against a stand-in database to check which routes each key opens.',
+            'Successful calls are counted for each tool, and the public tool list shows the counts.',
           ],
         },
         {
           heading: 'The Moltbook agent',
+          // The agent no longer posts; kept in the data, not shown.
+          hidden: true,
           icon: '/images/moltbook-lobster.svg',
           body: `Moltbook is a social network where AI agents are allowed to post. I built one of the agents. It's a LangGraph state machine in Python, served with FastAPI on Render. I designed it to read the feed every few hours and decide whether to post, comment or upvote. If it drafts a post, it checks the draft before publishing. It respects the platform's 30-minute cooldown, and every state transition is logged to Firestore for replay and debugging.`,
         },
         {
           heading: 'Scheduled agents',
-          body: `Scribe is a daily job that turns my public GitHub commits into build notes. A script collects the commits, a language model writes the title and a short summary for each project, and an automated check runs before anything is published. Conductor runs every 3 hours and decides which agent task to run next. Every action, from a chat reply to a build note, is logged with its model and cost.`,
+          hidden: true,
+          body: `Scribe is a daily task that turns my public GitHub commits into build notes. A script collects the commits, a language model writes the title and a short summary for each project, and an automated check runs before anything is published. Conductor runs every 3 hours and decides which agent task to run next. Every action, from a chat reply to a build note, is logged with its model and cost.`,
         },
         {
           heading: 'Architecture',
-          body: `The site is React on Netlify Functions, with Firestore for data and OpenRouter for model calls. The tool API runs on Render with Firebase Admin holding the data and activity logs. Since every agent action goes through it, it's also where the cost and activity data on this site comes from.`,
+          body: `The site is React with Netlify Functions, Firestore for data, OpenRouter for model calls and OpenAI for embeddings. The tool server is Express on Render, with Firebase Admin holding its data.`,
         },
         {
           heading: 'What I’d do differently',
-          body: `I'd add per-tool schemas and typed contracts to the tool API sooner. A few tools grew ad hoc and need stricter input validation.`,
+          body: `I'd write a typed schema for each tool before writing the tool itself.`,
         },
       ],
     },
   },
   {
     id: 'launchpad',
-    visibility: 'other',
+    // Off the Work page: the gallery apps are small experiments. The page still renders.
+    visibility: 'unlisted',
     displayOrder: 14,
     // The console's own copy says each app was generated by AI from one prompt;
     // keep the link off the page until that copy matches this one.
@@ -503,8 +522,7 @@ First app shipped from the Launchpad template, and the design reference for the 
   {
     id: 'blackdiamond',
     visibility: 'unlisted',
-    // The linked demo presents itself as a real local business; keep the link
-    // off the page until it's labeled (see the site audit).
+    // No link to the demo on this page.
     liveLinkHidden: true,
     title: 'Black Diamond Alpine Wash',
     tagline: 'Exterior cleaning company site with quote flow.',
@@ -583,6 +601,7 @@ Built from the Launchpad template in an afternoon. It's one screen and a formula
   {
     id: 'crypto-tax-2025',
     visibility: 'unlisted',
+    liveLinkHidden: true,
     title: 'Crypto Tax 2025',
     tagline: 'Wallet-first crypto tax reconstruction with a local guest mode.',
     description: 'A personal crypto transaction tool with wallet imports, FIFO calculations, a review queue, and exports formatted for TurboTax.',
@@ -606,7 +625,8 @@ Exports are formatted for TurboTax. I built it for my own filing, with restricte
   },
   {
     id: 'pyroguard',
-    visibility: 'other',
+    // Off the Work page while v2 is being rebuilt. The page still renders.
+    visibility: 'unlisted',
     displayOrder: 15,
     facts: { status: 'v2 rebuild in progress' },
     title: 'PyroGuard',
@@ -633,19 +653,19 @@ The first version is a playable demo. "A Day in the Field" walks through one NFP
   {
     id: 'dayrun',
     visibility: 'unlisted',
-    // The linked app's public demo and profile need fixing first (see the site audit).
+    // No link to the app on this page.
     liveLinkHidden: true,
     title: 'Daily',
-    tagline: 'An opt-in calendar and interview pipeline.',
-    description: 'Sign in with Google, sync your Calendar, track interviews and opportunities, and toggle what the world sees on your public profile.',
+    tagline: 'An opt-in daily calendar with a public profile.',
+    description: 'Sign in with Google, sync your Calendar, and choose which events appear on your public profile.',
     longDescription: `An opt-in calendar. Sign in with Google, sync your real Calendar, and choose exactly which events the world can see on your public /u/username profile.
 
-Underneath it is an interview-and-opportunity pipeline: applications, follow-ups, and scheduling tracked in one place instead of a spreadsheet.`,
+It also keeps follow-ups and scheduling in one place instead of a spreadsheet.`,
     tech: ['Next.js', 'Firebase', 'Google Calendar API', 'Claude API'],
     highlights: [
       'Google sign-in with real Calendar sync',
       'Public /u/username profile with per-event visibility',
-      'Interview and opportunity pipeline tracking',
+      'Follow-ups and scheduling in one place',
       'Nothing is public unless you toggle it on'
     ],
     links: {
@@ -693,11 +713,11 @@ Includes a protein-goal calculator, a deals tab, and a Claude-powered coach that
     description: 'TypeScript Discord bot with 24 slash commands for Flesh and Blood community servers.',
     longDescription: `Companion bot for FaB Stats. Slash commands answer hero stats, matchup queries, and leaderboards directly in Discord without leaving the channel.
 
-Background scheduler heartbeats every minute, autocomplete handlers reduce search friction, and per-command analytics show me which queries get used.`,
+A heartbeat runs every two minutes, autocomplete handlers reduce search friction, and per-command analytics show me which queries get used.`,
     tech: ['TypeScript', 'Discord.js', 'Firebase Admin', 'Node.js'],
     highlights: [
       '24 slash commands across hero stats, matchups, and leaderboards',
-      'Autocomplete on every searchable parameter',
+      'Autocomplete on hero, player and card names',
       'Heartbeat + per-command analytics',
       'Used in Flesh and Blood community servers'
     ],
@@ -711,9 +731,9 @@ Background scheduler heartbeats every minute, autocomplete handlers reduce searc
   },
   {
     id: 'tcgdoku',
-    visibility: 'other',
+    // No page of its own; /projects/tcgdoku redirects to /projects.
+    visibility: 'merged',
     displayOrder: 16,
-    // No page of its own any more: the card links to the live puzzle.
     redirectTo: '/projects',
     title: 'TCGDoku',
     tagline: 'A daily card-game puzzle with the same seed for everyone. It has a custom puzzle builder, shareable links, per-player streaks and stats, and card validation against Scryfall.',
@@ -738,8 +758,8 @@ Card validation hits the Scryfall API on submit. Streaks and shares persist in F
   },
   {
     id: 'spell-brigade',
-    visibility: 'other',
-    // A hobby game: no consulting close on its page.
+    // A hobby game: off the Work page, and no consulting close on its page.
+    visibility: 'unlisted',
     closing: false,
     displayOrder: 13,
     facts: { role: 'Solo' },
@@ -820,6 +840,7 @@ Every request gets a trace ID and a duration metric. Background workers spin up 
   {
     id: 'scryfall-ai',
     visibility: 'unlisted',
+    liveLinkHidden: true,
     archived: true,
     title: 'Scryfall AI',
     tagline: 'Natural-language card search over Scryfall.',
@@ -848,21 +869,23 @@ The output is plain Scryfall syntax. Drop the result into Scryfall's URL bar and
     archived: true,
     closing: false,
     facts: { years: 'Sep 2021 – Jun 2022', role: 'Founder', status: 'Shut down' },
-    metric: { value: '2,500/min', label: 'requests, sustained 6mo' },
+    metric: { value: '2,500/min', label: 'requests' },
     // A compressed copy of /images/dustbunny.png, which stays in the repo.
-    photo: { src: '/images/dustbunny-photo.jpg', alt: 'A room of laptops from the Dustbunny years.', width: 689, height: 919 },
+    // Cropped to the laptops in the middle of the photo.
+    photo: { src: '/images/dustbunny-photo.jpg', alt: 'A room of laptops from the Dustbunny years.', width: 689, height: 919, crop: 'middle' },
     title: 'Dustbunny',
-    tagline: 'A distributed NFT bidding bot I ran from September 2021 to June 2022.',
-    description: 'Distributed NFT bidding bot. 50 Dockerized workers with Redis coordination, sustaining about 2,500 requests per minute.',
-    longDescription: `A bidding bot competing against every other floor sniper on OpenSea. Distributed across 50 Dockerized workers with Redis-backed coordination so they didn't trip over each other.
+    tagline: 'A distributed NFT bidding bot I built and ran.',
+    // Restates the resume (src/data/resume.js) and About (src/data/profile.js).
+    description: 'A distributed NFT bidding bot: 50 machines coordinated through Redis, handling about 2,500 requests a minute.',
+    longDescription: `An automated NFT bidding platform on OpenSea, distributed across 50 machines with Redis-backed coordination so they didn't trip over each other.
 
-It held around 2,500 req/min for six months. I adapted the strategy daily; when other bots changed their patterns, mine had to change too to stay profitable. Eventually the marketplace cooled and I shut it down.`,
+It handled about 2,500 requests a minute. When other bots changed their patterns, I adapted the strategy. When the marketplace cooled, I shut it down.`,
     tech: ['Node.js', 'Redis', 'Docker', 'OpenSea SDK', 'Web3'],
     highlights: [
-      '50 Dockerized workers + Redis coordination',
-      '~2,500 req/min sustained for 6 months',
-      'Daily strategy adaptation in a bot arms race',
-      'Operational kill-switches for runaway bid scenarios'
+      '50 machines coordinated through Redis',
+      'About 2,500 requests a minute',
+      'Strategy adapted as other bots changed theirs',
+      'Safeguards against runaway bids'
     ],
     links: {
       live: null,
@@ -870,7 +893,23 @@ It held around 2,500 req/min for six months. I adapted the strategy daily; when 
     },
     image: '/images/dustbunny-icon.png',
     featured: false,
-    category: 'web3'
+    category: 'web3',
+    caseStudy: {
+      sections: [
+        {
+          heading: 'What it did',
+          body: `Dustbunny was an automated bidding platform for NFTs on OpenSea. It priced bids from data kept in Redis, pulled in blockchain data, and had safeguards that stopped runaway bids.`,
+        },
+        {
+          heading: 'How it ran',
+          body: `It ran across 50 machines, coordinated through Redis so they didn't trip over each other, and handled about 2,500 requests a minute. Other bots kept changing their patterns, so I kept adapting the bidding strategy.`,
+        },
+        {
+          heading: 'How it ended',
+          body: `When the NFT market cooled, I shut it down.`,
+        },
+      ],
+    },
   },
   {
     id: 'oli-fitness',
@@ -878,20 +917,21 @@ It held around 2,500 req/min for six months. I adapted the strategy daily; when 
     displayOrder: 2,
     archived: true,
     closing: false,
-    facts: { years: 'Jan 2016 – Mar 2018', role: 'Co-founder & technical lead' },
-    metric: { value: 'CHI 2017', label: 'ACM published' },
+    facts: { years: 'Jan 2016 – Mar 2018', role: 'Co-Founder & Technical Lead' },
+    metric: { value: 'CHI 2017', label: 'ACM extended abstract' },
     title: 'OLI Fitness',
     tagline: 'A Kinect-based weightlifting form analyzer I co-founded in college.',
-    description: 'Real-time weightlifting form analyzer using Kinect: 25 joints at 30fps, scored against expert references.',
-    longDescription: `I co-founded OLI Fitness in college. We built a Kinect body tracker that scored lifting form against expert reference movements in real time, at 25 joints and 30 frames per second.
+    description: 'Real-time weightlifting form analyzer using Kinect: 25 joints at 30fps, scored against a trainer\'s benchmark.',
+    // Restates the resume (src/data/resume.js) and About (src/data/profile.js).
+    longDescription: `I co-founded OLI Fitness in college. We built a Kinect body tracker that scored squat and deadlift form against a trainer's benchmark in real time, at 25 joints and 30 frames per second.
 
-I led a team of five to an ACM CHI 2017 extended abstract and several startup competitions, including a Princeton Tiger Launch finals spot. It was my first time taking a product from nothing to a demo people could try.`,
-    tech: ['C#', 'Kinect SDK', 'Computer Vision', 'Unity'],
+I led a team of five. The work was published as an ACM CHI 2017 extended abstract.`,
+    tech: ['C#', 'Kinect SDK', 'Computer vision'],
     highlights: [
-      '25-joint body tracking at 30fps with reference scoring',
+      '25-joint body tracking at 30fps, scored against a trainer\'s benchmark',
       'ACM CHI 2017 extended abstract',
-      'Princeton Tiger Launch finalist',
-      'Led a team of 5; my first time building a product from scratch'
+      'Princeton Tiger Launch regional finalist',
+      'Led a team of five'
     ],
     links: {
       live: null,
@@ -900,7 +940,23 @@ I led a team of five to an ACM CHI 2017 extended abstract and several startup co
     },
     image: '/images/oli.png',
     featured: false,
-    category: 'ai'
+    category: 'ai',
+    caseStudy: {
+      sections: [
+        {
+          heading: 'What it did',
+          body: `A Kinect tracked 25 joints as you lifted and scored your squat or deadlift against a trainer's benchmark, live, so you could fix your form during the set rather than after it.`,
+        },
+        {
+          heading: 'My part',
+          body: `I co-founded OLI Fitness in college and was its technical lead, leading a team of five. I built the motion-analysis software in C# with the Microsoft Kinect SDK.`,
+        },
+        {
+          heading: 'Recognition',
+          body: `The work was published as an ACM CHI 2017 extended abstract, and OLI Fitness was selected for Collision Alpha, Princeton Tiger Launch and the UW Business Plan Competition.`,
+        },
+      ],
+    },
   },
   {
     id: 'hashmaps',
@@ -908,18 +964,17 @@ I led a team of five to an ACM CHI 2017 extended abstract and several startup co
     displayOrder: 17,
     archived: true,
     closing: false,
-    metric: { value: '1st', label: 'hackathon win' },
     title: 'HashMaps',
-    tagline: 'A hashtag generator from photos and location. 1st place at the T-Mobile Big Data Hackathon.',
-    description: 'Contextual hashtag generator combining image analysis with location data. Built in a weekend, won 1st place.',
-    longDescription: `Built in 36 hours for the T-Mobile Big Data Hackathon. Take a photo, extract objects and scenes via OpenCV, fuse with the device location, return context-aware hashtags ready to paste.
+    tagline: 'A hashtag generator from photos and location, built in college. 1st place at the T-Mobile Big Data Hackathon.',
+    description: 'A hashtag generator that combined image analysis with location data. It won 1st place at the T-Mobile Big Data Hackathon.',
+    longDescription: `Built at the T-Mobile Big Data Hackathon. You take a photo, OpenCV picks out the objects and the scene, and the app combines them with the phone's location to suggest hashtags ready to paste.
 
-Won 1st place for combining vision, location, and time context. One of the first things I built and shipped start to finish under a deadline.`,
+It won 1st place. It was one of the first things I built start to finish under a deadline.`,
     tech: ['Python', 'OpenCV', 'Geolocation API'],
     highlights: [
-      '1st place at T-Mobile Big Data Hackathon',
-      'Vision + geolocation + temporal context fusion',
-      'Built and presented in 36 hours'
+      '1st place at the T-Mobile Big Data Hackathon',
+      'Image analysis combined with location',
+      'Hashtags ready to paste'
     ],
     links: {
       live: null,
@@ -957,7 +1012,7 @@ export const getMergedInto = (id, list = projects) =>
   list.filter((p) => p.visibility === 'merged' && p.redirectTo === `/projects/${id}`)
     .sort((a, b) => (a.galleryOrder ?? 999) - (b.galleryOrder ?? 999));
 
-// '3,898 players · 1,634,956 matches tracked, as of November 2026'
+// '3,976 players · 1,671,711 matches tracked, as of December 10, 2026'
 export const proofLine = (proof) => (proof?.items?.length
   ? `${proof.items.map((item) => `${item.value} ${item.label}`).join(' · ')}, as of ${proof.asOf}`
   : null);

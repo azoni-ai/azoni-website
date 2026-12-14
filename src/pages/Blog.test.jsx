@@ -40,7 +40,7 @@ afterEach(() => {
 
 const render = async (element) => { await act(async () => root.render(element)); };
 
-test('/blog lists automated build notes from the blog-posts function and stays indexable', async () => {
+test('/blog lists automated build notes from the blog-posts function', async () => {
   global.fetch = jest.fn(() => reply({ posts: [NOTE] }));
   await render(<Blog />);
   expect(global.fetch).toHaveBeenCalledWith('/.netlify/functions/blog-posts');
@@ -52,7 +52,17 @@ test('/blog lists automated build notes from the blog-posts function and stays i
   expect(card.textContent).toContain('November 1, 2026');
   expect(card.querySelector('.blog-ai-label').textContent).toBe('Automated · summary written by a language model');
   expect(card.textContent).toContain('FaB Stats');
-  expect(container.querySelector('[data-robots="noindex"]')).toBeNull();
+  // The list is noindex whether or not notes load.
+  expect(container.querySelector('[data-robots="noindex"]')).not.toBeNull();
+});
+
+test('/blog stays out of search while the build notes are switched off', async () => {
+  // blog-posts answers 503 while the notes are off.
+  global.fetch = jest.fn(() => reply({}, 503));
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  await render(<Blog />);
+  expect(container.querySelector('[data-robots="noindex"]')).not.toBeNull();
+  console.error.mockRestore();
 });
 
 test('/blog says so when the notes cannot load', async () => {

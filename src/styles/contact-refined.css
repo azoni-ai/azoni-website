@@ -9,26 +9,26 @@
 .az-contact-address { display: inline-block; font-size: clamp(22px, 2.7vw, 31px); letter-spacing: -.035em; color: var(--accent-coral); margin-block: 15px 25px; overflow-wrap: anywhere; }
 .az-contact-address:hover { text-decoration: underline; text-underline-offset: 6px; }
 .az-contact-actions { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
-.az-contact-copy { color: var(--text-warm-soft); display: inline-flex; align-items: center; gap: 9px; font: inherit; font-size: 12px; min-height: 44px; padding-block: 8px; }
+.az-contact-copy { color: var(--text-warm-soft); display: inline-flex; align-items: center; gap: 9px; font: inherit; font-size: var(--fs-label); min-height: 44px; padding-block: 8px; }
 .az-contact-copy:hover { color: var(--text-warm); }
-.az-contact-status { color: var(--accent-coral); font-size: 12px; margin-top: 8px; min-height: 22px; }
-.az-contact-call { color: var(--text-warm-soft); font-size: 14px; margin-top: 4px; }
+.az-contact-status { color: var(--accent-coral); font-size: var(--fs-label); margin-top: 8px; min-height: 22px; }
+.az-contact-call { color: var(--text-warm-soft); font-size: var(--fs-small); margin-top: 4px; }
 .az-contact-call a { color: var(--accent-coral); font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; }
 .az-contact-call a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.az-contact-alternatives { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; color: var(--text-warm-soft); font-size: 12px; margin-top: 12px; }
-.az-contact-alternatives > p { width: 100%; font-size: 11px; color: var(--text-warm-muted); }
+.az-contact-alternatives { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; color: var(--text-warm-soft); font-size: var(--fs-label); margin-top: 12px; }
+.az-contact-alternatives > p { width: 100%; font-size: var(--fs-label); color: var(--text-warm-muted); }
 .az-contact-alternatives a { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; }
 .az-contact-alternatives a:hover { color: var(--accent-coral); }
 .az-contact-linkedin { border-top: 1px solid var(--border-warm); margin-top: 16px; padding-top: 12px; }
 .az-contact-linkedin .consult-text-link { min-height: 44px; color: var(--text-warm); gap: 10px; }
 .az-contact-linkedin svg { flex-shrink: 0; }
 .az-contact-start { border-left: 1px solid var(--border-warm); padding-left: 36px; }
-.az-contact-start > p { max-width: 370px; color: var(--text-warm-soft); font-size: 14px; line-height: 1.8; margin-top: 18px; }
+.az-contact-start > p { max-width: 370px; color: var(--text-warm-soft); font-size: var(--fs-small); line-height: 1.8; margin-top: 18px; }
 .az-contact-more { display: flex; align-items: center; justify-content: space-between; gap: 45px; padding-top: 37px; }
 .az-contact-more h2 { font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
-.az-contact-more p { color: var(--text-warm-soft); font-size: 13px; max-width: 490px; margin-top: 11px; }
+.az-contact-more p { color: var(--text-warm-soft); font-size: var(--fs-small); max-width: 490px; margin-top: 11px; }
 .az-contact-more-links { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
-.az-contact-more-links a { display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--accent-coral); padding-block: 10px; font-size: 12px; }
+.az-contact-more-links a { display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--accent-coral); padding-block: 10px; font-size: var(--fs-label); }
 .az-contact-more-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 900px) {
   .az-contact { padding-top: 124px; padding-bottom: 40px; }

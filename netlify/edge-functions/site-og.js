@@ -1,7 +1,13 @@
-// Link previews for the main pages. Runs on Netlify's edge (Deno) and rewrites
-// the static title and og/twitter tags from index.html, so a shared /meet link
-// says whose call it is instead of showing the home page card.
-// Titles follow src/components/Seo.jsx (edge code cannot import src).
+// Link previews for the main pages and the listed project pages. Runs on
+// Netlify's edge (Deno) and rewrites the static title and og/twitter tags from
+// index.html, so a shared /meet or /projects/fab-stats link shows that page
+// instead of the home page card. Edge code cannot import src, so titles copy
+// pageTitle in src/components/Seo.jsx and descriptions copy what each page
+// passes to <Seo>; tests/site-og.test.cjs checks both against the source.
+// og:url and the canonical link are https://azoni.ai plus the path, the same
+// canonical Seo.jsx writes. src/index.js removes this tag before React renders
+// (createRoot can't adopt it), so the page never carries two.
+// Like Seo.jsx, a noindex page gets no canonical.
 // Any failure returns the upstream response untouched.
 
 const PAGES = {
@@ -12,6 +18,7 @@ const PAGES = {
   '/meet': {
     title: 'Book a call with Charlton Smith',
     description: 'A 30-minute call with Charlton Smith, principal AI engineer.',
+    noIndex: true,
   },
   '/about': {
     title: 'About · Charlton Smith',
@@ -33,10 +40,63 @@ const PAGES = {
     title: 'Work · Charlton Smith',
     description: 'Work by Charlton Smith at T-Mobile and Capital One, the ventures Dustbunny and OLI Fitness, and the products Charlton builds and runs now, such as FaB Stats.',
   },
+  '/chat': {
+    title: 'Ask Azoni AI · Charlton Smith',
+    description: 'Explore Charlton Smith’s work, talk through a software or AI idea, or look under the hood of Azoni AI.',
+  },
+  '/live': {
+    title: 'Code changes · Charlton Smith',
+    description: "Charlton Smith's GitHub contribution totals across the whole account, private work included, and recent commits from public projects.",
+  },
+  '/privacy': {
+    title: 'Privacy · Charlton Smith',
+    description: "How Charlton Smith's website handles call bookings, assistant conversations, error reports, game accounts and visit counts.",
+  },
+  // Every listed project (visibility 'featured' or 'other' in src/data/projects.js)
+  // and no other. The description is the page's <Seo> description: the project's
+  // Work summary in src/data/workStories.js, else its description.
+  '/projects/dustbunny': {
+    title: 'Dustbunny · Charlton Smith',
+    description: 'An NFT bidding bot I founded and ran across 50 machines, coordinated through Redis. It handled about 2,500 requests a minute, and I kept adapting its strategy as other bots changed theirs.',
+  },
+  '/projects/oli-fitness': {
+    title: 'OLI Fitness · Charlton Smith',
+    description: 'I co-founded OLI Fitness in college and led a team of five. A Kinect tracked 25 joints as you lifted and scored your form against a trainer’s benchmark, live. We published an extended abstract at ACM CHI 2017.',
+  },
+  '/projects/fab-stats': {
+    title: 'FaB Stats · Charlton Smith',
+    description: 'I built FaB Stats because players of Flesh and Blood, a trading card game, argued about which decks win with no shared data. Players log matches, compare matchup win rates and climb leaderboards, and a one-click import from GEM, the game’s official tournament site, saves them from typing matches in by hand.',
+  },
+  '/projects/azoni-ai': {
+    title: 'azoni.ai assistant and tool server · Charlton Smith',
+    description: 'The assistant on this site answers questions about my work from facts I wrote or checked. My apps and agents call one tool server for data, with access keys and rate limits, and its code is public.',
+  },
+  '/projects/old-ways-today': {
+    title: 'Old Ways Today · Charlton Smith',
+    description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own articles and products, and code checks every product link before a reader sees it.',
+  },
+  '/projects/embedroute': {
+    title: 'EmbedRoute · Charlton Smith',
+    description: 'One OpenAI-compatible API for several embedding providers, using your own provider keys, with a Lab for comparing models on your own data.',
+  },
+  '/projects/bench-only': {
+    title: 'Bench Only · Charlton Smith',
+    description: 'A strength training app that writes each workout from your history and recent fatigue. It works offline and syncs when you’re back online.',
+  },
+  '/projects/hashmaps': {
+    title: 'HashMaps · Charlton Smith',
+    description: 'A hashtag generator that combined image analysis with location data. It won 1st place at the T-Mobile Big Data Hackathon.',
+  },
 };
 
 // Keep in step with PAGES.
-export const config = { path: ['/', '/meet', '/about', '/resume', '/services', '/contact', '/projects'] };
+export const config = {
+  path: [
+    '/', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy',
+    '/projects/dustbunny', '/projects/oli-fitness', '/projects/fab-stats', '/projects/azoni-ai',
+    '/projects/old-ways-today', '/projects/embedroute', '/projects/bench-only', '/projects/hashmaps',
+  ],
+};
 
 const SITE = 'https://azoni.ai';
 
@@ -63,16 +123,23 @@ function setTitle(html, value) {
   return upsert(html, /<title[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeHtml(value)}</title>`);
 }
 
+function setCanonical(html, href) {
+  return upsert(html, /<link\s[^>]*?rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeHtml(href)}" />`);
+}
+
+// pathname has no trailing slash, except the home page's '/'.
 function rewrite(html, pathname) {
   const page = PAGES[pathname];
   if (!page) return null;
+  const url = `${SITE}${pathname}`;
   let out = html;
   out = setTitle(out, page.title);
   out = setMeta(out, 'property', 'og:title', page.title);
   out = setMeta(out, 'property', 'og:description', page.description);
-  out = setMeta(out, 'property', 'og:url', pathname === '/' ? SITE : `${SITE}${pathname}`);
+  out = setMeta(out, 'property', 'og:url', url);
   out = setMeta(out, 'name', 'twitter:title', page.title);
   out = setMeta(out, 'name', 'twitter:description', page.description);
+  if (!page.noIndex) out = setCanonical(out, url);
   return out;
 }
 
