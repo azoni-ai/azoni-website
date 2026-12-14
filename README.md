@@ -54,4 +54,4 @@ charlton@azoni.ai
 
 ## License
 
-MIT
+The code is under the MIT license (see [LICENSE](LICENSE)). The license doesn't cover the site's writing, photos, screenshots, or the azoni name and logo. Those stay all rights reserved.
