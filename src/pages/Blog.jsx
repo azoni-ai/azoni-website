@@ -35,10 +35,13 @@ const Blog = () => {
 
   return (
     <Layout>
+      {/* The build notes are switched off, so /blog stays out of search (and the
+          sitemap) until they come back; the page still opens by URL. */}
       <Seo
         title="Build notes"
         description="Automated build notes, generated each day from public commits in Charlton Smith's own software projects. A language model writes the summaries, and every note links to its commits."
         path="/blog"
+        noIndex
       />
       <div className="blog-page-warm secondary-page">
         <div className="blog-page-inner">

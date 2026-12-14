@@ -48,22 +48,30 @@ const headings = () => Array.from(container.querySelectorAll('.project-detail-bl
 test('a featured page shows its case study openly, with facts, dated numbers and a closing ask', () => {
   render('fab-stats');
   expect(container.querySelector('details')).toBeNull();
-  expect(headings()).toEqual(expect.arrayContaining(['The problem', 'Approach and key decisions', 'The Discord bot', 'Outcomes', 'What I’d do differently']));
+  expect(headings()).toEqual(expect.arrayContaining(['The problem', 'Approach and key decisions', 'The Discord bot', 'Outcomes', 'Built with Claude Code', 'What I’d do differently']));
   const facts = Array.from(container.querySelectorAll('.project-facts dt')).map((node) => node.textContent);
   expect(facts).toEqual(['Dates', 'Role', 'Status', 'Stack', 'Links']);
   expect(container.querySelectorAll('.project-facts-stack li').length).toBeGreaterThan(1);
   expect(container.querySelector('.project-facts').textContent).toContain('2026 – present');
-  expect(container.querySelector('.project-proof').textContent).toContain('As of November 2026.');
-  expect(container.querySelector('.project-proof').textContent).toContain('3,898');
+  expect(container.querySelector('.project-proof').textContent).toContain('As of December 10, 2026.');
+  expect(container.querySelector('.project-proof').textContent).toContain('3,976');
+  expect(container.querySelector('.project-proof').textContent).toContain('1,671,711');
+  expect(container.textContent).toContain('Claude co-authored 1,327 of its 1,415 commits, counted December 10, 2026 without merges');
+  // A screenshot of the FaB Stats home page, cropped above the panels that list players.
+  expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-fabstats.jpg');
+  expect(container.querySelector('img[src="/images/work-fabstats.jpg"]')).toBeNull();
+  const hrefs = Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.getAttribute('href'));
+  expect(hrefs).toEqual(['https://fabstats.net', 'https://github.com/azoni/fab-stats']);
   expect(container.querySelector('.project-detail-closing h2').textContent).toBe('Need something like this?');
   expect(container.querySelector('.project-detail-closing .project-detail-cta').getAttribute('href')).toBe(bookingCta.to);
   expect(container.querySelector('[data-robots="noindex"]')).toBeNull();
 });
 
-test('the Discord line falls back to dated figures and prefers a live report', () => {
+test('the Discord reach line stays off while no public page backs it, and prefers a live report', () => {
   render('fab-stats');
-  expect(container.textContent).toContain('As of November 2026, the bot is in 12 servers with 1,309 members.');
+  expect(container.textContent).not.toMatch(/the bot is in \d+ servers?/);
   expect(container.textContent).not.toContain('20+');
+  expect(botReachLine(projects[0].discordBot, null)).toBe('As of November 2026, the bot is in 12 servers with 1,309 members.');
   expect(botReachLine(projects[0].discordBot, { servers: 14, members: 1500, reportedAt: '2026-12-03T10:00:00Z' })).toBe('As of December 2026, the bot is in 14 servers with 1,500 members.');
   expect(botReachLine(projects[0].discordBot, { servers: 1, members: null, reportedAt: '2026-12-03T10:00:00Z' })).toBe('As of December 2026, the bot is in 1 server.');
 });
@@ -77,12 +85,37 @@ test('prev and next stay inside the featured set', () => {
   expect(container.querySelector('.project-detail-foot-link--next')).toBeNull();
 });
 
-test('the agent platform links to the assistant only, not back to this site or to /moltbook', () => {
+test('the assistant and tool server page links to the assistant and both codebases, not to /moltbook', () => {
   render('azoni-ai');
+  expect(container.querySelector('h1').textContent).toBe('azoni.ai assistant and tool server');
   const hrefs = Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.getAttribute('href'));
-  expect(hrefs).toEqual(['/chat']);
-  expect(headings()).toEqual(expect.arrayContaining(['The assistant and its grounding', 'A shared tool API', 'The Moltbook agent']));
-  expect(container.textContent).not.toMatch(/on-the-fly|every weekday|MCP server/i);
+  expect(hrefs).toEqual(['/chat', 'https://github.com/azoni-ai/azoni-website', 'https://github.com/azoni/azoni-mcp']);
+  expect(headings()).toEqual(['The problem', 'The assistant and its grounding', 'The tool server', 'Architecture', 'What I’d do differently']);
+  // The tool server's own README: three public routes, keys for the rest, 100 a minute and 60 for writes.
+  expect(container.textContent).toContain('Its home, health and tool-list routes are public, and every other route needs an access key. It allows 100 requests a minute, and 60 a minute for writes.');
+  expect(container.textContent).not.toMatch(/on-the-fly|every weekday|MCP server|Moltbook|every agent I run|on every route|Conductor|Scribe/i);
+});
+
+test('sections marked hidden stay in the data but do not render', () => {
+  const azoni = projects.find((project) => project.id === 'azoni-ai');
+  expect(azoni.caseStudy.sections.filter((section) => section.hidden).map((section) => section.heading)).toEqual(['The Moltbook agent', 'Scheduled agents']);
+  render('row-crew');
+  expect(container.querySelector('[data-robots="noindex"]')).not.toBeNull();
+  expect(headings()).not.toContain('Outcomes');
+  expect(container.textContent).not.toMatch(/15 rowers|814 km/);
+  // No links to the app or its code on this page.
+  expect(container.querySelector('a[href*="rowcrew"]')).toBeNull();
+  expect(container.querySelector('a[href*="github.com"]')).toBeNull();
+});
+
+test('Old Ways Today describes the code it runs, with a screenshot of the current site', () => {
+  render('old-ways-today');
+  expect(container.textContent).toContain('Search combines pgvector');
+  const story = container.querySelector('.project-detail-header').textContent + container.querySelector('.project-facts').textContent + container.querySelector('.project-detail-story').textContent;
+  expect(story).not.toMatch(/EmbedRoute|Firestore|agent stack|first time/);
+  expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-oldways.jpg');
+  expect(container.querySelector('.project-detail-preview .work-preview-frame--natural')).not.toBeNull();
+  expect(container.querySelector('.project-proof')).toBeNull();
 });
 
 test('merged pages redirect to the page that holds their content', () => {
@@ -132,15 +165,27 @@ test('a missing project is a noindex not-found page', () => {
   expect(container.querySelector('[data-robots="noindex"]')).not.toBeNull();
 });
 
-test('the ventures show their dates and a picture, without the consulting close', () => {
+test('the ventures show their dates, a picture and their story, without the consulting close', () => {
   render('dustbunny');
   expect(container.querySelector('.project-facts').textContent).toContain('Sep 2021 – Jun 2022');
   expect(container.querySelector('.project-facts').textContent).toContain('Founder');
   expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/dustbunny-photo.jpg');
-  expect(container.textContent).not.toContain('24/7');
+  expect(container.querySelector('.project-detail-preview .work-preview-frame--middle')).not.toBeNull();
+  expect(headings()).toEqual(['What it did', 'How it ran', 'How it ended']);
+  expect(container.textContent).toContain('about 2,500 requests a minute');
+  expect(container.textContent).not.toMatch(/24\/7|six months|6 ?mo/);
   expect(container.querySelector('.project-detail-closing')).toBeNull();
   render('oli-fitness');
   expect(container.querySelector('.project-facts').textContent).toContain('Jan 2016 – Mar 2018');
   expect(container.querySelector('.project-detail-preview svg[role="img"]').getAttribute('aria-label')).toContain('25 joints');
+  expect(headings()).toEqual(['What it did', 'My part', 'Recognition']);
+  expect(container.querySelector('.project-facts').textContent).not.toContain('Unity');
+  expect(Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.textContent.trim())).toEqual(['Read the paper']);
   expect(container.querySelector('.project-detail-closing')).toBeNull();
+});
+
+test('a page with no case study shows its overview', () => {
+  render('bench-only');
+  expect(headings()).toEqual(['Overview']);
+  expect(container.textContent).not.toMatch(/15 users|61 workouts/);
 });

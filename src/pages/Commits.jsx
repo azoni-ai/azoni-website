@@ -2,18 +2,19 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Layout from '../components/Layout';
 import { Link } from 'react-router-dom';
 import CommitStats from '../components/home/CommitStats';
-import publicWritingPolicy from '../data/publicWritingPolicy.json';
-import { GITHUB_STATS_URL, PUBLIC_FEED_SCOPE, getContributionDate, getContributionTiles, isContributionPayload } from '../utils/githubTelemetry';
+import { GITHUB_STATS_URL, PUBLIC_FEED_SCOPE, commitSplitOf, getContributionDate, getContributionTiles, isContributionPayload, isShownCommit, isShownRepository } from '../utils/githubTelemetry';
 import '../styles/commits.css';
 import '../styles/commits-warm.css';
 
-const PUBLIC_REPOSITORIES = new Set(publicWritingPolicy.publicRepositoryFullNames);
-const isPublicCommit = (commit) => commit?.isPrivate === false && PUBLIC_REPOSITORIES.has(`${commit.owner}/${commit.repo}`);
+// Which repos and commits this page lists is set in githubTelemetry.js, so the
+// home page counts the same commits. The AI-tag split under the totals is
+// counted from the listed commits; the contribution totals are account-wide.
+export { HIDDEN_MESSAGE, SHOWN_REPOSITORIES } from '../utils/githubTelemetry';
 
 // Map repo names to live sites
-const REPO_TO_SITE = {
-  'rowing-tracker': 'https://rowcrew.netlify.app',
+export const REPO_TO_SITE = {
   'azoni-website': 'https://azoni.ai',
+  'fab-stats': 'https://fabstats.net',
   'old-ways-today': 'https://oldwaystoday.com',
   'tcgdoku': 'https://tcgdoku.netlify.app',
   'dumarket': 'https://dumarket.netlify.app',
@@ -60,9 +61,11 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
         const data = await res.json();
         if (active && !data.error && isContributionPayload(data)) {
           const hasPublicFeed = data.feedScope === PUBLIC_FEED_SCOPE && data.feedAvailable === true;
+          const recentCommits = hasPublicFeed && Array.isArray(data.recentCommits) ? data.recentCommits.filter(isShownCommit) : [];
           setGithubStats({ ...data,
-            recentCommits: hasPublicFeed && Array.isArray(data.recentCommits) ? data.recentCommits.filter(isPublicCommit) : [],
-            repos: hasPublicFeed && Array.isArray(data.repos) ? data.repos.filter((repo) => repo.isPrivate === false && PUBLIC_REPOSITORIES.has(`${repo.owner}/${repo.name}`)) : [],
+            recentCommits,
+            repos: hasPublicFeed && Array.isArray(data.repos) ? data.repos.filter((repo) => repo?.isPrivate === false && isShownRepository(`${repo.owner}/${repo.name}`)) : [],
+            commitSplit: commitSplitOf(recentCommits),
           });
         }
       } catch (_err) {
@@ -171,7 +174,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
             )}
 
             <h2 className="commits-section-heading">Recent public commits</h2>
-            <p className="commits-scope-note">A separate sample from selected public projects. Repository filters apply to this feed; they do not change the account-wide contribution totals.</p>
+            <p className="commits-scope-note">The filters change this list only, not the totals above.</p>
 
             {/* Filters */}
             <div className="commits-controls">
@@ -180,7 +183,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
                   className={`repo-filter-btn ${repoFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setRepoFilter('all')}
                 >
-                  All Repos
+                  All repos
                 </button>
                 {repos.map(repo => (
                   <button

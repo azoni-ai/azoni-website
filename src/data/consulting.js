@@ -1,3 +1,5 @@
+import { PROOF_CHECKED, fabStatsProof } from './timeline.js';
+
 export const projectEmailHref = 'mailto:charlton@azoni.ai';
 // Flip to true once a real test booking on /meet works; every booking button follows it.
 export const meetLive = false;
@@ -20,8 +22,8 @@ export const services = [
     example: '/projects/old-ways-today', exampleLabel: 'Explore Old Ways Today',
     proof: [
       { name: 'Old Ways Today', kind: 'My own product', to: '/projects/old-ways-today', linkLabel: 'See the project',
-        text: 'A household assistant that answers from a curated knowledge base, with retrieval through EmbedRoute. Product links are checked in code, and unrecognized ones are replaced with search links before a visitor sees them.' },
-      { name: 'T-Mobile', kind: 'Earlier employment', to: '/about#experience', linkLabel: 'See my experience',
+        text: 'A household assistant that answers from the site’s own articles and products, and finds them by meaning as well as by keyword. Product links are checked in code, and unrecognized ones become search links before a visitor sees them.' },
+      { name: 'T-Mobile', kind: 'Earlier employment', to: '/about#t-mobile', linkLabel: 'See my experience',
         text: 'I built an internal automation application that reduced a team’s manual workload by about 80%.' },
     ] },
   { id: 'product-engineering', number: '02', title: 'Software for your business',
@@ -32,7 +34,7 @@ export const services = [
     example: '/projects/fab-stats', exampleLabel: 'Explore FaB Stats',
     proof: [
       { name: 'FaB Stats', kind: 'My own product', to: '/projects/fab-stats', linkLabel: 'See the project',
-        text: 'Nobody wants to hand-enter matches after a long tournament day, so I built a Chrome extension that imports a whole tournament in one click. As of November 2026, FaB Stats has about 3,900 players and about 1.6 million matches.' },
+        text: `Nobody wants to hand-enter matches after a long tournament day, so I built a browser extension that imports a player’s match history from GEM, the game’s official tournament site, in one click. As of ${PROOF_CHECKED}, FaB Stats has ${fabStatsProof.players.toLocaleString('en-US')} players and ${fabStatsProof.matches.toLocaleString('en-US')} matches.` },
       { name: 'Bench Only', kind: 'My own product', to: '/projects/bench-only', linkLabel: 'See the project',
         text: 'I was tired of fiddling with spreadsheets between sets, so I built an offline-first app that writes each session from your training history. OpenAI calls stay server-side behind Firebase auth, with spend tracked per user.' },
     ] },
@@ -43,7 +45,9 @@ export const services = [
     fit: 'Your team needs senior technical ownership across a complex system, a new capability, or an important transition.',
     example: '/about', exampleLabel: 'See my background',
     proof: [
-      { name: 'Capital One', kind: 'Earlier employment', to: '/about#experience', linkLabel: 'See my experience',
-        text: 'As a senior software engineer, I built Python microservices and automated testing infrastructure with AWS Lambda and S3, and mentored an intern who shipped a test automation tool for the team.' },
+      { name: 'Capital One', kind: 'Earlier employment', to: '/about#capital-one', linkLabel: 'See my experience',
+        text: 'As a senior software engineer, I maintained the automated tests for the emails Capital One sends its customers, with test definitions in S3 and Python on AWS Lambda, and mentored an intern who shipped a test automation tool for the team.' },
+      { name: 'T-Mobile', kind: 'Earlier employment', to: '/about#t-mobile', linkLabel: 'See my experience',
+        text: 'I split the Python/Django application behind an internal automation platform into services, moved its frontend to Angular and wrote its GitLab CI/CD pipelines.' },
     ] },
 ];

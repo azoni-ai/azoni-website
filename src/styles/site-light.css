@@ -13,7 +13,11 @@
   --soft: #55625b;
   --line: #dde3df;
   --line-strong: #bcc7c0;
-  --gutter: clamp(20px, 5vw, 80px);
+  /* One column for every page: the header, the footer and each page's content
+     start at the same left edge. Past 1440px wide the column stays 1280px and centres. */
+  --gutter: max(clamp(20px, 5vw, 80px), calc((100vw - 1280px) / 2));
+  /* Text sizes for the inner pages: labels, secondary text, body text. */
+  --fs-label: .8125rem; --fs-small: .9375rem; --fs-body: 1.0625rem;
 
   --bg-warm: var(--ground); --bg-warm-card: #f5f8f6; --bg-warm-hover: #e9efeb;
   --text-warm: var(--ink); --text-warm-soft: var(--soft); --text-warm-muted: var(--soft);
@@ -31,8 +35,6 @@
   --font-display: var(--font-body); --font-serif: var(--font-body); --font-mono: var(--font-body);
   font-family: var(--font-body);
 }
-/* Inner pages sit in a centred column; line the header and footer up with it. */
-.consulting-site:not(:has(.home)) { --gutter: max(clamp(20px, 5vw, 80px), calc((100vw - 1120px) / 2)); }
 html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 /* Headlines are condensed and heavy, as on the home page. The resume keeps its own. */
 .consulting-site.consulting-site :is(h1, h2):not(.resume-page *) { font-stretch: 80%; font-weight: 700; letter-spacing: -.02em; }
@@ -50,6 +52,8 @@ html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 .consulting-site:has(.home) .site-wordmark-caption { display: none; }
 @media (max-width: 620px) { .site-header { font-size: .9375rem; } .site-header .site-wordmark-caption { display: none; } }
 @media (max-width: 400px) { .site-header { gap: 12px; font-size: .875rem; } .site-header nav { gap: 11px; } .site-header .site-wordmark { font-size: 24px; } }
+/* The smallest phones: a narrower gutter and tighter links keep the header on one line. */
+@media (max-width: 360px) { .consulting-site { --gutter: 16px; } .site-header { gap: 8px; font-size: .8125rem; } .site-header nav { gap: 8px; } .site-header .site-wordmark { font-size: 22px; } }
 
 .site-footer { padding: 44px var(--gutter) 96px; background: var(--table); color: var(--table-ink); }
 .site-footer-reach { max-width: 34em; font-size: clamp(1.35rem, 2.1vw, 1.8rem); line-height: 1.35; letter-spacing: -.015em; }
@@ -61,5 +65,5 @@ html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 .site-footer-links a:hover { color: var(--table-ink); text-decoration: underline; text-underline-offset: .25em; }
 
 /* Labels read as plain text: no capitals, no tracking. */
-.consulting-site :is(.about-page .about-awards-heading, .commits-page-warm .commits-breadcrumb, .commits-page-warm .commits-stat-label, .commits-page-warm .commits-day-label, .live-eyebrow, .projects-eyebrow, .home-featured-eyebrow, .product-card-tag, .product-metric-label, .project-detail-eyebrow, .services-page .services-proof-name span, .consulting-chat .chat-eyebrow, .consulting-chat .chat-speaker, .blog-page-eyebrow, .blog-page-card-date, .secondary-page .secondary-eyebrow, .consult-eyebrow, .consult-experience-strip > p, .consult-work-art span, .commit-band-eyebrow, .commit-tile-label, .work-preview-kicker, .resume-eyebrow, .resume-section > h2) { text-transform: none; letter-spacing: 0; }
-.consulting-site :is(.consult-eyebrow, .projects-eyebrow, .project-detail-eyebrow, .secondary-eyebrow, .chat-eyebrow, .resume-eyebrow) { font-size: .9375rem; font-weight: 400; color: var(--soft); }
+.consulting-site :is(.about-page .about-awards-heading, .commits-page-warm .commits-breadcrumb, .commits-page-warm .commits-stat-label, .commits-page-warm .commits-day-label, .product-metric-label, .project-detail-eyebrow, .services-page .services-proof-name span, .consulting-chat .chat-speaker, .blog-page-card-date, .secondary-page .secondary-eyebrow, .consult-eyebrow, .commit-band-eyebrow, .commit-tile-label, .resume-eyebrow, .resume-section > h2) { text-transform: none; letter-spacing: 0; }
+.consulting-site :is(.consult-eyebrow, .project-detail-eyebrow, .secondary-eyebrow, .resume-eyebrow) { font-size: var(--fs-small); font-weight: 400; color: var(--soft); }

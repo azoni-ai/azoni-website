@@ -49,7 +49,7 @@ test('the sitemap leaves out noindex pages', () => {
     assert.ok(!edgePaths.some((p) => p === loc || (p.endsWith('/*') && loc.startsWith(p.slice(0, -1)))), `sitemap lists noindex ${loc}`);
   }
   for (const loc of ['/meet', '/game', '/moltbook', '/ai-tools', '/board', '/admin']) assert.ok(!sitemap.includes(loc), `sitemap lists ${loc}`);
-  assert.ok(!sitemap.some((loc) => loc.startsWith('/blog/')), 'build notes are noindex and stay out of the sitemap');
+  assert.ok(!sitemap.some((loc) => loc === '/blog' || loc.startsWith('/blog/')), 'the build notes and their list are noindex and stay out of the sitemap');
 });
 
 test('the AI Tools noindex header and sitemap follow UNLISTED in aiToolsMeta.js', () => {
@@ -63,7 +63,15 @@ test('the AI Tools noindex header and sitemap follow UNLISTED in aiToolsMeta.js'
 test('the edge function marks every unlisted project noindex and no listed one', () => {
   for (const id of unlisted) assert.ok(edgePaths.includes(`/projects/${id}`), `/projects/${id} is unlisted but has no noindex header`);
   for (const id of listed) assert.ok(!edgePaths.includes(`/projects/${id}`), `/projects/${id} is listed but sent noindex`);
-  assert.ok(!edgePaths.includes('/blog'), 'the /blog list stays indexable');
+});
+
+test('/blog and the build notes stay out of search while the build notes are switched off', () => {
+  for (const p of ['/blog', '/blog/*']) assert.ok(edgePaths.includes(p), `${p} has no noindex header`);
+  const seos = (file) => [...read(file).matchAll(/<Seo\b([\s\S]*?)\/>/g)].map(([, attrs]) => attrs);
+  for (const file of ['src/pages/Blog.jsx', 'src/pages/BlogPost.jsx']) {
+    assert.ok(seos(file).length > 0, `found no <Seo> in ${file}`);
+    for (const attrs of seos(file)) assert.match(attrs, /\bnoIndex(?![=\w])/, `a <Seo> in ${file} has no bare noIndex`);
+  }
 });
 
 test('the edge function covers every route whose page is always noindex', () => {

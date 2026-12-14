@@ -36,14 +36,16 @@ const titles = (selector) => Array.from(container.querySelectorAll(selector)).ma
 test('T-Mobile and Capital One lead, then the featured projects, in the curated order', () => {
   expect(container.querySelector('h1').textContent).toBe('What I’ve built');
   const stories = Array.from(container.querySelectorAll('.projects-story'));
-  expect(stories.map((story) => story.querySelector('h3').textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'FaB Stats', 'azoni.ai agent platform']);
+  expect(stories.map((story) => story.querySelector('h3').textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'FaB Stats', 'azoni.ai assistant and tool server']);
   expect(stories.map((story) => story.querySelector('.projects-story-main').getAttribute('href'))).toEqual([
     ...selectedExperienceIds.map((id) => '/about#' + id), ...selectedWorkIds.map((id) => '/projects/' + id),
   ]);
   stories.forEach((story) => expect(story.querySelector('.work-preview img, .work-preview svg')).not.toBeNull());
   expect(stories[0].textContent).toContain('Software Engineer II · Jun 2018 – Apr 2022');
   expect(stories[2].textContent).toContain('Founder · Sep 2021 – Jun 2022');
-  expect(stories[4].querySelector('.projects-story-proof').textContent).toBe('3,898 players · 1,634,956 matches tracked · 793 GEM Exporter users, as of November 2026');
+  expect(stories[4].querySelector('.projects-story-proof').textContent).toBe('3,976 players · 1,671,711 matches tracked, as of December 10, 2026');
+  // Every card shows a drawing, not a screenshot.
+  stories.forEach((story) => expect(story.querySelector('.work-preview svg')).not.toBeNull());
   expect(stories[4].textContent).not.toMatch(/helps Flesh and Blood players/);
 });
 
@@ -56,12 +58,14 @@ test('the page has no telemetry, project count, search or filters', () => {
   expect(container.querySelector('[aria-label^="Status:"]')).toBeNull();
 });
 
-test('smaller projects are a compact list, and unlisted or merged entries stay off the page', () => {
-  expect(titles('#other-work .product-card-title')).toEqual(['Old Ways Today', 'Row Crew', 'Bench Only', 'EmbedRoute', 'Spell Brigade', 'Launchpad', 'PyroGuard', 'TCGDoku', 'HashMaps']);
-  const tcgdoku = Array.from(container.querySelectorAll('#other-work .product-card')).find((card) => card.textContent.includes('TCGDoku'));
-  expect(tcgdoku.getAttribute('href')).toBe('https://tcgdoku.netlify.app');
+test('more projects are a short list, and unlisted or merged entries stay off the page', () => {
+  expect(container.querySelector('#projects-other-heading').textContent).toBe('More projects');
+  expect(titles('#other-work .product-card-title')).toEqual(['Old Ways Today', 'EmbedRoute', 'Bench Only', 'HashMaps']);
+  Array.from(container.querySelectorAll('#other-work .product-card')).forEach((card) => expect(card.getAttribute('href')).toMatch(/^\/projects\//));
+  // Old figures with no public source are kept in the data but not shown.
+  expect(container.textContent).not.toMatch(/15 users|61 workouts|265 products|22 articles/);
   const text = container.textContent;
-  ['Daily', 'Crypto Tax 2025', 'Polymarket', 'Black Diamond', 'Image Pipeline', 'Scryfall AI', 'Azoni MCP Server', 'Moltbook Agent', 'MeepleMatch', 'RepMatch', 'MacroMarket', 'FaB Stats Discord Bot'].forEach((title) => {
+  ['Row Crew', 'Spell Brigade', 'Launchpad', 'PyroGuard', 'TCGDoku', 'Daily', 'Crypto Tax 2025', 'Polymarket', 'Black Diamond', 'Image Pipeline', 'Scryfall AI', 'Azoni MCP Server', 'Moltbook Agent', 'MeepleMatch', 'RepMatch', 'MacroMarket', 'FaB Stats Discord Bot'].forEach((title) => {
     expect(text).not.toContain(title);
   });
 });
@@ -99,5 +103,7 @@ describe('project data', () => {
     const listed = projects.filter((project) => project.visibility !== 'merged');
     const copy = JSON.stringify([listed, workStories]);
     expect(copy).not.toMatch(/20\+ servers|2,900\+|1\.2M\+|on-the-fly knowledge|every weekday|wraps an LLM|8 shipped|Eight apps shipped|one prompt|SedonaOffice, the legacy|24\/7 uptime|helps Flesh and Blood players/);
+    // Claims no public source backs, or that the code contradicts (December 2026).
+    expect(copy).not.toMatch(/six months|6 ?mo|floor sniper|24 slash commands|cite it in meta|no budget|36 hours|in a weekend|EmbedRoute for vector search|through EmbedRoute|Firestore knowledge base|agent stack|every agent I run|authenticated tool API|Auth and rate limits on every route|first time building/i);
   });
 });

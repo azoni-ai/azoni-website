@@ -1,7 +1,8 @@
 // Sends X-Robots-Tag: noindex for pages that are noindex in the app, so
 // crawlers that skip JavaScript get the same answer as Seo.jsx gives.
 // Keep the project list in step with visibility: 'unlisted' in src/data/projects.js.
-// /blog/* covers the build notes only; the /blog list stays indexable.
+// The build notes are switched off, so /blog and every note under /blog/* stay
+// out of search until they come back; the pages still open by URL.
 
 export const config = {
   path: [
@@ -12,6 +13,7 @@ export const config = {
     '/moltbook',
     '/ai-tools',
     '/ai-tools/*',
+    '/blog',
     '/blog/*',
     '/projects/dayrun',
     '/projects/crypto-tax-2025',
@@ -19,6 +21,10 @@ export const config = {
     '/projects/blackdiamond',
     '/projects/image-pipeline-api',
     '/projects/scryfall-ai',
+    '/projects/row-crew',
+    '/projects/spell-brigade',
+    '/projects/launchpad',
+    '/projects/pyroguard',
   ],
 };
 

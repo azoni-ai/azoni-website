@@ -5,10 +5,8 @@ import '../styles/secondary-pages.css';
 export default function SecondaryPageLinks({ compact = false }) {
   return (
     <nav className={`secondary-links${compact ? ' secondary-links--compact' : ''}`} aria-label="Explore Charlton's work">
-      <Link to="/projects">View projects <span aria-hidden="true">↗</span></Link>
-      <Link to="/contact">
-        Contact <span aria-hidden="true">↗</span>
-      </Link>
+      <Link to="/projects">See all my work</Link>
+      <Link to="/contact">Contact</Link>
     </nav>
   );
 }

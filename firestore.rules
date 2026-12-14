@@ -27,8 +27,8 @@ service cloud.firestore {
     }
 
     // Chat logs - visitors' conversations. Create-only from the client (useChat
-    // logs each turn, size-capped); NEVER publicly readable — recruiters paste
-    // job descriptions in here. Admin panel reads go through admin-data.
+    // logs each turn, size-capped); NEVER publicly readable — visitors can paste
+    // long text here. Admin panel reads go through admin-data.
     match /chatLogs/{logId} {
       allow read: if false;
       allow create: if

@@ -97,7 +97,10 @@ test('current consulting facts take priority and generated facts never enter the
   assert.match(prompt, /cannot.*send messages/);
   assert.match(prompt, /Older career history from a manual record/);
   assert.doesNotMatch(prompt, /CLIENT_SECRET_AND_GUARANTEED_RESULTS/);
-  assert.doesNotMatch(prompt, /actively exploring opportunities|chose to leave/);
+  // The prompt rules out statements about Charlton's availability or plans and
+  // makes none itself.
+  assert.match(prompt, /Do not describe Charlton's availability or future plans/);
+  assert.doesNotMatch(prompt, /full-time on|\bavailab(le|ility)\b.*\bstart\b/);
   assert.match(prompt, /You are Azoni AI/);
   assert.match(prompt, /builds and runs AI products and the infrastructure behind them/);
   assert.match(prompt, /Through Azoni, Charlton offers software and AI consulting/);
@@ -154,7 +157,7 @@ test('fallback preserves boundary on rates and availability', () => {
     const answer = core.buildLocalFallbackAnswer(query, core.detectIntent(query));
     assert.match(answer, /cannot quote or confirm/);
     assert.match(answer, /charlton@azoni.ai/);
-    assert.doesNotMatch(answer, /available to start|\$\d/);
+    assert.doesNotMatch(answer, /\bavailable\b[^.]*\b(start|begin)\b|\bcan (start|begin)\b|\$\d/i);
   }
 });
 
@@ -236,10 +239,105 @@ test('the prompt covers every product on the home page and agrees with its figur
     assert.ok(core.PRODUCT_FACTS.includes(`- ${name} (`) || core.PRODUCT_FACTS.includes(`- ${name}:`), `the assistant has no facts about ${name}`);
   }
   assert.ok(prompt.includes(core.PRODUCT_FACTS));
-  const [, matches, commits, withClaude] = timeline.match(/fabStatsProof = \{ matches: (\d+), commits: (\d+), withClaude: (\d+) \}/);
-  for (const n of [matches, commits, withClaude]) assert.ok(prompt.includes(Number(n).toLocaleString('en-US')), `${n} is on the home page but not in the prompt`);
+  const [, players, matches, commits, withClaude] = timeline.match(/fabStatsProof = \{ players: (\d+), matches: (\d+), commits: (\d+), withClaude: (\d+) \}/);
+  const n = (value) => Number(value).toLocaleString('en-US');
+  const fabLine = core.PRODUCT_FACTS.split('\n').find((line) => line.startsWith('- FaB Stats ('));
+  for (const stated of [`${n(players)} players`, `${n(matches)} matches`, `${n(withClaude)} of its ${n(commits)} commits`]) {
+    assert.ok(fabLine.includes(stated), `the site states "${stated}" but the FaB Stats facts do not`);
+  }
   const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
   assert.ok(prompt.includes(`As of ${checked}`));
   assert.match(prompt, /Do not say or guess whether it is the unnamed client/);
   assert.match(prompt, /do not describe a typical or plausible workflow as Charlton's/);
+});
+
+// The Work page lists FaB Stats, Old Ways Today, EmbedRoute and Bench Only and
+// leaves Row Crew, Spell Brigade and the Moltbook agent off; the fallbacks agree.
+test('fallback answers and records name the work the site lists', () => {
+  const answer = core.buildLocalFallbackAnswer('Which projects has Charlton built?', { intent: 'projects' });
+  assert.match(answer, /FaB Stats, Old Ways Today, EmbedRoute and Bench Only/);
+  const records = core.getFallbackChunks('Which projects has Charlton built?', { intent: 'projects' })
+    .concat(core.getFallbackChunks('Can you help with our infrastructure?', { intent: 'services' }));
+  const work = records.find((chunk) => chunk.id === 'fallback-projects');
+  assert.match(work.content, /FaB Stats, Old Ways Today, EmbedRoute, Bench Only, the agent tool server and azoni\.ai/);
+  for (const text of [answer, ...records.map((chunk) => chunk.content + ' ' + chunk.keywords.join(' '))]) {
+    assert.doesNotMatch(text, /Row Crew|Spell Brigade|Moltbook|\bmcp\b|scheduled agents/i);
+  }
+});
+
+test('the Moltbook and activity lookups are off: never offered, routed to or called', async () => {
+  assert.equal(core.MOLTBOOK_LOOKUP_ENABLED, false);
+  assert.equal(core.ACTIVITY_LOOKUP_ENABLED, false);
+  const offered = core.TOOL_DEFINITIONS.map((tool) => tool.function.name);
+  assert.ok(offered.includes('get_fitness_data'), 'the other live tools stay on');
+  assert.ok(!offered.includes('get_moltbook') && !offered.includes('get_ai_activity'), offered.join(', '));
+  assert.notEqual(core.detectIntent('What has the Moltbook agent posted lately?').intent, 'moltbook');
+  assert.equal(core.detectIntent('How was azoni-ai built?').intent, 'projects');
+  const questions = ['What has the Moltbook agent posted lately?', 'How much has the AI cost this month?', 'How does the agent system work?'];
+  const paths = await mcpPathsRequested(async () => {
+    assert.match((await core.executeToolCall('get_moltbook', { query: 'recent posts' })).error, /switched off/);
+    assert.match((await core.executeToolCall('get_ai_activity', { query: 'cost' })).error, /switched off/);
+    for (const content of questions) {
+      const response = await handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ messages: [{ role: 'user', content }] }) });
+      assert.equal(response.statusCode, 200);
+    }
+  });
+  for (const p of paths) assert.doesNotMatch(p, /moltbook|home-summary/i);
+});
+
+test('Moltbook records stay out of answers while the lookup is off', () => {
+  assert.equal(core.isRetrievableChunk({ id: 'moltbook-agent', category: 'agents', content: 'x' }), false);
+  assert.equal(core.isRetrievableChunk({ id: 'social', category: 'moltbook', content: 'x' }), false);
+  assert.equal(core.isRetrievableChunk({ id: 'proj-fabstats', category: 'projects', content: 'x' }), true);
+});
+
+test('without live activity figures the assistant says so and points to azoni.ai/live', () => {
+  const prompt = core.buildSystemPrompt('professional', [], { intent: 'activity' });
+  assert.match(prompt, /no live activity figures/);
+  assert.match(prompt, /azoni\.ai\/live/);
+  const question = 'How much has the AI cost this month?';
+  assert.equal(core.detectIntent(question).intent, 'activity');
+  const answer = core.buildLocalFallbackAnswer(question, core.detectIntent(question));
+  assert.match(answer, /don't have live activity figures/);
+  assert.match(answer, /azoni\.ai\/live/);
+  assert.doesNotMatch(answer, GENDERED);
+});
+
+test('page data sent with a request never reaches the prompt', async () => {
+  const captures = [];
+  process.env.OPENROUTER_API_KEY = 'unit-test-only';
+  global.fetch = async (url, options) => {
+    captures.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'A plain answer.' } }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }), { status: 200 });
+  };
+  try {
+    const body = JSON.stringify({
+      messages: [{ role: 'user', content: 'Tell me about the batch endpoint.' }],
+      context: 'another-page', liveStats: 'PAGE_SUPPLIED_SNAPSHOT', fast: true,
+    });
+    const response = await handler({ httpMethod: 'POST', headers: {}, body });
+    assert.equal(JSON.parse(response.body).choices[0].message.content, 'A plain answer.');
+  } finally {
+    delete process.env.OPENROUTER_API_KEY;
+    global.fetch = async () => { throw new Error('Unexpected network access in chat tests'); };
+  }
+  assert.equal(captures.length, 1);
+  assert.doesNotMatch(captures[0].messages[0].content, /PAGE_SUPPLIED_SNAPSHOT|batch image|another-page/i);
+  // No endpoint reads page data, and the only context values that change how a
+  // request is handled are the speed hints.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const file of ['chat.js', 'chat-core.js', 'chat-stream.mjs']) {
+    const source = fs.readFileSync(path.join(__dirname, '../netlify/functions', file), 'utf8');
+    assert.doesNotMatch(source, /liveStats/, file);
+    for (const [, value] of source.matchAll(/(?<!typeof )requestContext === '([^']+)'/g)) {
+      assert.ok(['home-hero', 'fast'].includes(value), `${file} handles the context '${value}'`);
+    }
+  }
+});
+
+test('questions about lessons and decisions route to work stories', () => {
+  for (const question of ['Which technical decision do you regret most?', 'What lessons learned came from real users?']) {
+    assert.deepEqual(core.detectIntent(question), { intent: 'experience', confidence: 'HIGH', reason: 'work_story' });
+  }
 });

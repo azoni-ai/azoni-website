@@ -40,8 +40,10 @@ const CORS = {
 // Intents where live data is worth a model-driven tool-calling round. fitness and
 // activity are NOT here: they are pre-fetched server-side before the stream starts
 // (single round, ~3s to first token) instead of burning 10s+ on tool rounds.
+// moltbook joins only while its lookup is switched on (see chat-core).
 const LIVE_DATA_INTENTS = new Set([
-  'agents', 'fabstats', 'rowcrew', 'spellbrigade', 'moltbook', 'oldways',
+  'agents', 'fabstats', 'rowcrew', 'spellbrigade', 'oldways',
+  ...(core.MOLTBOOK_LOOKUP_ENABLED ? ['moltbook'] : []),
 ]);
 
 // Total budget for pre-stream work (tool rounds + MCP calls). Netlify kills the
@@ -111,8 +113,9 @@ export default async (req) => {
   // ---- Retrieval (same RAG pipeline as /chat) + pre-fetched live context ----
   // fitness/activity context is fetched here, in parallel with RAG retrieval, so
   // those intents stream in one model round instead of slow tool-calling rounds.
+  // Activity is fetched only while its lookup is switched on (see chat-core).
   const intent = core.detectIntent(latestUserMessage);
-  const prefetchLive = intent.intent === 'fitness' || intent.intent === 'activity';
+  const prefetchLive = intent.intent === 'fitness' || (intent.intent === 'activity' && core.ACTIVITY_LOOKUP_ENABLED);
   const [retrievedChunks, liveContext] = await Promise.all([
     core.retrieveChunks(latestUserMessage, intent, isFastRequest ? 3 : 5, {
       useEmbedding: !isFastRequest,

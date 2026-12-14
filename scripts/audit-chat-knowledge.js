@@ -32,8 +32,8 @@ const GAP_PHRASES = [
 
 const THEMES = [
   {
-    key: 'interview_stories',
-    label: 'Interview stories and lessons learned',
+    key: 'work_stories',
+    label: 'Work stories and lessons learned',
     patterns: [
       /regret|missed signal|lesson learned|mistake|failure|would.*redo/i,
       /risky.*assumption|assumption.*validat|technical assumption/i,
@@ -50,7 +50,7 @@ const THEMES = [
   },
   {
     key: 'role_fit',
-    label: 'Role fit and hiring signal',
+    label: 'Background questions',
     patterns: [
       /fit|role|team|why.*hire|value.*bring|strength|weakness|senior|staff/i,
       /startup|enterprise|remote|hybrid/i
@@ -58,9 +58,9 @@ const THEMES = [
   },
   {
     key: 'career_story',
-    label: 'Career transitions and motivations',
+    label: 'Career path and experience',
     patterns: [
-      /why.*leave|left|looking|available|career|gap|laid off|quit/i,
+      /background|career|experience|gap/i,
       /capital one|t-mobile|tmobile|slalom/i
     ]
   },
@@ -90,9 +90,9 @@ const THEMES = [
   },
   {
     key: 'compensation',
-    label: 'Compensation and negotiation',
+    label: 'Rates and engagement terms',
     patterns: [
-      /salary|compensation|pay|rate|equity|offer|budget|negot/i
+      /pay|rate|budget|negot/i
     ]
   }
 ];

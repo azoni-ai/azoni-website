@@ -10,7 +10,7 @@
 
 .commits-page-warm .commits-breadcrumb {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-warm-muted);
@@ -67,7 +67,7 @@
 }
 
 .commits-page-warm .commits-stat-value { margin: 0; }
-.commits-page-warm .commits-stat-status { font-size: .9rem; }
+.commits-page-warm .commits-stat-status { font-size: var(--fs-small); }
 .commits-page-warm .commits-contributions { margin-bottom: 32px; }
 .commits-page-warm .commits-scope-note a,
 .commits-page-warm .commits-empty a { color: var(--accent-coral); }
@@ -94,7 +94,7 @@
 
 .commits-page-warm .commits-stat-label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   color: var(--text-warm-muted);
   text-transform: uppercase;
@@ -102,7 +102,7 @@
 
 .commits-page-warm .commits-scope-note {
   color: var(--text-warm-muted);
-  font-size: .8rem;
+  font-size: var(--fs-label);
   line-height: 1.6;
   margin: 14px 0 20px;
 }
@@ -112,7 +112,7 @@
   border: 1px solid var(--border-warm);
   color: var(--text-warm-soft);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   border-radius: 999px;
   padding: 6px 12px;
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
@@ -169,7 +169,7 @@
   min-width: 0;
   white-space: normal;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-warm);
@@ -179,7 +179,7 @@
   flex-shrink: 0;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   color: var(--text-warm-muted);
 }
 
@@ -203,7 +203,6 @@
 
 .commits-page-warm .commit-item-meta {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
   color: var(--text-warm-muted);
 }
 
@@ -271,7 +270,7 @@
 
 .commits-page-warm .commits-more {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   color: var(--text-warm-soft);
 }
 
@@ -279,3 +278,7 @@
   color: var(--accent-coral);
   white-space: nowrap;
 }
+
+/* The site's type scale, on the band and the rows that commits.css and commit-band.css size. */
+.commits-page-warm :is(.commit-band-eyebrow, .commit-tile-label, .commit-split-caption, .commit-split-legend, .commit-scope, .commit-attribution-note, .commit-item-time, .commit-item-repo, .commit-item-live, .commit-item-sha, .commit-item-ago, .commit-item-claude, .commit-item-codex, .commit-item-branch) { font-size: var(--fs-label); }
+.commits-page-warm .commit-item-msg { font-size: var(--fs-small); }

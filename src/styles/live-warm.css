@@ -8,14 +8,15 @@
 }
 
 .live-header-wrap {
-  max-width: 1000px;
-  margin: 0 auto var(--space-lg);
-  padding: 0 var(--space-xl);
+  margin: 0 0 var(--space-lg);
+  padding: 0 var(--gutter);
 }
+.live-header-wrap > *,
+.live-body .commits-container > * { max-width: 1000px; }
 
 .live-eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent-coral);
@@ -51,7 +52,7 @@
 
 .live-tab {
   font-family: var(--font-body);
-  font-size: 0.88rem;
+  font-size: var(--fs-small);
   font-weight: 500;
   color: var(--text-warm-soft);
   background: none;
@@ -72,7 +73,7 @@
 }
 
 .live-viewnote {
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   color: var(--text-warm-muted);
   margin: var(--space-md) 0 0;
 }
@@ -95,9 +96,10 @@
 .live-body .lb-container,
 .live-body .activity-container,
 .live-body .commits-container {
-  max-width: 1000px;
-  padding-left: var(--space-xl);
-  padding-right: var(--space-xl);
+  max-width: none;
+  margin: 0;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 
 /* The embedded leaderboard already has a padded inner container. Its own
@@ -109,31 +111,17 @@
 /* Views kept off the tab bar (?view=activity, ?view=stack) render bare
    sections; this gives them the same width and gutters as the header. */
 .live-panel {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0 var(--space-xl);
+  padding: 0 var(--gutter);
 }
 
 @media (max-width: 640px) {
   .live-page {
     padding-top: 96px;
   }
-  .live-header-wrap {
-    padding: 0 var(--space-md);
-  }
   .live-tabs {
     max-width: 100%;
   }
   .live-tab {
     min-height: 44px;
-  }
-  .live-panel {
-    padding: 0 var(--space-md);
-  }
-  .live-body .lb-container,
-  .live-body .activity-container,
-  .live-body .commits-container {
-    padding-left: var(--space-md);
-    padding-right: var(--space-md);
   }
 }

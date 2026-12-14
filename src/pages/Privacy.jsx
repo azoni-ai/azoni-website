@@ -8,6 +8,7 @@ import { profile } from '../data/profile';
 // chat-core.js, client-error.js, log-visit.js and the Spell Brigade client).
 // Update this page and LAST_UPDATED when one of those flows changes.
 const LAST_UPDATED = '2026-11-02';
+const LAST_UPDATED_LABEL = new Date(`${LAST_UPDATED}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 const Privacy = () => (
   <Layout>
@@ -21,7 +22,7 @@ const Privacy = () => (
         <header className="privacy-header">
           <p className="secondary-eyebrow">Site information</p>
           <h1>Privacy</h1>
-          <p>This page explains what this site records when you book a call, talk to the assistant, play Spell Brigade or just visit, and who else handles that information. Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED}</time>.</p>
+          <p>This page explains what this site records when you book a call, talk to the assistant, play Spell Brigade or just visit, and who else handles that information. Last updated <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time>.</p>
         </header>
 
         <section className="privacy-section">
@@ -56,7 +57,7 @@ const Privacy = () => (
 
         <section className="privacy-section">
           <h2>Visit counts and browser storage</h2>
-          <p>When you open the site in a new browser tab, it records one visit: the site name and the time. It doesn&rsquo;t record your name, email address or IP address. Each visit record carries a 40-day expiry date, but automatic deletion isn&rsquo;t switched on yet. Browser-tab storage helps avoid counting every page navigation as a new visit and keeps assistant turns together. Site preferences may also be saved in your browser. Hosting and service providers may process standard request information to operate their services.</p>
+          <p>When you open the site in a new browser tab, it records one visit: the site name and the time. It doesn&rsquo;t record your name, email address or IP address. Browser-tab storage helps avoid counting every page navigation as a new visit and keeps assistant turns together. Site preferences may also be saved in your browser. Hosting and service providers may process standard request information to operate their services.</p>
         </section>
 
         <section className="privacy-section">

@@ -1,3 +1,5 @@
+// Not used by any page. Kept for reference; its copy is out of date.
+//
 // First-person project stories for the Home page showcase.
 //
 // ⚠️  HAND-EDIT THIS FILE. Claims here go on the public site and should reflect
@@ -16,14 +18,14 @@ export const PROJECT_STORIES = [
     metric: { value: '24', label: 'Discord slash commands' },
     story: [
       "Flesh and Blood is a card game I play. The community kept arguing about the meta without real data, so I built the data.",
-      "Now there's a Chrome extension that imports tournament brackets in one click, a Discord bot in community servers, and a daily set of puzzle minigames (FaBdoku, Bladedash, Brutebrawl).",
+      "Now there's a browser extension that imports a player's match history from GEM in one click, a Discord bot in community servers, and a daily set of puzzle minigames (FaBdoku, Bladedash, Brutebrawl).",
     ],
     built: [
-      "Chrome extension to import a tournament in one click",
+      "Browser extension to import a player's GEM match history in one click",
       "Discord bot for hero stats, matchups, and leaderboards",
       "Daily minigames with seeded RNG and Satori-generated OG images",
     ],
-    tech: ['Next.js', 'Firestore', 'Netlify Functions', 'Chrome Extension', 'Discord.js', 'Satori'],
+    tech: ['Next.js', 'Firestore', 'Netlify Functions', 'Browser extension', 'Discord.js', 'Satori'],
   },
   {
     id: 'oldwaystoday',

@@ -1,3 +1,4 @@
+// Not used by any page. Kept for reference; its copy is out of date.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PROJECT_STORIES } from '../data/project-stories';

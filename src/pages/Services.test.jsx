@@ -17,7 +17,7 @@ test('every service cites labeled real work that links somewhere real', () => {
       expect(['My own product', 'Earlier employment', 'Current role']).toContain(item.kind);
       const match = item.to.match(/^\/projects\/(.+)$/);
       if (match) expect(projectIds.has(match[1])).toBe(true);
-      else expect(item.to).toMatch(/^\/about(#experience)?$/);
+      else expect(item.to).toMatch(/^\/about(#[a-z-]+)?$/);
     }
   }
 });

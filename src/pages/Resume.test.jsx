@@ -62,7 +62,7 @@ test('every piece of text in data/resume.js appears on the page, and nothing pri
       ...resume.education.flatMap(e => [e.degree, e.school, e.note, e.year]),
     ];
     for (const text of texts) expect(page).toContain(text);
-    expect(page).not.toMatch(/gmail|\(360\)|349-1661|[éÉ]/i);
+    expect(page).not.toMatch(/gmail|\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|[éÉ]/i);
   } finally {
     cleanup();
   }
