@@ -23,3 +23,17 @@ test('keeps every T-Mobile on one line without changing the text', () => {
     act(() => root.unmount());
   }
 });
+
+test('keeps the resume\'s "pitch-off" on one line too', () => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  const text = 'selected for the TechCrunch Seattle pitch-off.';
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  try {
+    act(() => root.render(<p>{keepNamesTogether(text)}</p>));
+    expect(container.textContent).toBe(text);
+    expect([...container.querySelectorAll('span')].map((span) => span.textContent)).toEqual(['pitch-off']);
+  } finally {
+    act(() => root.unmount());
+  }
+});
