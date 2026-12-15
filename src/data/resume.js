@@ -1,6 +1,8 @@
 // The /resume page, copied word for word from public/CharltonResume.pdf (the
 // March 2026 resume). Edit the two together: the page shows this text and its
-// Download PDF button serves the file.
+// Download PDF button serves the file. In December 2026 the OLI Fitness entry was
+// rewritten in place in the PDF to match the public record on the project page
+// (dates, title, what was built and what OLI won); nothing else in it changed.
 
 export const resumePdf = '/CharltonResume.pdf';
 
@@ -56,9 +58,9 @@ export const resume = {
       ],
     },
     {
-      title: 'Co-Founder & Technical Lead', org: 'OLI Fitness', place: 'Seattle, WA', dates: 'Jan 2016 - Mar 2018',
+      title: 'Co-Founder', org: 'OLI Fitness', place: 'Seattle, WA', dates: 'Sep 2016 - Mar 2018',
       bullets: [
-        'Built motion-analysis software in C# using Microsoft Kinect SDK to evaluate squat and deadlift form against trainer-defined benchmarks; the work was published as an ACM CHI 2017 extended abstract and selected for Collision Alpha, Princeton Tiger Launch, and the UW Business Plan Competition.',
+        'Co-built motion-analysis software in C# using Microsoft Kinect SDK that tracked 25 joints and flagged risky form live across 6 lifts; co-authored an ACM CHI 2017 Student Research Competition extended abstract; OLI won 3rd place and $2,000 in the UW Tacoma VIBE Business Plan Competition and was selected for the UW Business Plan Competition investment round (36 of 82 teams) and the TechCrunch Seattle pitch-off.',
       ],
     },
     {

@@ -5,6 +5,7 @@ import path from 'path';
 import Resume from './Resume';
 import { resume, resumePdf } from '../data/resume';
 import { profile, experience } from '../data/profile';
+import { projects } from '../data/projects';
 
 jest.mock('react-router-dom', () => ({ Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a> }), { virtual: true });
 jest.mock('../components/Layout', () => ({ children }) => <main>{children}</main>);
@@ -86,4 +87,14 @@ test('every experience entry in profile.js is complete', () => {
     for (const link of job.links || []) expect(link.to || link.href).toBeTruthy();
   }
   expect(experience.find(job => job.id === 'dustbunny').kind).toBe('project');
+});
+
+test('the OLI Fitness entry agrees with the sourced project page', () => {
+  const oli = resume.experience.find(job => job.org === 'OLI Fitness');
+  const page = projects.find(p => p.id === 'oli-fitness');
+  // The same span and role as the project page; the resume writes a plain hyphen.
+  expect(oli.dates.replace(' - ', ' – ')).toBe(page.facts.years);
+  expect(oli.title.toLowerCase()).toBe(page.facts.role.toLowerCase());
+  // What the public record contradicts or doesn't support stays off the resume.
+  expect(JSON.stringify(oli)).not.toMatch(/technical lead|jan 2016|trainer-defined|benchmark|princeton/i);
 });
