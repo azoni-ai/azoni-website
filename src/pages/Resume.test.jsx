@@ -90,7 +90,7 @@ test('every experience entry in profile.js is complete', () => {
 });
 
 test('the OLI Fitness entry agrees with the sourced project page', () => {
-  const oli = resume.experience.find(job => job.org === 'OLI Fitness');
+  const oli = resume.experience.find(entry => entry.org === 'OLI Fitness');
   const page = projects.find(p => p.id === 'oli-fitness');
   // The same span and role as the project page; the resume writes a plain hyphen.
   expect(oli.dates.replace(' - ', ' – ')).toBe(page.facts.years);
