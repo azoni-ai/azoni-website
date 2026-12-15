@@ -39,19 +39,47 @@ export const botReachLine = (bot, live) => {
   return `As of ${asOf}, the bot is in ${servers.toLocaleString('en-US')} ${servers === 1 ? 'server' : 'servers'}${memberText}.`;
 };
 
-const DetailSection = ({ section, reach }) => (
-  <section className="project-detail-block">
-    <h2 className="project-detail-block-heading">
-      {section.icon && <img className="project-detail-block-icon" src={section.icon} alt="" width="28" height="28" loading="lazy" />}
-      {section.heading}
-    </h2>
-    <div className="project-detail-prose">
-      {toParagraphs(section.body)}
-      {section.botReach && reach && <p>{reach}</p>}
-      {section.decisions?.length > 0 && <ul className="cs-decisions">{section.decisions.map((decision) => <li key={decision}>{decision}</li>)}</ul>}
-    </div>
-  </section>
+const OutLink = ({ href, className, children }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}<ArrowUpRight size={13} aria-hidden="true" /></a>
 );
+
+// A list item is a string, or { date, text, cite: [{ label, href }] } when it
+// links to where it was published.
+const ListItem = ({ item }) => {
+  if (typeof item === 'string') return <li>{item}</li>;
+  return (
+    <li className={item.date ? 'cs-dated' : undefined}>
+      {item.date && <span className="cs-date">{item.date}</span>}
+      <span>
+        {keepNamesTogether(item.text)}
+        {(item.cite || []).map((source) => <React.Fragment key={source.href}> <OutLink href={source.href} className="cs-cite">{source.label}</OutLink></React.Fragment>)}
+      </span>
+    </li>
+  );
+};
+
+const DetailSection = ({ section, reach }) => {
+  const items = section.decisions || [];
+  const dated = items.length > 0 && items.every((item) => item?.date);
+  const sourcesId = `sources-${String(section.heading).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  return (
+    <section className="project-detail-block">
+      <h2 className="project-detail-block-heading">
+        {section.icon && <img className="project-detail-block-icon" src={section.icon} alt="" width="28" height="28" loading="lazy" />}
+        {section.heading}
+      </h2>
+      <div className="project-detail-prose">
+        {toParagraphs(section.body)}
+        {section.botReach && reach && <p>{reach}</p>}
+        {items.length > 0 && <ul className={`cs-decisions${dated ? ' cs-decisions--dated' : ''}`}>{items.map((item) => <ListItem key={typeof item === 'string' ? item : item.text} item={item} />)}</ul>}
+        {section.sources?.length > 0 && <div className="cs-sources">
+          <p className="cs-sources-label" id={sourcesId}>Sources</p>
+          <ul aria-labelledby={sourcesId}>{section.sources.map((source) => <li key={source.href}><OutLink href={source.href}>{source.label}</OutLink></li>)}</ul>
+        </div>}
+      </div>
+    </section>
+  );
+};
 
 const ProjectDetail = () => {
   const { id } = useParams();

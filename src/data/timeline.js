@@ -41,7 +41,7 @@ export const hand = [
   { art: 't-mobile', name: 'T-Mobile', years: '2018 – 2022', line: 'Merged four or five network operations tools into one.', fact: 'About 80% less manual work', to: '/about#t-mobile', table: '#e20074', ink: '#ffffff' },
   { art: 'capital-one', name: 'Capital One', years: '2022 – 2023', line: 'Automated tests for the emails it sends customers.', fact: 'Python on AWS Lambda', to: '/about#capital-one', table: '#0b4a7d', ink: '#ffffff' },
   { art: 'dustbunny', name: 'Dustbunny', years: '2021 – 2022', line: 'An NFT bidding bot that ran on 50 machines at once.', fact: 'About 2,500 requests a minute', to: '/projects/dustbunny', table: '#bba6ff', ink: '#1c1238' },
-  { art: 'oli-fitness', name: 'OLI Fitness', years: '2016 – 2018', line: 'A camera watched you lift and scored your form live.', fact: 'Published at ACM CHI 2017', to: '/projects/oli-fitness', table: '#0c7680', ink: '#ffffff' },
+  { art: 'oli-fitness', name: 'OLI Fitness', years: '2016 – 2018', line: 'A Kinect watched you lift and flagged risky form live.', fact: 'ACM CHI 2017 extended abstract', to: '/projects/oli-fitness', table: '#0c7680', ink: '#ffffff' },
   { art: 'fab-stats', name: 'FaB Stats', years: 'Since 2026', line: 'Match tracking for the card game Flesh and Blood.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
   { art: 'bumblejax', name: 'BumbleJax', years: 'Since 2026', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
 ];

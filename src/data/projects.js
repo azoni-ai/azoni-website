@@ -917,21 +917,29 @@ It handled about 2,500 requests a minute. When other bots changed their patterns
     displayOrder: 2,
     archived: true,
     closing: false,
-    facts: { years: 'Jan 2016 – Mar 2018', role: 'Co-Founder & Technical Lead' },
+    // Every fact on this page links to a public source; checked 2026-12-14.
+    // The dates and role follow those sources: the team formed for a September
+    // 2016 hackathon, and the titles on record are COO and vice-president
+    // (Axis 26, March 2017), then chief marketing officer (June 2017). The end
+    // month, March 2018, is Charlton's own record, from his resume; no source
+    // contradicts it. What the company's site only promised (a gym unit, the
+    // phone app, the physical-therapy beta) is worded as a pitch, not as a
+    // product. The resume (src/data/resume.js) keeps its own wording until
+    // Charlton changes it.
+    facts: { years: 'Sep 2016 – Mar 2018', role: 'Co-founder' },
     metric: { value: 'CHI 2017', label: 'ACM extended abstract' },
     title: 'OLI Fitness',
-    tagline: 'A Kinect-based weightlifting form analyzer I co-founded in college.',
-    description: 'Real-time weightlifting form analyzer using Kinect: 25 joints at 30fps, scored against a trainer\'s benchmark.',
-    // Restates the resume (src/data/resume.js) and About (src/data/profile.js).
-    longDescription: `I co-founded OLI Fitness in college. We built a Kinect body tracker that scored squat and deadlift form against a trainer's benchmark in real time, at 25 joints and 30 frames per second.
+    tagline: 'A Kinect-based weight-training assistant I co-founded as a student at UW Tacoma.',
+    description: 'A Kinect weight-training assistant: it tracked 25 joints and flagged risky form across six lifts, live.',
+    longDescription: `I co-founded OLI Fitness as a student at UW Tacoma. Oli used a Microsoft Kinect to track 25 joints and flag movements that cause injury, live, across six lifts.
 
-I led a team of five. The work was published as an ACM CHI 2017 extended abstract.`,
+The work became an ACM CHI 2017 extended abstract, and OLI took third place in UW Tacoma's first VIBE Business Plan Competition.`,
     tech: ['C#', 'Kinect SDK', 'Computer vision'],
     highlights: [
-      '25-joint body tracking at 30fps, scored against a trainer\'s benchmark',
-      'ACM CHI 2017 extended abstract',
-      'Princeton Tiger Launch regional finalist',
-      'Led a team of five'
+      'ACM CHI 2017 extended abstract, one of 17 projects in the Student Research Competition',
+      'Third place and $2,000, UW Tacoma VIBE Business Plan Competition 2017',
+      'One of 36 teams, from 82, chosen for the UW Business Plan Competition investment round',
+      'One of 10 startups TechCrunch chose for its Seattle pitch-off, June 2017'
     ],
     links: {
       live: null,
@@ -945,15 +953,112 @@ I led a team of five. The work was published as an ACM CHI 2017 extended abstrac
       sections: [
         {
           heading: 'What it did',
-          body: `A Kinect tracked 25 joints as you lifted and scored your squat or deadlift against a trainer's benchmark, live, so you could fix your form during the set rather than after it.`,
+          body: `Oli coached weightlifting with a Microsoft Kinect V2, with nothing worn on the body. It tracked 25 joints, worked out the angles between them on every frame, and drew a skeleton over the lifter on screen.
+
+It covered six lifts: the squat, overhead press, deadlift, clean, jerk and bench press. Each lift was split into stages with their own checks for movements that cause injury, such as a shallow squat or knees drifting inward, and color-coded instructions, tips and warnings appeared around the skeleton during the set.
+
+It also estimated the force of each lift from how far the weight moved and how heavy it was, worked out a one-rep max after each exercise, and saved the whole workout so the lifter, a trainer or a physical therapist could go back over it.
+
+OLI’s site pitched it as a unit that would live in the gym, on its own or built into a power rack.`,
+          sources: [
+            { label: 'The extended abstract, in the ACM Digital Library', href: 'https://dl.acm.org/doi/10.1145/3027063.3048429' },
+            { label: 'OLI’s site, April 2017 (archived)', href: 'https://web.archive.org/web/20170406180012/http://www.olifitness.com/' },
+          ],
+        },
+        {
+          heading: 'How it started',
+          body: `Before computer science, I worked as a personal trainer and competed in powerlifting. In 2015 I went back to school to finish a degree in computer science, and by 2017 I was a senior in computer science and systems at UW Tacoma. Along the way I went to a lot of hackathons, more than 30 by June 2017, and was president of the programming club.
+
+OLI began at one of them, the first Seattle Sports Tech Hackathon, run with the Seattle Sounders and Sportradar at Galvanize in Seattle in September 2016. While drumming up interest in it, I found that Alex Orozco and Ameet Toor had the same idea, and the three of us teamed up. After a day of hacking we had the first version of Oli.
+
+Karan Toor, the fourth member, was drawn to its injury-prevention side, and the four of us kept working on it after the hackathon. In early 2017 we ran it as Axis 26. By spring it was OLI Fitness, and UW Tacoma listed a five-person team for its VIBE competition.`,
+          sources: [
+            { label: 'OLI’s site, April 2017 (archived)', href: 'https://web.archive.org/web/20170406180012/http://www.olifitness.com/' },
+            { label: 'Axis 26’s site, March 2017 (archived)', href: 'https://web.archive.org/web/20170322194857/http://axis26.com.s3-website-us-west-2.amazonaws.com/' },
+            { label: 'UW Tacoma’s VIBE teams, 2017 (archived)', href: 'https://web.archive.org/web/20170921013932/http://www.tacoma.uw.edu/news/article/vibe-competition-launches-15-startups' },
+            { label: 'Global AI Hackathon organizers, June 2017 (archived)', href: 'https://web.archive.org/web/20170605191813/http://ai.hackathon.com/' },
+            { label: 'GeekWire on the hackathon, September 2016', href: 'https://www.geekwire.com/2016/sports-technology-innovation-collide-sounders-sportradar-host-hackathon-seattle/' },
+            { label: 'Seattle Sports Tech Meetup, April 2017', href: 'https://www.meetup.com/seattle-sports-tech-meetup/events/238322492/' },
+          ],
         },
         {
           heading: 'My part',
-          body: `I co-founded OLI Fitness in college and was its technical lead, leading a team of five. I built the motion-analysis software in C# with the Microsoft Kinect SDK.`,
+          body: `I co-founded OLI. Karanbir Toor, Ameet Toor, Alexander Orozco and I were the four UW Tacoma students who built Oli and wrote it up for CHI 2017, and Dr. Raghavi Sakpal was our mentor.
+
+At Axis 26 my titles were chief operating officer and vice-president. By mid-2017 I was chief marketing officer, and I traveled around the country to get OLI in front of people. At Collision in New Orleans I refined my elevator pitch by trial and error as the conference went on. In June 2017 Alex and I were listed as the organizers of the Seattle site of the Global AI Hackathon.`,
+          sources: [
+            { label: 'The extended abstract, in the ACM Digital Library', href: 'https://dl.acm.org/doi/10.1145/3027063.3048429' },
+            { label: 'Seattle Sports Tech Meetup, April 2017', href: 'https://www.meetup.com/seattle-sports-tech-meetup/events/238322492/' },
+            { label: 'Axis 26’s site, March 2017 (archived)', href: 'https://web.archive.org/web/20170322194857/http://axis26.com.s3-website-us-west-2.amazonaws.com/' },
+            { label: 'Global AI Hackathon organizers, June 2017 (archived)', href: 'https://web.archive.org/web/20170605191813/http://ai.hackathon.com/' },
+            { label: 'My post from Collision, May 2017', href: 'https://medium.com/empowered-by-oli/how-i-survived-collision-alpha-2017-5c6129a5f1d5' },
+          ],
         },
         {
-          heading: 'Recognition',
-          body: `The work was published as an ACM CHI 2017 extended abstract, and OLI Fitness was selected for Collision Alpha, Princeton Tiger Launch and the UW Business Plan Competition.`,
+          heading: 'Competitions and events',
+          decisions: [
+            {
+              date: 'Feb 2017',
+              text: 'Pitched at the Seattle regional of TigerLaunch, a student startup contest whose finals are held at Princeton.',
+              cite: [
+                { label: 'TigerLaunch (archived)', href: 'https://web.archive.org/web/20170703040823/http://www.tigerlaunch.com/seattle-regional' },
+                { label: 'GeekWire', href: 'https://www.geekwire.com/2017/students-pitch-everything-non-toxic-pesticides-fashion-startups-collegiate-entrepreneurial-contest-tigerlaunch/' },
+              ],
+            },
+            {
+              date: 'Apr 2017',
+              text: 'Won the Roadmunk sponsor prize at the Synergy Tech Startup Contest in Seattle.',
+              cite: [{ label: 'Synergy (archived)', href: 'https://web.archive.org/web/20180104110502/http://synergycontest.com/' }],
+            },
+            {
+              date: 'Apr 2017',
+              text: 'One of 36 teams, from 82, chosen for the investment round of the UW Business Plan Competition.',
+              cite: [{ label: 'UW Foster School (archived)', href: 'https://web.archive.org/web/20211017053533/https://blog.foster.uw.edu/student-finalists-selected-2017-uw-business-plan-competition/' }],
+            },
+            {
+              date: 'May 2017',
+              text: 'Took part in Collision in New Orleans through ALPHA, its program for early-stage startups.',
+              cite: [
+                { label: 'ALPHA (archived)', href: 'https://web.archive.org/web/20170322230508/https://collisionconf.com/startups/alpha' },
+                { label: 'Collision on X', href: 'https://x.com/CollisionHQ/status/860225078272950272' },
+                { label: 'My post', href: 'https://medium.com/empowered-by-oli/how-i-survived-collision-alpha-2017-5c6129a5f1d5' },
+              ],
+            },
+            {
+              date: 'May 2017',
+              text: 'Third place and $2,000 in UW Tacoma’s first VIBE Business Plan Competition.',
+              cite: [
+                { label: 'UW Tacoma (archived)', href: 'https://web.archive.org/web/20170627113400/http://www.tacoma.uw.edu/news/article/drink-eat-work-out-winning-business-plans-build-simple-ideas' },
+                { label: 'Video of the pitch', href: 'https://www.youtube.com/watch?v=eiEl3xnTQ6I' },
+              ],
+            },
+            {
+              date: 'May 2017',
+              text: 'One of 17 projects in the CHI 2017 Student Research Competition in Denver, published as an extended abstract.',
+              cite: [
+                { label: 'CHI 2017 program (PDF)', href: 'https://chi2017.acm.org/assets/chi2017printprogforweb.pdf' },
+                { label: 'ACM Digital Library', href: 'https://dl.acm.org/doi/10.1145/3027063.3048429' },
+              ],
+            },
+            {
+              date: 'Jun 2017',
+              text: 'One of 10 startups TechCrunch chose for its Seattle pitch-off.',
+              cite: [{ label: 'TechCrunch', href: 'https://techcrunch.com/2017/06/14/these-are-the-10-companies-pitching-at-techcrunchs-seattle-meetup/' }],
+            },
+          ],
+        },
+        {
+          heading: 'What happened next',
+          body: `By mid-2017 OLI’s site pitched Oli as an app for 3D-enabled smartphones and took sign-ups for a beta: you would record your sessions, and Oli would alert you when you were at risk of injury. By early 2018 the company had turned to physical therapy. In January it was looking for physical therapists to join a beta test, and by March its site pitched Oli as a digital therapy assistant on the patient’s phone.
+
+Researchers have since cited our CHI extended abstract in work on tracking exercise: at IEEE MASS in 2020, and in the ACM journal IMWUT in 2023.`,
+          sources: [
+            { label: 'OLI’s site, July 2017 (archived)', href: 'https://web.archive.org/web/20170725040330/http://www.olifitness.com/' },
+            { label: 'Oli on Medium, January 2018', href: 'https://medium.com/empowered-by-oli/we-need-the-physical-therapists-to-join-81dc08783ec7' },
+            { label: 'Oli’s site, March 2018 (archived)', href: 'https://web.archive.org/web/20180327184522/https://www.youroli.com/' },
+            { label: 'Zhou et al., IEEE MASS 2020', href: 'https://doi.org/10.1109/MASS50613.2020.00070' },
+            { label: 'Kim et al., ProxiFit, ACM IMWUT 2023', href: 'https://doi.org/10.1145/3610920' },
+          ],
         },
       ],
     },
