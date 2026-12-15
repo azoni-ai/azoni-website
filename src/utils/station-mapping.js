@@ -245,9 +245,9 @@ export const STATION_DEFS = [
   },
   {
     id: 'oli', label: 'OLI Fitness', color: '#06b6d4', icon: 'camera', category: 'career', isArchive: true,
-    desc: 'Real-time weightlifting form analyzer using Kinect: 25 joints at 30fps, scored against expert references. Led a team of 5 to an ACM CHI 2017 extended abstract and startup competitions.',
+    desc: 'Kinect weight-training assistant: tracked 25 joints and flagged risky form across six lifts, live. ACM CHI 2017 extended abstract; third place in UW Tacoma’s VIBE Business Plan Competition.',
     tagline: 'Co-founder & Engineer · Startup',
-    tech: ['C#', 'Kinect SDK', 'Computer Vision', 'Unity'],
+    tech: ['C#', 'Kinect SDK', 'Computer Vision'],
     logo: '/images/oli.png',
   },
 ];

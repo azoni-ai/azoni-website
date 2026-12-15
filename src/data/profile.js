@@ -115,14 +115,14 @@ export const experience = [
   {
     id: "oli-fitness",
     kind: "role",
-    title: "Co-Founder & Technical Lead",
+    title: "Co-Founder",
     company: "OLI Fitness",
-    period: "Jan 2016 – Mar 2018",
-    summary: "I led a team of five building computer vision software with the Kinect SDK that gave people real-time exercise feedback. We published an extended abstract at ACM CHI 2017, and OLI Fitness was selected for Collision Alpha, Princeton Tiger Launch and the UW Business Plan Competition.",
+    period: "Sep 2016 – Mar 2018",
+    summary: "I co-founded OLI Fitness as a student at UW Tacoma. Our Kinect software tracked 25 joints and flagged risky form as people lifted. We published an extended abstract at ACM CHI 2017, took third place in UW Tacoma’s VIBE Business Plan Competition, and were one of 10 startups in TechCrunch’s Seattle pitch-off.",
     highlights: [
-      "Led a team of five building Kinect-based computer vision for real-time exercise feedback",
-      "Published an extended abstract at ACM CHI 2017",
-      "Princeton Tiger Launch regional finalist"
+      "Co-founded a computer vision startup from a September 2016 hackathon team",
+      "Co-authored an extended abstract at ACM CHI 2017",
+      "Third place, UW Tacoma VIBE Business Plan Competition 2017"
     ],
     links: [
       { label: "CHI 2017 paper", href: "https://dl.acm.org/doi/abs/10.1145/3027063.3048429" },
@@ -150,5 +150,6 @@ export const awards = [
   { title: "1st Place", event: "T-Mobile Big Data Hackathon", description: "HashMaps, an auto-hashtag tool", link: { label: "Project notes", to: "/projects/hashmaps" } },
   { title: "Finalist", event: "T-Mobile IoT Hackathon", description: "Presented at Seattle Interactive Conference" },
   { title: "Published", event: "ACM CHI 2017", description: "Extended abstract on OLI Fitness's computer vision for exercise", link: { label: "Read the paper", href: "https://dl.acm.org/doi/abs/10.1145/3027063.3048429" } },
+  { title: "3rd Place", event: "UW Tacoma VIBE Business Plan Competition 2017", description: "OLI Fitness, $2,000", link: { label: "Project notes", to: "/projects/oli-fitness" } },
   { title: "Head Organizer", event: "Global AI Hackathon Seattle 2017", description: "Coordinated sponsors and judges" }
 ];

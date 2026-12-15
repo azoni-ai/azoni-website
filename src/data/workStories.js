@@ -22,7 +22,7 @@ export const workStories = {
   },
   'oli-fitness': {
     label: 'Computer vision',
-    summary: 'I co-founded OLI Fitness in college and led a team of five. A Kinect tracked 25 joints as you lifted and scored your form against a trainer’s benchmark, live. We published an extended abstract at ACM CHI 2017.',
+    summary: 'I co-founded OLI Fitness as a student at UW Tacoma. A Kinect tracked 25 joints as you lifted and flagged risky form during the set. The work became an ACM CHI 2017 extended abstract.',
     preview: { kind: 'art', art: 'oli-fitness', alt: 'A drawing of a lifter at the bottom of a squat, with the 25 joints a Kinect tracks.' },
   },
   'fab-stats': {

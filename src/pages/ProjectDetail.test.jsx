@@ -176,12 +176,53 @@ test('the ventures show their dates, a picture and their story, without the cons
   expect(container.textContent).not.toMatch(/24\/7|six months|6 ?mo/);
   expect(container.querySelector('.project-detail-closing')).toBeNull();
   render('oli-fitness');
-  expect(container.querySelector('.project-facts').textContent).toContain('Jan 2016 – Mar 2018');
+  expect(container.querySelector('.project-facts').textContent).toContain('Sep 2016 – Mar 2018');
+  expect(container.querySelector('.project-facts').textContent).toContain('Co-founder');
   expect(container.querySelector('.project-detail-preview svg[role="img"]').getAttribute('aria-label')).toContain('25 joints');
-  expect(headings()).toEqual(['What it did', 'My part', 'Recognition']);
+  expect(headings()).toEqual(['What it did', 'How it started', 'My part', 'Recognition', 'What happened next']);
   expect(container.querySelector('.project-facts').textContent).not.toContain('Unity');
   expect(Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.textContent.trim())).toEqual(['Read the paper']);
   expect(container.querySelector('.project-detail-closing')).toBeNull();
+});
+
+test('OLI Fitness links every section to its sources, and each result to where it was published', () => {
+  render('oli-fitness');
+  const sources = Array.from(container.querySelectorAll('.cs-sources a'));
+  const cites = Array.from(container.querySelectorAll('.cs-cite'));
+  expect(sources.length).toBeGreaterThanOrEqual(10);
+  [...sources, ...cites].forEach((link) => {
+    expect(link.getAttribute('href')).toMatch(/^https:\/\//);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.textContent.trim()).not.toBe('');
+  });
+  // Every section with prose names its sources, under a visible label.
+  const blocks = Array.from(container.querySelectorAll('.project-detail-block'));
+  blocks.filter((block) => block.querySelector('.project-detail-prose > p')).forEach((block) => {
+    const list = block.querySelector('.cs-sources ul');
+    expect(list).not.toBeNull();
+    expect(document.getElementById(list.getAttribute('aria-labelledby')).textContent).toBe('Sources');
+  });
+  const record = Array.from(container.querySelectorAll('.cs-decisions--dated > li'));
+  expect(record.map((item) => item.querySelector('.cs-date').textContent)).toEqual(['Feb 2017', 'Apr 2017', 'Apr 2017', 'May 2017', 'May 2017', 'May 2017', 'Jun 2017']);
+  record.forEach((item) => expect(item.querySelectorAll('.cs-cite').length).toBeGreaterThan(0));
+  expect(container.textContent).toContain('Third place and $2,000');
+  expect(container.textContent).toContain('One of 17 projects in the CHI 2017 Student Research Competition');
+  // Claims no public source supports stay off the page.
+  expect(container.textContent).not.toMatch(/30 ?fps|frames per second|team of five|technical lead|benchmark/i);
+});
+
+test('every case study source and citation has a label and an https link', () => {
+  const links = projects.flatMap((project) => (project.caseStudy?.sections || []).flatMap((section) => [
+    ...(section.sources || []),
+    ...(section.decisions || []).flatMap((item) => (typeof item === 'string' ? [] : item.cite || [])),
+  ]));
+  expect(links.length).toBeGreaterThan(0);
+  links.forEach((link) => {
+    expect(typeof link.label).toBe('string');
+    expect(link.label.trim()).not.toBe('');
+    expect(link.href).toMatch(/^https:\/\/[^\s]+$/);
+  });
 });
 
 test('a page with no case study shows its overview', () => {

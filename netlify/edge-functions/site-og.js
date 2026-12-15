@@ -61,7 +61,7 @@ const PAGES = {
   },
   '/projects/oli-fitness': {
     title: 'OLI Fitness · Charlton Smith',
-    description: 'I co-founded OLI Fitness in college and led a team of five. A Kinect tracked 25 joints as you lifted and scored your form against a trainer’s benchmark, live. We published an extended abstract at ACM CHI 2017.',
+    description: 'I co-founded OLI Fitness as a student at UW Tacoma. A Kinect tracked 25 joints as you lifted and flagged risky form during the set. The work became an ACM CHI 2017 extended abstract.',
   },
   '/projects/fab-stats': {
     title: 'FaB Stats · Charlton Smith',

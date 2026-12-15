@@ -46,6 +46,21 @@
 .project-detail-prose p:last-child { margin-bottom: 0; }
 .cs-decisions { margin: 18px 0 0; padding-left: 20px; color: var(--text-warm-soft); font-size: var(--fs-body); line-height: 1.75; }
 .cs-decisions li + li { margin-top: 12px; }
+/* A dated record: the month in its own column, the result, then its sources. */
+.cs-decisions--dated { list-style: none; padding-left: 0; }
+.cs-dated { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 18px; }
+.cs-date { color: var(--text-warm-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-cite,
+.cs-sources a { color: var(--text-warm); font-size: var(--fs-label); text-decoration: underline; text-decoration-color: var(--border-warm-strong); text-underline-offset: 4px; }
+.cs-cite { white-space: nowrap; }
+.cs-cite svg,
+.cs-sources a svg { margin-left: 2px; vertical-align: -1px; }
+.cs-cite:hover,
+.cs-sources a:hover { color: var(--accent-coral); text-decoration-color: currentColor; }
+.cs-sources { margin-top: 20px; }
+.cs-sources-label { margin: 0 0 2px; color: var(--text-warm-muted); font-size: var(--fs-label); }
+.cs-sources ul { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; padding: 0; list-style: none; }
+.cs-sources li { display: flex; align-items: center; min-height: 32px; }
 
 /* Launchpad gallery */
 .project-gallery { margin: 12px 0 44px; padding-top: 30px; border-top: 1px solid var(--border-warm); }
@@ -85,6 +100,7 @@
   .project-detail-preview { margin-bottom: 30px; }
   .project-detail-preview .work-preview-frame:has(> svg) { aspect-ratio: 1280 / 820; }
   .project-detail-block { grid-template-columns: 1fr; gap: 12px; }
+  .cs-dated { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 0 12px; }
   .project-gallery-grid { grid-template-columns: minmax(0, 1fr); }
   .project-detail-closing { padding: 22px 18px; margin-bottom: 34px; }
   .project-detail-footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
