@@ -118,14 +118,14 @@ export const experience = [
     title: "Co-Founder",
     company: "OLI Fitness",
     period: "Sep 2016 – Mar 2018",
-    summary: "I co-founded OLI Fitness as a student at UW Tacoma. Our Kinect software tracked 25 joints and flagged risky form as people lifted. We published an extended abstract at ACM CHI 2017, took third place in UW Tacoma’s VIBE Business Plan Competition, and were one of 10 startups in TechCrunch’s Seattle pitch-off.",
+    summary: "I co-founded OLI Fitness as a student at UW Tacoma. Our Kinect software tracked 25 joints and flagged risky form as people lifted. We published an extended abstract at ACM CHI 2017, took third place in UW Tacoma’s VIBE Business Plan Competition, and were one of 10 startups TechCrunch chose for its Seattle pitch-off.",
     highlights: [
       "Co-founded a computer vision startup from a September 2016 hackathon team",
       "Co-authored an extended abstract at ACM CHI 2017",
       "Third place, UW Tacoma VIBE Business Plan Competition 2017"
     ],
     links: [
-      { label: "CHI 2017 paper", href: "https://dl.acm.org/doi/abs/10.1145/3027063.3048429" },
+      { label: "CHI 2017 extended abstract", href: "https://dl.acm.org/doi/abs/10.1145/3027063.3048429" },
       { label: "Project notes", to: "/projects/oli-fitness" }
     ]
   }

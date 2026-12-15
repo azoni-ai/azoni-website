@@ -179,7 +179,7 @@ test('the ventures show their dates, a picture and their story, without the cons
   expect(container.querySelector('.project-facts').textContent).toContain('Sep 2016 – Mar 2018');
   expect(container.querySelector('.project-facts').textContent).toContain('Co-founder');
   expect(container.querySelector('.project-detail-preview svg[role="img"]').getAttribute('aria-label')).toContain('25 joints');
-  expect(headings()).toEqual(['What it did', 'How it started', 'My part', 'Recognition', 'What happened next']);
+  expect(headings()).toEqual(['What it did', 'How it started', 'My part', 'Competitions and events', 'What happened next']);
   expect(container.querySelector('.project-facts').textContent).not.toContain('Unity');
   expect(Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.textContent.trim())).toEqual(['Read the paper']);
   expect(container.querySelector('.project-detail-closing')).toBeNull();
@@ -210,6 +210,9 @@ test('OLI Fitness links every section to its sources, and each result to where i
   expect(container.textContent).toContain('One of 17 projects in the CHI 2017 Student Research Competition');
   // Claims no public source supports stay off the page.
   expect(container.textContent).not.toMatch(/30 ?fps|frames per second|team of five|technical lead|benchmark/i);
+  // What the company's site only promised reads as a pitch, not a product.
+  expect(container.textContent).not.toMatch(/lived in the gym|moved off the Kinect|offering Oli|weekends at hackathons|My part ended/);
+  expect(container.textContent).toContain('OLI’s site pitched it as a unit that would live in the gym');
 });
 
 test('every case study source and citation has a label and an https link', () => {
