@@ -7,7 +7,8 @@ const FACTS = { 'fab-stats': `${fabStatsProof.matches.toLocaleString('en-US')} m
 
 // The work, held like a hand of cards: each card lies over the right edge of the
 // one before it, so every name, date and line stays readable. Each card is one
-// link. On smaller screens the hand becomes a row you swipe, in the same order.
+// link. On smaller screens the hand becomes a row you swipe (with a mouse, rows of
+// cards), in the same order.
 export default function ProjectHand() {
   const middle = (hand.length - 1) / 2;
   return (
