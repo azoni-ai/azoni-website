@@ -88,10 +88,14 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The public site's look by default, so the page is white, not dark, in the
+   moment before React has drawn anything. /admin (.private-site in
+   admin-shell.css), the error screen and /game set their own colours and
+   fonts. Bricolage is the only text font public/index.html loads. */
 body {
-  font-family: var(--font-body);
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  background: #fff;
+  color: #16211b;
   line-height: 1.6;
   min-height: 100vh;
 }
