@@ -56,10 +56,12 @@ export const PROJECT_TO_REPOS = (() => {
   return map;
 })();
 
+// Each phase's colour is its chip's text on the white page, so it reads at
+// 4.5:1 or more there: active 6.37:1, live 6.33:1, maintained 6.92:1, idle 5.57:1.
 export const PHASE_META = {
-  active: { label: 'Active', color: '#4ade80' },
-  live: { label: 'Live', color: '#4ecdc4' },
-  maintained: { label: 'Maintained', color: '#d9a05b' },
+  active: { label: 'Active', color: '#2c6b45' },
+  live: { label: 'Live', color: '#0e6b67' },
+  maintained: { label: 'Maintained', color: '#7a5200' },
   idle: { label: 'Idle', color: '#6f675c' },
 };
 

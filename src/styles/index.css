@@ -1033,19 +1033,53 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
   to { transform: rotate(360deg); }
 }
 
+/* With reduced motion the ring stands still; "Loading..." still shows. */
+@media (prefers-reduced-motion: reduce) {
+  .loading-fullscreen .spinner { animation: none; }
+}
+
 .loading-message {
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 /* ===== Error Boundary ===== */
+/* The screen sits outside the page layout, so it sets the public site's light
+   colours (site-light.css) itself, for its text and its two buttons. The
+   heading uses Bricolage, the font every public page loads. */
 .error-boundary {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-xl);
-  background: var(--bg-primary);
+  --accent-primary: #b8320f;
+  --accent-hover: #96270a;
+  --accent-coral: #b8320f;
+  --bg-card: #f5f8f6;
+  --bg-card-hover: #edf2ef;
+  --bg-secondary: #f5f8f6;
+  --border-light: #bcc7c0;
+  --text-primary: #16211b;
+  --text-secondary: #55625b;
+  background: #fff;
+  color: #16211b;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+/* /admin keeps its dark colours (admin-shell.css). */
+html.admin-page .error-boundary {
+  --accent-primary: #ff7a5c;
+  --accent-hover: #e8613f;
+  --accent-coral: #ff7a5c;
+  --bg-card: #1c1d20;
+  --bg-card-hover: #232427;
+  --bg-secondary: #191a1c;
+  --border-light: rgba(255, 255, 255, 0.1);
+  --text-primary: #ededec;
+  --text-secondary: #9a9a98;
+  background: #111113;
+  color: #ededec;
 }
 
 .error-boundary-content {
@@ -1054,6 +1088,7 @@ h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 }
 
 .error-boundary-content h2 {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: 1.75rem;
   margin-bottom: var(--space-md);
   color: var(--text-primary);

@@ -3,8 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="/favicon-64.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0d3b2e" />
+    <!-- The site is light by design. "only light" also stops browsers that
+         darken pages on their own from inverting the art on the home cards. -->
+    <meta name="color-scheme" content="only light" />
     <!-- /admin keeps the dark look of src/styles/admin-shell.css, which only
          arrives with the admin's code. This marks <html> before anything is
          drawn, so src/styles/index.css paints that page dark from the first

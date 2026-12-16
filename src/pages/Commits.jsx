@@ -40,6 +40,21 @@ const REPO_COLORS = {
 const COMMIT_LIMIT = 30;
 const GITHUB_PROFILE = 'https://github.com/azoni';
 
+// A listed commit's id links to the commit's page in its own repository on
+// GitHub. Private commits, and any address outside that page, stay plain text.
+export const commitUrlOf = (commit) => {
+  if (commit?.isPrivate !== false || typeof commit.url !== 'string') return null;
+  return commit.url.startsWith(`https://github.com/${commit.owner}/${commit.repo}/commit/`) ? commit.url : null;
+};
+
+const CommitId = ({ commit }) => {
+  const id = commit.sha.slice(0, 7);
+  const url = commitUrlOf(commit);
+  return url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Commit ${id} on GitHub (opens in a new tab)`}>{id}</a>
+  ) : id;
+};
+
 // withCommitStats swaps the plain totals for the CommitStats band (totals plus
 // the AI-tag split), which moved here from the home page.
 const Commits = ({ embedded = false, withCommitStats = false }) => {
@@ -164,7 +179,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
               <h2 id="commits-contributions-heading" className="commits-section-heading">Account-wide contributions</h2>
               <dl className="commits-stats-bar">
                 {tiles.map((tile) => <div className="commits-stat" key={tile.key}>
-                  <dd className="commits-stat-value">{loading ? <span className="commits-stat-status">Loading</span> : tile.value == null ? <span aria-label="Unavailable">&mdash;</span> : tile.value.toLocaleString()}</dd>
+                  <dd className="commits-stat-value">{loading ? <span className="commits-stat-status">Loading</span> : tile.value == null ? <span role="img" aria-label="Unavailable">&mdash;</span> : tile.value.toLocaleString()}</dd>
                   <dt className="commits-stat-label">{tile.label}</dt>
                 </div>)}
               </dl>
@@ -181,6 +196,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
               <div className="commits-repo-filters">
                 <button
                   className={`repo-filter-btn ${repoFilter === 'all' ? 'active' : ''}`}
+                  aria-pressed={repoFilter === 'all'}
                   onClick={() => setRepoFilter('all')}
                 >
                   All repos
@@ -189,6 +205,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
                   <button
                     key={repo}
                     className={`repo-filter-btn ${repoFilter === repo ? 'active' : ''}`}
+                    aria-pressed={repoFilter === repo}
                     style={{ '--repo-color': getRepoColor(repo) }}
                     onClick={() => setRepoFilter(repo)}
                   >
@@ -197,8 +214,9 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
                   </button>
                 ))}
               </div>
-              <div className="commits-search">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              {/* A label, so a tap on the icon or the padding focuses the box. */}
+              <label className="commits-search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <circle cx="11" cy="11" r="8"/>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
@@ -209,7 +227,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                 />
-              </div>
+              </label>
             </div>
           </div>
 
@@ -283,7 +301,7 @@ const Commits = ({ embedded = false, withCommitStats = false }) => {
                               <span className="commit-item-branch">{commit.branch}</span>
                             )}
                             {commit.sha && (
-                              <span className="commit-item-sha">{commit.sha.slice(0, 7)}</span>
+                              <span className="commit-item-sha"><CommitId commit={commit} /></span>
                             )}
                             <span className="commit-item-ago">{formatTimeAgo(commit.timestamp)}</span>
                           </div>

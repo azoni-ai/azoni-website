@@ -70,8 +70,10 @@ class ErrorBoundary extends React.Component {
     // logErrorToService(error, errorInfo);
   }
 
+  // Try Again loads the page afresh. Clearing the error alone can't recover a
+  // page whose code failed to load: React.lazy keeps the failed load.
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null, reloading: false });
+    window.location.reload();
   };
 
   render() {

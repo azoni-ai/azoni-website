@@ -226,6 +226,8 @@
 
 .commit-scope a,
 .hero-stats-scope a { color: var(--accent-coral); }
+/* Underlined: the link sits in a line of text and its colour alone doesn't set it apart. */
+.commit-scope a { text-decoration: underline; text-underline-offset: 3px; }
 
 .commit-band-split {
   border-top: 1px solid var(--border-warm);

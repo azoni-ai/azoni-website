@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import Commits, { HIDDEN_MESSAGE, REPO_TO_SITE, SHOWN_REPOSITORIES } from './Commits';
+import Commits, { HIDDEN_MESSAGE, REPO_TO_SITE, SHOWN_REPOSITORIES, commitUrlOf } from './Commits';
 import publicWritingPolicy from '../data/publicWritingPolicy.json';
 
 jest.mock('react-router-dom', () => ({
@@ -121,6 +121,68 @@ test('commits whose messages match the hidden pattern stay off the list', async 
   await render(<Commits embedded />);
   expect(listed()).toEqual(['Add season filters']);
   expect(container.querySelector('.commits-day-count').textContent).toBe('1 commit');
+});
+
+test('a public commit id links to its own commit page on GitHub, an id with any other address stays plain text, and private commits stay off the list', async () => {
+  const publicUrl = 'https://github.com/azoni/fab-stats/commit/abc1234aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const privateUrl = 'https://github.com/azoni/fab-stats/commit/def5678bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  // A public commit whose address is a commit page in another repository.
+  const elsewhereUrl = 'https://github.com/azoni/benchonly/commit/fed9876ccccccccccccccccccccccccccccccccc';
+  respondWith({
+    ...stats,
+    recentCommits: [
+      commit('azoni/fab-stats', 'Add season filters', { sha: 'abc1234', url: publicUrl }),
+      commit('azoni/fab-stats', 'Change kept private', { sha: 'def5678', url: privateUrl, isPrivate: true }),
+      commit('azoni/fab-stats', 'Rename the season list', { sha: 'fed9876', url: elsewhereUrl }),
+    ],
+    repos: [repo('azoni/fab-stats')],
+  });
+  await render(<Commits embedded />);
+  const links = [...container.querySelectorAll('.commit-item-sha a')];
+  expect(links).toHaveLength(1);
+  expect(links[0].getAttribute('href')).toBe(publicUrl);
+  expect(links[0].getAttribute('aria-label')).toBe('Commit abc1234 on GitHub (opens in a new tab)');
+  expect(links[0].getAttribute('target')).toBe('_blank');
+  expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+  expect(links[0].textContent).toBe('abc1234');
+  const plainId = [...container.querySelectorAll('.commit-item-sha')].find((node) => node.textContent === 'fed9876');
+  expect(plainId).toBeDefined();
+  expect(plainId.querySelector('a')).toBeNull();
+  expect(container.querySelector(`a[href="${elsewhereUrl}"]`)).toBeNull();
+  expect(container.querySelector('[aria-label^="Commit fed9876"]')).toBeNull();
+  // The page drops private commits before listing them. commitUrlOf's own check is tested below.
+  expect(container.querySelector(`a[href="${privateUrl}"]`)).toBeNull();
+  expect(container.querySelector('[aria-label^="Commit def5678"]')).toBeNull();
+  expect(container.textContent).not.toContain('def5678');
+});
+
+test('a commit id links only for a public commit, and only to its own commit page on GitHub', () => {
+  const listed = { isPrivate: false, owner: 'azoni', repo: 'fab-stats', sha: 'abc1234', url: 'https://github.com/azoni/fab-stats/commit/abc1234aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' };
+  expect(commitUrlOf(listed)).toBe(listed.url);
+  expect(commitUrlOf({ ...listed, isPrivate: true })).toBeNull();
+  expect(commitUrlOf({ ...listed, isPrivate: undefined })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: undefined })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: 'https://example.com/azoni/fab-stats/commit/abc1234' })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: 'https://github.com/azoni/another-project/commit/abc1234' })).toBeNull();
+  expect(commitUrlOf(null)).toBeNull();
+});
+
+test('the repo filters say which one is on, and the search box sits in a label with its icon', async () => {
+  respondWith({
+    ...stats,
+    recentCommits: [commit('azoni/fab-stats', 'Add season filters'), commit('azoni/benchonly', 'Show the last session')],
+    repos: [repo('azoni/fab-stats'), repo('azoni/benchonly')],
+  });
+  await render(<Commits embedded />);
+  const pressed = () => [...container.querySelectorAll('.repo-filter-btn')].map((node) => `${node.textContent.trim()}=${node.getAttribute('aria-pressed')}`);
+  expect(pressed()).toEqual(['All repos=true', 'fab-stats=false', 'benchonly=false']);
+  const fabStats = [...container.querySelectorAll('.repo-filter-btn')].find((node) => node.textContent.trim() === 'fab-stats');
+  await act(async () => fabStats.click());
+  expect(pressed()).toEqual(['All repos=false', 'fab-stats=true', 'benchonly=false']);
+  expect(listed()).toEqual(['Add season filters']);
+  const search = container.querySelector('label.commits-search');
+  expect(search.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  expect(search.querySelector('input').getAttribute('aria-label')).toBe('Search public commits');
 });
 
 test('the AI-tag split counts the listed commits, and the account-wide totals stay', async () => {

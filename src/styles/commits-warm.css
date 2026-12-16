@@ -71,6 +71,8 @@
 .commits-page-warm .commits-contributions { margin-bottom: 32px; }
 .commits-page-warm .commits-scope-note a,
 .commits-page-warm .commits-empty a { color: var(--accent-coral); }
+/* Underlined: the link sits in a line of text and its colour alone doesn't set it apart. */
+.commits-page-warm .commits-empty a { text-decoration: underline; text-underline-offset: 3px; }
 
 .commits-page-warm .commits-section-heading {
   margin: 0 0 14px;
@@ -236,8 +238,20 @@
   padding: 1px 6px;
 }
 
+/* Full strength: commits.css fades the id to 0.6, which reads at 2.65:1 on
+   white; at 1 it's 6.39:1. */
 .commits-page-warm .commit-item-sha {
   color: var(--text-warm-muted);
+  opacity: 1;
+}
+
+.commits-page-warm .commit-item-sha a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.commits-page-warm .commit-item-sha a:hover {
+  color: var(--accent-coral);
 }
 
 .commits-page-warm .commit-item-ago {
@@ -277,6 +291,8 @@
 .commits-page-warm .commits-more a {
   color: var(--accent-coral);
   white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* The site's type scale, on the band and the rows that commits.css and commit-band.css size. */

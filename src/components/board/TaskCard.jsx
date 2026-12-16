@@ -2,10 +2,12 @@ import React from 'react';
 import { avatars, AGENTS } from '../../data/agents';
 import { toMs, timeAgo } from '../../utils/boardStatus';
 
+// The site's error, amber and sage colours (site-light.css): as chip text on
+// the cards (#f5f8f6) they read at 6.89:1, 6.47:1 and 5.96:1.
 const PRIORITY_META = {
-  high: { label: 'High', color: '#f87171' },
-  med: { label: 'Med', color: '#d9a05b' },
-  low: { label: 'Low', color: '#8ba888' },
+  high: { label: 'High', color: '#a3261b' },
+  med: { label: 'Med', color: '#7a5200' },
+  low: { label: 'Low', color: '#39694a' },
 };
 
 export function AgentChip({ agentKey, size = 20, className = '' }) {
@@ -86,14 +88,14 @@ function TaskCard({ task, isOwner = false, onEdit, onDragStart, onDragEnd }) {
       }
     >
       <div className="board-task-top">
-        <h4 className="board-task-title">
+        <h3 className="board-task-title">
           {task.visibility === 'private' && (
             <span className="board-private-mark" title="Hidden from the public board" aria-hidden="true">
               🔒{' '}
             </span>
           )}
           {task.title}
-        </h4>
+        </h3>
         {priority && (
           <span
             className="board-priority-chip"

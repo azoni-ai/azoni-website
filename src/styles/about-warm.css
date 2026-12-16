@@ -21,7 +21,8 @@
 .about-page .about-section-label .consult-eyebrow { margin-bottom: 16px; }
 .about-page .about-section-label h2, .about-page .about-closing h2 { font-family: var(--font-body); font-size: clamp(1.6rem, 2.7vw, 2.2rem); line-height: 1.25; font-weight: 500; letter-spacing: -.04em; margin: 0; }
 .about-page .about-section-label .consult-text-link { margin-top: 20px; }
-.about-page .about-prose p { font-size: var(--fs-body); line-height: 1.85; color: var(--text-warm-soft); margin: 0 0 22px; }
+/* 34em keeps the paragraphs here to about 70 characters a line. */
+.about-page .about-prose p { font-size: var(--fs-body); line-height: 1.85; color: var(--text-warm-soft); margin: 0 0 22px; max-width: 34em; }
 .about-page .about-prose p:last-child { margin-bottom: 0; }
 .about-page .about-prose strong { color: var(--text-warm); font-weight: 500; }
 .about-page .about-prose a { color: var(--accent-coral); text-decoration: underline; text-underline-offset: 4px; }
@@ -33,7 +34,7 @@
 .about-page .about-experience-heading h3 { font-size: 1.1rem; font-weight: 500; line-height: 1.4; margin: 0; }
 .about-page .about-experience-heading > span { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-warm-muted); flex-shrink: 0; }
 .about-page .about-experience-list .about-role { font-size: var(--fs-label); color: var(--accent-coral); margin: 7px 0 12px; }
-.about-page .about-experience-list p { color: var(--text-warm-soft); font-size: var(--fs-small); line-height: 1.8; margin: 0; }
+.about-page .about-experience-list p { color: var(--text-warm-soft); font-size: var(--fs-small); line-height: 1.8; margin: 0; max-width: 34em; }
 .about-page .about-education { display: grid; gap: 26px; }
 .about-page .about-education h3 { font-size: 1rem; font-weight: 500; margin: 0 0 5px; }
 .about-page .about-education p { color: var(--text-warm-soft); font-size: var(--fs-small); margin: 0; }

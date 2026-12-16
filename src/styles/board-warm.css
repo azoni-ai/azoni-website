@@ -1,10 +1,10 @@
 /* ─── Board (Jira-style kanban) — warm palette ─── */
 
 .board-page {
-  /* Local muted tone: the site-wide --text-warm-muted (#6f675c) sits at
-     ~3.4:1 on this background — below AA for the board's tiny mono labels.
-     #8d8478 measures ≥5:1 on both card and page backgrounds. */
-  --board-muted: #8d8478;
+  /* Muted tone for the board's small mono labels: the site's --soft
+     green-grey (site-light.css). It measures 6.39:1 on the white page,
+     5.98:1 on the cards (#f5f8f6) and 5.48:1 on the column counts (#e9efeb). */
+  --board-muted: #55625b;
   min-height: 100vh;
   background: var(--bg-warm);
   color: var(--text-warm);
@@ -108,12 +108,10 @@
   letter-spacing: 0.06em;
   color: var(--board-muted);
   cursor: pointer;
-  opacity: 0.75;
 }
 
 .board-signin-link:hover {
-  color: var(--text-warm-soft);
-  opacity: 1;
+  color: var(--text-warm);
 }
 
 .board-legend .board-login {
@@ -166,6 +164,14 @@
   font-size: 1.4rem;
   letter-spacing: -0.01em;
   margin: 0;
+}
+
+/* Epic titles are h2s, so the headings go h1, h2, h3. They keep the board's
+   own type rather than the site's condensed h1/h2 style (site-light.css). */
+.consulting-site.consulting-site .board-page .board-epic-title {
+  font-stretch: normal;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .board-epic-link {
@@ -629,7 +635,8 @@ a.board-task-source:hover {
 
 /* ─── Modal ─── */
 .board-modal-overlay {
-  --board-muted: #8d8478;
+  /* The same tone as .board-page: the editor sits outside it. */
+  --board-muted: #55625b;
   position: fixed;
   inset: 0;
   z-index: 1000;

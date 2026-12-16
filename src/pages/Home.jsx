@@ -46,7 +46,7 @@ export default function Home() {
               {tiles.map(({ key, label, value }) => (
                 <div key={key}>
                   <dt>{label}</dt>
-                  <dd>{value != null ? count(value) : <span aria-label={loading ? 'Loading' : 'Unavailable'}>&ndash;</span>}</dd>
+                  <dd>{value != null ? count(value) : <span role="img" aria-label={loading ? 'Loading' : 'Unavailable'}>&ndash;</span>}</dd>
                 </div>
               ))}
             </dl>
