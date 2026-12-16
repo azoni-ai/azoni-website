@@ -299,8 +299,8 @@ async function build() {
       cost30d,
       openTasks: tasks,
       content,
-      notes: state.notes || null,
-      reviewedAt: state.reviewedAt || null,
+      // The owner's notes and review date in hubState stay out: this response
+      // is public and CDN-cached. Here hubState only adjusts cadence and snoozes.
     };
   });
 
@@ -343,12 +343,12 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers, body: JSON.stringify({ error: 'no-db' }) };
   }
 
-  const force = event.queryStringParameters?.refresh === '1';
+  // Served from the cache doc until CACHE_TTL_MS passes.
   const ref = db.collection(CACHE_DOC.collection).doc(CACHE_DOC.id);
 
   const cached = await fast(ref.get());
   const previous = cached && cached.exists ? cached.data() : null;
-  if (!force && previous) {
+  if (previous) {
     const age = Date.now() - new Date(previous.updatedAt || 0).getTime();
     if (age >= 0 && age < CACHE_TTL_MS) {
       return { statusCode: 200, headers, body: JSON.stringify({ ...previous, cached: true }) };

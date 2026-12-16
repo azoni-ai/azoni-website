@@ -16,6 +16,7 @@
  */
 
 const admin = require('firebase-admin');
+const { secretMatches } = require('./owner-auth-util');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -48,8 +49,9 @@ exports.handler = async (event) => {
     const body = JSON.parse(event.body || '{}');
     const { source, error, stack, severity, context, secret } = body;
 
-    // Auth check
-    if (secret !== process.env.AGENT_WEBHOOK_SECRET) {
+    // Auth check: constant-time, and every request is refused when
+    // AGENT_WEBHOOK_SECRET isn't set.
+    if (!secretMatches(secret, process.env.AGENT_WEBHOOK_SECRET)) {
       return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
     }
 
@@ -72,8 +74,8 @@ exports.handler = async (event) => {
 
     const ref = await db.collection('error_logs').add(doc);
 
-    // For critical/high errors, route through log-agent-activity so the event router
-    // can trigger downstream actions (e.g., reactive orchestrator for critical errors)
+    // For critical/high errors, also record an error_logged event in the activity
+    // feed through log-agent-activity.
     // agent_activity is publicly readable and callers' error text and context can carry
     // their own users' data, so only fixed fields are forwarded; details stay in error_logs.
     if (doc.severity === 'critical' || doc.severity === 'high') {

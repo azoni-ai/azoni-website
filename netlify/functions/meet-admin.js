@@ -16,6 +16,7 @@
  */
 
 const crypto = require('crypto');
+const { checkOwner } = require('./owner-auth-util');
 const config = require('./lib/meet-config');
 const google = require('./lib/google-calendar');
 const settings = require('./lib/meet-settings');
@@ -38,11 +39,13 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(x, y);
 }
 
-function ownerOk(event) {
-  const secret = process.env.RAG_ADMIN_KEY;
+// The admin panel's token, checked with checkOwner (owner-auth-util): an
+// address over the failure limit is refused before comparing.
+// Returns { ok: true } or { ok: false, status: 429 | 401 }.
+function ownerCheck(event) {
   const auth = event.headers?.authorization || event.headers?.Authorization || '';
   const token = auth.replace(/^Bearer\s+/i, '').trim();
-  return !!secret && !!token && safeEqual(token, secret);
+  return checkOwner(event, token, process.env.RAG_ADMIN_KEY);
 }
 
 async function finishGoogleSignIn(query) {
@@ -119,7 +122,10 @@ exports.handler = async (event) => {
   try {
     if (event.httpMethod === 'GET') return await finishGoogleSignIn(event.queryStringParameters || {});
     if (event.httpMethod !== 'POST') return reply(405, { error: 'GET or POST only' });
-    if (!ownerOk(event)) return reply(401, { error: 'Unauthorized' });
+    const owner = ownerCheck(event);
+    if (!owner.ok) {
+      return reply(owner.status, { error: owner.status === 429 ? 'Too many attempts. Try again later.' : 'Unauthorized' });
+    }
     if (!settings.db) return reply(503, { error: 'Firestore unavailable' });
 
     let payload;

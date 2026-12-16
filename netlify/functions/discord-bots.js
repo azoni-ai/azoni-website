@@ -10,6 +10,8 @@
 //        Gated by AGENT_WEBHOOK_SECRET (same secret the activity webhook uses,
 //        so bot hosts only need one azoni.ai credential).
 
+const { secretMatches } = require('./owner-auth-util');
+
 let admin = null;
 let db = null;
 
@@ -136,8 +138,7 @@ exports.handler = async (event) => {
     } catch {
       return { statusCode: 400, headers: noStore, body: JSON.stringify({ error: 'Invalid JSON' }) };
     }
-    const secret = process.env.AGENT_WEBHOOK_SECRET;
-    if (!secret || body.secret !== secret) {
+    if (!secretMatches(body.secret, process.env.AGENT_WEBHOOK_SECRET)) {
       return { statusCode: 401, headers: noStore, body: JSON.stringify({ error: 'Unauthorized' }) };
     }
     if (!BOT_KEYS.has(body.bot)) {
@@ -167,8 +168,8 @@ exports.handler = async (event) => {
   }
 
   // ---- Board (GET) ----
-  const force = event.queryStringParameters?.refresh === '1';
-  if (!force && CACHE.data && Date.now() - CACHE.at < TTL_MS) {
+  // Served from the cache until TTL_MS passes; a beacon clears it.
+  if (CACHE.data && Date.now() - CACHE.at < TTL_MS) {
     return { statusCode: 200, headers, body: JSON.stringify({ ...CACHE.data, cached: true }) };
   }
 

@@ -13,8 +13,7 @@ each site  ──(1 session beacon)──►  azoni.ai/.netlify/functions/log-vi
                                           ▼
                                    Firestore `site_visits`  { source, ts, ttl }
                                           │
-   /leaderboard page ◄── leaderboard.js ─┤  count() per site × window (cached 15m)
-                                          └── + launchpad views from MCP /launchpad/stats
+   /leaderboard page ◄── leaderboard.js ─┘  count() per site × window (cached 15m)
 ```
 
 - **One beacon per site.** Each site fires exactly one visit per session to the
@@ -24,32 +23,30 @@ each site  ──(1 session beacon)──►  azoni.ai/.netlify/functions/log-vi
 - **Cheap aggregation.** `leaderboard.js` uses Firestore `count()` aggregations
   (≈1 read per site per window) and caches the whole board in
   `settings/leaderboard` for 15 min. The page fetches ONE endpoint.
-- **Launchpad reuses its own beacon.** The 8 launchpad apps already fire a
-  once-per-session view beacon to the MCP server (`/launchpad/view`, their
-  documented standard). We bridge those counts in via `/launchpad/stats` — no
-  second logging path, no touching the apps. Only 24h is a true window from MCP,
-  so their cards lean on the always-visible total. The fetch is resilient: on a
-  Render cold-start miss it keeps the last-known launchpad rows (function timeout
-  raised to 26s in `netlify.toml`).
+- **Launchpad apps too.** The 8 launchpad apps send the same once-per-session
+  beacon to `log-visit`, and `leaderboard.js` counts them like every other site.
+  Their own `/launchpad/view` beacon to the MCP server is separate (it feeds the
+  launchpad console), and the leaderboard doesn't read it.
 - **Total views per card.** Every card shows all-time total regardless of the
   selected window. For beacon sites the total uses the auto single-field index,
   so it works even before the composite index below exists.
-- **Start date.** The board shows "Tracking since 2026-07-05" — visitor logging
-  went live that day, so numbers build from there.
+- **Start date.** The page says each site counts visits starting `START_DATE`
+  in `leaderboard.js` (2026-07-06), the day visitor logging went live.
 
 ## One-time setup (Firebase console — not in repo)
 
-The `site_visits` index is in `firestore.indexes.json`. Set the TTL policy once in the Firebase console:
+The `site_visits` index is in `firestore.indexes.json`.
 
 1. **Composite index** for the count query. On first load the function logs a
    `FAILED_PRECONDITION` with a direct "create index" link — click it. Or create
    manually: collection `site_visits`, fields `source` (Asc) + `ts` (Asc).
    Until it exists, beacon sites show `—` (the endpoint still returns 200).
-2. **TTL policy** (optional, keeps the collection small & free to clean):
-   Firestore → TTL → add policy on collection `site_visits`, field `ttl`.
-   Rows self-delete ~40 days out; we only ever aggregate the last 30.
+2. **No TTL policy.** Each row carries a `ttl` field 40 days out, but every
+   card's all-time total counts each row since the start date. A TTL policy on
+   `site_visits.ttl` would delete that history, so leave it off unless the
+   history should go.
 
-No new env vars — reuses the existing `FIREBASE_*` and `MCP_*` values.
+No new env vars — reuses the existing `FIREBASE_*` values.
 
 ## Per-site instrumentation status
 
@@ -61,7 +58,7 @@ No new env vars — reuses the existing `FIREBASE_*` and `MCP_*` values.
 | fabstats.net | existing `PageVisitTracker` redirected → same-origin proxy `log-visit.mts` (strict CSP) | `fabstats` | ✅ deployed |
 | embedroute.com | `VisitTracker.tsx` → Next route forwards once | `embedroute` | ✅ deployed |
 | rowcrew | beacon in `prediction/Webapp/rowing-tracker/src/index.js` | `rowcrew` | ✅ deployed |
-| Launchpad ×8 | their own `/launchpad/view` beacon, bridged via MCP `/launchpad/stats` | (per app) | ✅ auto (not re-instrumented) |
+| Launchpad ×8 | the same `log-visit` beacon, next to their own MCP `/launchpad/view` one | `visitKey` per app in `src/data/sites.js` | ✅ per `leaderboard.js` |
 
 > Notes:
 > - benchonly (local was 39 behind + dirty) and fab-stats (feature branch + WIP)
@@ -70,15 +67,21 @@ No new env vars — reuses the existing `FIREBASE_*` and `MCP_*` values.
 >   MCP ecosystem; that single log was redirected to the shared sink (not dup'd).
 > - **rowcrew** was hiding at `prediction/Webapp/rowing-tracker` (repo
 >   `rowing-tracker`), not a rowing-named folder.
-> - **Launchpad** apps are NOT beaconed — they already have their own
->   documented once-per-session beacon (`launchpad/CLAUDE.md`). Adding ours would
->   double-log, so we bridge instead. If they don't appear on the board, the MCP
->   read key (`MCP_READ_KEY` / `MCP_ADMIN_KEY`) isn't set in azoni-website's
->   Netlify env, or Render was cold on the last refresh.
+> - **Launchpad** apps keep their own documented once-per-session MCP beacon
+>   (`launchpad/CLAUDE.md`) for the launchpad console. The `log-visit` beacon is
+>   a second, portfolio-only ping, so the board counts them the same way as
+>   every other site.
 
 ## Adding a new site to the board
 
-1. Add the beacon to the site with a unique `source`.
-2. Add one row to `BEACON_SITES` in `netlify/functions/leaderboard.js`
-   (`key` = source, plus `label`, `url`, `icon`, `color`).
-3. Drop an icon in `public/images/` if it isn't there already.
+1. Add the site to `SITES` in `src/data/sites.js` with `group: 'flagship'` and
+   a unique `visitKey` (plus `name`, `url`, `icon`, `color`). `BEACON_SITES`
+   and the leaderboard roster are derived from that list.
+2. Deploy azoni.ai first. `log-visit` stores only sources in the registry: a
+   visit from any other source gets the same quiet 200, is not stored, and
+   leaves an `[log-visit] unknown source` line in the function log.
+3. Then ship the site's beacon: one POST per session of
+   `{ "source": "<visitKey>" }` to `https://azoni.ai/.netlify/functions/log-visit`.
+   A body without a string `source` counts as an azoni.ai visit and isn't
+   logged, so check the field name.
+4. Drop an icon in `public/images/` if it isn't there already.

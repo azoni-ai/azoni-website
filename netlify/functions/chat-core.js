@@ -868,9 +868,11 @@ function buildSystemPrompt(mode, retrievedChunks, intent, fitnessData = [], acti
 }
 
 // ============ SERVER-SIDE ACTIVITY LOGGING ============
-// Writes to agent_activity (server-written, publicly readable; feeds the cost +
-// live-map dashboards), so rows carry metadata only, never visitor or reply text.
-// chatLogs is still written client-side by useChat.js, so we don't duplicate it here.
+// Writes to agent_activity (server-written; pages see it only through functions
+// such as home-summary and board-activity, and it feeds the cost + live-map
+// dashboards), so rows carry metadata only, never visitor or reply text. The
+// turn itself goes to chatLogs: logChatTurn below writes the server's row, and
+// the chat page adds its own through the chat-log function.
 const INTENT_TO_STATION = {
   fitness: 'benchpressonly', fabstats: 'fabstats', rowcrew: 'rowcrew',
   spellbrigade: 'spellbrigade', moltbook: 'moltbook', oldways: 'oldwaystoday', activity: 'activity',
@@ -895,7 +897,7 @@ async function logChatActivity({ model, usage, intent, chunksUsed, requestContex
         intent: intent?.intent || 'general',
         targetStation: INTENT_TO_STATION[intent?.intent] || null,
         chunksUsed: chunksUsed || 0,
-        // Raw from the request body, and this collection is public: keep it short.
+        // Raw from the request body: keep it short (rows here hold metadata only).
         context: typeof requestContext === 'string' ? requestContext.slice(0, 40) : null,
         streamed: true,
       },

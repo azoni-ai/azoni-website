@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { safeChatRow, mergeChatLogs, groupChatSessions } from './admin-chat-lib';
 import { db } from '../config/firebase';
 import {
   collection,
@@ -279,40 +280,6 @@ const AVAILABLE_MODELS = [
   { id: 'mistralai/mistral-small-3.2-24b-instruct', name: 'Mistral Small 3.2', provider: 'Mistral', cost: '~$0.0001' },
 ];
 
-// Both the chat function and useChat log a turn, so collapse duplicates. New rows
-// carry a per-turn turnId (exact dedupe — a genuinely repeated question stays two
-// turns); legacy rows fall back to (session + question).
-const mergeChatLogs = (logs) => {
-  const groups = new Map();
-  for (const log of logs) {
-    const key = log.turnId
-      ? `t::${log.turnId}`
-      : `${log.sessionId || '?'}::${(log.userMessage || '').slice(0, 200)}`;
-    if (!groups.has(key)) {
-      groups.set(key, { ...log, _scoreId: log.id });
-      continue;
-    }
-    const cur = groups.get(key);
-    const curTop = Array.isArray(cur.rag?.topChunks) && cur.rag.topChunks.length;
-    const newTop = Array.isArray(log.rag?.topChunks) && log.rag.topChunks.length;
-    if (!curTop && newTop) { cur.rag = log.rag; cur._scoreId = log.id; }
-    if (!cur.usage?.totalCost && log.usage?.totalCost) cur.usage = log.usage;
-    if (cur.latencyMs == null && log.latencyMs != null) cur.latencyMs = log.latencyMs;
-    if (cur.streamed == null && log.streamed != null) cur.streamed = log.streamed;
-    // Backfill the grouping keys from whichever duplicate carries them, so the
-    // conversation key doesn't depend on which copy was seen first.
-    if (!cur.journeyId && log.journeyId) cur.journeyId = log.journeyId;
-    if (!cur.linkedSessionId && log.linkedSessionId) cur.linkedSessionId = log.linkedSessionId;
-    if (!cur.context && log.context) cur.context = log.context;
-    if (!cur.eval && log.eval) cur.eval = log.eval;
-    if (!cur.modelName && log.modelName) cur.modelName = log.modelName;
-    if ((!cur.assistantMessage || cur.assistantMessage.length < (log.assistantMessage || '').length)) {
-      cur.assistantMessage = log.assistantMessage;
-    }
-  }
-  return [...groups.values()];
-};
-
 const UsageTab = ({ onAuthFailure }) => {
   const [chatLogs, setChatLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -361,9 +328,10 @@ const UsageTab = ({ onAuthFailure }) => {
   useEffect(() => {
     adminData('list-chat-logs', { limit: 500 })
       .then(({ logs }) => {
-        // Dedupe the dual client+server rows per turn so the usage numbers
-        // count each turn once, and drop test-probe traffic.
-        const revived = mergeChatLogs((logs || []).map(reviveTimestamps)).filter((l) => !isTestLog(l));
+        // Plain values only (safeChatRow), then dedupe the dual client+server
+        // rows per turn so the usage numbers count each turn once, and drop
+        // test-probe traffic.
+        const revived = mergeChatLogs((logs || []).map(reviveTimestamps).map(safeChatRow)).filter((l) => !isTestLog(l));
         setChatLogs(revived);
         calculateStats(revived);
         setLoadError('');
@@ -414,48 +382,9 @@ const UsageTab = ({ onAuthFailure }) => {
     });
   };
 
-  // One card per PERSON's visit, not per page-load: the journeyId (per-tab) joins
-  // hero-widget turns with a later full-chat session; linkedSessionId covers older
-  // handoff rows; plain sessionId is the fallback for everything else.
-  const groupedSessions = chatLogs.reduce((acc, log) => {
-    const groupKey = log.journeyId || log.linkedSessionId || log.sessionId || 'unknown';
-    if (!acc[groupKey]) {
-      acc[groupKey] = {
-        logs: [],
-        totalTokens: 0,
-        totalCost: 0,
-        model: log.model,
-        context: log.context || 'azoni-ai'
-      };
-    }
-    acc[groupKey].logs.push(log);
-    acc[groupKey].totalTokens += log.usage?.total_tokens || 0;
-    acc[groupKey].totalCost += parseFloat(log.usage?.totalCost || 0);
-    return acc;
-  }, {});
-
-  const sessions = Object.entries(groupedSessions)
-    .map(([id, data]) => {
-      // Conversation order inside the card; newest-activity order across cards.
-      const logs = [...data.logs].sort((a, b) => {
-        const aT = a.timestamp?.toDate?.() || new Date(0);
-        const bT = b.timestamp?.toDate?.() || new Date(0);
-        return aT - bT;
-      });
-      return {
-        id,
-        ...data,
-        logs,
-        firstTimestamp: logs[0]?.timestamp,
-        lastTimestamp: logs[logs.length - 1]?.timestamp,
-        preview: logs[0]?.userMessage || ''
-      };
-    })
-    .sort((a, b) => {
-      const aTime = a.lastTimestamp?.toDate?.() || new Date(0);
-      const bTime = b.lastTimestamp?.toDate?.() || new Date(0);
-      return bTime - aTime;
-    });
+  // One card per visit (journeyId, then linkedSessionId, then sessionId); see
+  // admin-chat-lib.js.
+  const sessions = groupChatSessions(chatLogs);
 
   const formatDate = (timestamp) => {
     if (!timestamp?.toDate) return 'N/A';

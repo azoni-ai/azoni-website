@@ -21,6 +21,7 @@
 
 const admin = require('firebase-admin');
 const { embedAndStore } = require('./embed-util');
+const { secretMatches } = require('./owner-auth-util');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -34,63 +35,24 @@ if (!admin.apps.length) {
 
 const db = admin.firestore();
 
-const MOLTBOOK_AGENT_URL = process.env.REACT_APP_MOLTBOOK_AGENT_URL || 'https://azoni-moltbook-agent.onrender.com';
-const ORCHESTRATOR_URL = process.env.URL ? `${process.env.URL}/.netlify/functions/azoni-orchestrator` : 'https://azoni.ai/.netlify/functions/azoni-orchestrator';
-
 // ============ EVENT ROUTER ============
-// After logging an event, route it to downstream agents based on event type.
+// After logging an event, embed the knowledge chunk it names, if any.
 // Fire-and-forget — failures are logged but never block the response.
 // Safety: only writes to rag_knowledge_base, never to agent_activity (no circular triggers).
+//
+// This webhook only records events and embeds chunks. It no longer forwards
+// blog_published events to the Moltbook agent or critical errors to the
+// orchestrator. Nothing in this repo relied on either: the orchestrator and
+// the daily blog write agent_activity directly, and the orchestrator runs on
+// its schedule. The old forwarding code is in git history.
 
 async function routeEvent(activity) {
   const tasks = [];
-  const { type, source, metadata, title, description } = activity;
+  const { type, metadata } = activity;
 
-  // blog_published → trigger social share + embed RAG chunk
-  if (type === 'blog_published') {
-    const adminKey = process.env.MOLTBOOK_ADMIN_KEY;
-    if (adminKey) {
-      tasks.push(
-        fetch(`${MOLTBOOK_AGENT_URL}/run`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Admin-Key': adminKey
-          },
-          body: JSON.stringify({
-            message: `New blog post published: "${title}". Share it on Moltbook with a brief intro.`,
-            context: { action: 'share_blog', blogTitle: title },
-            source: 'event-router'
-          }),
-          signal: AbortSignal.timeout(5000)
-        }).catch(err => console.log('[event-router] Social share failed:', err.message))
-      );
-    }
-
-    // Embed the blog RAG chunk if chunkId provided
-    if (metadata?.chunkId) {
-      tasks.push(embedBlogChunk(metadata.chunkId));
-    }
-  }
-
-  // knowledge_generated → embed the chunk
-  if (type === 'knowledge_generated' && metadata?.chunkId) {
+  // blog_published / knowledge_generated → embed the RAG chunk if one is named
+  if ((type === 'blog_published' || type === 'knowledge_generated') && metadata?.chunkId) {
     tasks.push(embedBlogChunk(metadata.chunkId));
-  }
-
-  // Critical errors → trigger reactive orchestrator
-  if (type === 'error_logged' && (metadata?.severity === 'critical')) {
-    tasks.push(
-      fetch(ORCHESTRATOR_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          reactive: true,
-          event: { type, title, source, description, metadata }
-        }),
-        signal: AbortSignal.timeout(5000)
-      }).catch(err => console.log('[event-router] Reactive orchestrator failed:', err.message))
-    );
   }
 
   if (tasks.length > 0) {
@@ -131,9 +93,10 @@ exports.handler = async (event, context) => {
   try {
     const body = JSON.parse(event.body || '{}');
     
-    // Verify webhook secret
+    // Verify webhook secret: constant-time, and every request is refused when
+    // AGENT_WEBHOOK_SECRET isn't set.
     const secret = body.secret || event.headers['x-webhook-secret'];
-    if (secret !== process.env.AGENT_WEBHOOK_SECRET) {
+    if (!secretMatches(secret, process.env.AGENT_WEBHOOK_SECRET)) {
       return { 
         statusCode: 401, 
         headers, 

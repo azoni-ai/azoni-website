@@ -4,16 +4,18 @@
 // on settings — the panel calls this instead of the client SDK, and the Admin
 // SDK here bypasses rules.
 //
-// Auth: Authorization: Bearer <RAG_ADMIN_KEY>, constant-time compare. POST
-// { action, ...params }. The 'auth' action is the login check — the panel sends
-// the entered password and stores it as the bearer token on success.
+// Auth: Authorization: Bearer <RAG_ADMIN_KEY>, checked with checkOwner from
+// owner-auth-util (constant-time, and an address over the failure limit is refused
+// before comparing). POST { action, ...params }. The 'auth' action is the login
+// check — the panel sends the entered password and stores it as the bearer
+// token on success. It goes through the same check and the same limit.
 //
 // 2026-08 admin cleanup: the panel is now Chat usage + Comments + Billing, so
 // this function keeps only their actions. The removed actions (blog/eval/gaps/
 // errors/agent-logs/profile writes and the Moltbook proxy) are in git history
 // if a tab ever comes back.
 
-const crypto = require('crypto');
+const { checkOwner } = require('./owner-auth-util');
 
 let admin = null;
 let db = null;
@@ -43,31 +45,14 @@ function initFirebase() {
   }
 }
 
-// Brute-force throttle on auth attempts (per warm container, best-effort).
-const authAttempts = new Map();
-function isAuthThrottled(ip, limit = 10, windowMs = 10 * 60 * 1000) {
-  if (!ip) return false;
-  const now = Date.now();
-  const bucket = authAttempts.get(ip);
-  if (!bucket || now > bucket.resetAt) {
-    authAttempts.set(ip, { count: 1, resetAt: now + windowMs });
-    return false;
-  }
-  bucket.count += 1;
-  return bucket.count > limit;
-}
-
-function tokenValid(event) {
-  if (!ADMIN_KEY) return false;
+function bearerToken(event) {
   const authHeader = event.headers?.authorization || event.headers?.Authorization || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  if (!token) return false;
-  const provided = Buffer.from(token);
-  const expected = Buffer.from(ADMIN_KEY);
-  return provided.length === expected.length && crypto.timingSafeEqual(provided, expected);
+  return authHeader.replace(/^Bearer\s+/i, '').trim();
 }
 
-const tsToIso = (t) => (t?.toDate?.() ? t.toDate().toISOString() : null);
+// Only a real Timestamp converts; a stored map with some other toDate field
+// reads as no time instead of throwing and failing the whole list.
+const tsToIso = (t) => (typeof t?.toDate === 'function' ? t.toDate().toISOString() : null);
 
 exports.handler = async (event) => {
   const headers = {
@@ -83,19 +68,21 @@ exports.handler = async (event) => {
   try { payload = JSON.parse(event.body || '{}'); } catch { payload = {}; }
   const { action } = payload;
 
-  // ---- Login check (the only unauthenticated action) ----
+  // ---- Login check: the password comes in the body, not the header ----
   if (action === 'auth') {
-    const ip = event.headers['x-nf-client-connection-ip'] || '';
-    if (isAuthThrottled(ip)) return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts' }) };
-    const provided = Buffer.from(String(payload.password || ''));
-    const expected = Buffer.from(ADMIN_KEY);
-    const ok = provided.length === expected.length && crypto.timingSafeEqual(provided, expected);
-    return ok
-      ? { statusCode: 200, headers, body: JSON.stringify({ ok: true }) }
-      : { statusCode: 401, headers, body: JSON.stringify({ error: 'Invalid password' }) };
+    const auth = checkOwner(event, String(payload.password || ''), ADMIN_KEY);
+    if (!auth.ok) {
+      const error = auth.status === 429 ? 'Too many attempts' : 'Invalid password';
+      return { statusCode: auth.status, headers, body: JSON.stringify({ error }) };
+    }
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
   }
 
-  if (!tokenValid(event)) return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
+  const auth = checkOwner(event, bearerToken(event), ADMIN_KEY);
+  if (!auth.ok) {
+    const error = auth.status === 429 ? 'Too many attempts' : 'Unauthorized';
+    return { statusCode: auth.status, headers, body: JSON.stringify({ error }) };
+  }
   if (!initFirebase()) return { statusCode: 503, headers, body: JSON.stringify({ error: 'Firestore unavailable' }) };
 
   try {

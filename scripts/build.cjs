@@ -6,9 +6,10 @@ const { publicBuildEnv, main: checkBundle } = require('./check-bundle-secrets.cj
 
 const path = require('path');
 
-// Route and SEO guards first: _redirects ends in a 404 catch-all, so a route without its own
-// 200 rule would ship with a 404 status. Both tests only read files.
-const guard = spawnSync(process.execPath, ['--test', ...['route-coverage', 'seo-coverage'].map((name) => path.join(__dirname, '..', 'tests', `${name}.test.cjs`))], { stdio: 'inherit' });
+// Route, SEO and rules guards first: _redirects ends in a 404 catch-all, so a route without its
+// own 200 rule would ship with a 404 status; firestore.rules is deployed by hand, so its check
+// runs here. All three tests only read files.
+const guard = spawnSync(process.execPath, ['--test', ...['route-coverage', 'seo-coverage', 'firestore-rules'].map((name) => path.join(__dirname, '..', 'tests', `${name}.test.cjs`))], { stdio: 'inherit' });
 if (guard.status !== 0) process.exit(guard.status ?? 1);
 
 const { env, leftOut } = publicBuildEnv(process.env);

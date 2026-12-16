@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { db } from '../config/firebase';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { getJourneyId, getChatSessionId } from '../utils/chatSession';
 
 // Available models for frontend selection.
@@ -110,14 +110,15 @@ export const useChat = (initialMode = 'professional') => {
     };
   }, []);
 
-  // Log a completed turn to Firestore (fire and forget)
+  // Log a completed turn (fire and forget). The chat-log function checks the
+  // row and writes it to chatLogs; firestore.rules don't let browsers write there.
   const logTurn = useCallback((messageText, assistantContent, ragData, fitnessData, usage, modelName, extra = {}) => {
-    addDoc(collection(db, 'chatLogs'), {
+    const row = {
       sessionId: sessionIdRef.current,
       linkedSessionId: linkedSessionRef.current,
       journeyId: getJourneyId(),
       turnId: extra.turnId ?? null,
-      // firestore.rules only accepts strings up to 15000 chars; a rejected write loses the log.
+      // chat-log keeps up to 15000 characters of each message.
       userMessage: String(messageText ?? '').slice(0, 15000),
       assistantMessage: String(assistantContent ?? '').slice(0, 15000),
       mode: chatMode,
@@ -128,9 +129,19 @@ export const useChat = (initialMode = 'professional') => {
       fitness: fitnessData,
       latencyMs: extra.latencyMs ?? null,
       streamed: extra.streamed ?? false,
-      partial: extra.partial ?? false,
-      timestamp: serverTimestamp()
-    }).catch(err => console.error('Error logging chat:', err));
+      partial: extra.partial ?? false
+    };
+    Promise.resolve()
+      .then(() => fetch('/.netlify/functions/chat-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(row)
+      }))
+      .then(res => {
+        // A refused row (a 400, 429 or 503) shows in the console instead of vanishing.
+        if (res && !res.ok) console.error('Error logging chat:', res.status);
+      })
+      .catch(err => console.error('Error logging chat:', err));
   }, [chatMode, model]);
 
   // Non-streaming path (also the fallback when streaming is unavailable)
