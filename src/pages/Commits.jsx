@@ -40,11 +40,21 @@ const REPO_COLORS = {
 const COMMIT_LIMIT = 30;
 const GITHUB_PROFILE = 'https://github.com/azoni';
 
-// A listed commit's id links to the commit's page in its own repository on
-// GitHub. Private commits, and any address outside that page, stay plain text.
+// A listed commit's id links to the commit's own page on GitHub: the address
+// must be exactly https://github.com/<owner>/<repo>/commit/<sha>, with a sha
+// that starts with the id shown. Private commits, and any other address
+// (another commit, extra path or query, '..' steps), stay plain text.
+const GITHUB_NAME = /^(?!\.\.?$)[\w.-]+$/;
+const HEX_SHA = /^[0-9a-f]{7,40}$/i;
+
 export const commitUrlOf = (commit) => {
-  if (commit?.isPrivate !== false || typeof commit.url !== 'string') return null;
-  return commit.url.startsWith(`https://github.com/${commit.owner}/${commit.repo}/commit/`) ? commit.url : null;
+  if (commit?.isPrivate !== false) return null;
+  const { owner, repo, sha, url } = commit;
+  if (![owner, repo, sha, url].every((value) => typeof value === 'string')) return null;
+  if (!GITHUB_NAME.test(owner) || !GITHUB_NAME.test(repo) || !HEX_SHA.test(sha)) return null;
+  const page = `https://github.com/${owner}/${repo}/commit/`;
+  const pageSha = url.startsWith(page) ? url.slice(page.length) : '';
+  return HEX_SHA.test(pageSha) && pageSha.toLowerCase().startsWith(sha.toLowerCase()) ? url : null;
 };
 
 const CommitId = ({ commit }) => {

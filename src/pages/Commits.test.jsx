@@ -167,6 +167,30 @@ test('a commit id links only for a public commit, and only to its own commit pag
   expect(commitUrlOf(null)).toBeNull();
 });
 
+test('a commit id never links to an address that starts at its commit page and then leaves it', () => {
+  const listed = { isPrivate: false, owner: 'azoni', repo: 'fab-stats', sha: 'abc1234', url: 'https://github.com/azoni/fab-stats/commit/abc1234aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' };
+  // A short sha in the address, and capital hex, are still the commit's own page.
+  expect(commitUrlOf({ ...listed, url: 'https://github.com/azoni/fab-stats/commit/abc1234' })).toBe('https://github.com/azoni/fab-stats/commit/abc1234');
+  expect(commitUrlOf({ ...listed, url: 'https://github.com/azoni/fab-stats/commit/ABC1234AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' })).not.toBeNull();
+  // '..' steps, plain or encoded, and backslashes climb out of the commit page.
+  expect(commitUrlOf({ ...listed, url: `${listed.url}/../../../../someone/else` })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: `${listed.url}/%2e%2e/%2e%2e/someone/else` })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: `${listed.url}\\..\\..\\someone` })).toBeNull();
+  // Another host whose name is as long as github.com.
+  expect(commitUrlOf({ ...listed, url: 'https://gitlab.com/azoni/fab-stats/commit/abc1234aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' })).toBeNull();
+  // Another commit in the same repository, or the right commit plus anything after it.
+  expect(commitUrlOf({ ...listed, url: 'https://github.com/azoni/fab-stats/commit/fff9999fffffffffffffffffffffffffffffffff' })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: `${listed.url}?tab=files` })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: `${listed.url}#diff` })).toBeNull();
+  expect(commitUrlOf({ ...listed, url: `${listed.url}/` })).toBeNull();
+  // Owner, repository and id must look like GitHub's own.
+  expect(commitUrlOf({ ...listed, owner: '..', url: 'https://github.com/../fab-stats/commit/abc1234aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' })).toBeNull();
+  expect(commitUrlOf({ ...listed, repo: 'fab-stats/../x', url: 'https://github.com/azoni/fab-stats/../x/commit/abc1234aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' })).toBeNull();
+  expect(commitUrlOf({ ...listed, sha: '' })).toBeNull();
+  expect(commitUrlOf({ ...listed, sha: 1234567 })).toBeNull();
+  expect(commitUrlOf({ ...listed, sha: 'zzz1234' })).toBeNull();
+});
+
 test('the repo filters say which one is on, and the search box sits in a label with its icon', async () => {
   respondWith({
     ...stats,
