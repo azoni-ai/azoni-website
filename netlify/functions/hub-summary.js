@@ -343,12 +343,12 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers, body: JSON.stringify({ error: 'no-db' }) };
   }
 
-  const force = event.queryStringParameters?.refresh === '1';
+  // Served from the cache doc until CACHE_TTL_MS passes.
   const ref = db.collection(CACHE_DOC.collection).doc(CACHE_DOC.id);
 
   const cached = await fast(ref.get());
   const previous = cached && cached.exists ? cached.data() : null;
-  if (!force && previous) {
+  if (previous) {
     const age = Date.now() - new Date(previous.updatedAt || 0).getTime();
     if (age >= 0 && age < CACHE_TTL_MS) {
       return { statusCode: 200, headers, body: JSON.stringify({ ...previous, cached: true }) };

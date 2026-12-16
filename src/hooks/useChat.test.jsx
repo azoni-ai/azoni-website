@@ -1,14 +1,12 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getDoc, addDoc } from 'firebase/firestore';
+import { getDoc } from 'firebase/firestore';
 import { useChat } from './useChat';
 
 jest.mock('../config/firebase', () => ({ db: {} }));
 jest.mock('../utils/chatSession', () => ({ getJourneyId: () => 'test-journey', getChatSessionId: () => 'test-session' }));
-jest.mock('firebase/firestore', () => ({
-  collection: jest.fn(), doc: jest.fn(), serverTimestamp: jest.fn(),
-  addDoc: jest.fn(() => Promise.resolve()), getDoc: jest.fn(),
-}));
+// Only the settings read goes to Firestore; turns are logged through the chat-log function.
+jest.mock('firebase/firestore', () => ({ doc: jest.fn(), getDoc: jest.fn() }));
 
 let container;
 let root;
@@ -25,7 +23,6 @@ beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   jest.useFakeTimers();
   getDoc.mockImplementation(() => new Promise(resolve => { resolveSettings = resolve; }));
-  addDoc.mockResolvedValue({ id: 'mock-log' });
   originalFetch = global.fetch;
   global.fetch = jest.fn(() => Promise.reject(new Error('Unexpected network access')));
   originalScrollIntoView = Element.prototype.scrollIntoView;
@@ -82,13 +79,50 @@ test('a conversation started before settings resolve retains its active model', 
   global.fetch.mockImplementation(async url => {
     if (url.endsWith('/chat-stream')) return { ok: false };
     if (url.endsWith('/chat')) return { json: async () => ({ choices: [{ message: { content: 'Mock response' } }] }) };
+    if (url.endsWith('/chat-log')) return { ok: true };
     throw new Error('Unexpected request: ' + url);
   });
   await act(async () => current.sendMessage('Can you help with our project?'));
-  expect(global.fetch).toHaveBeenCalledTimes(2);
+  // The stream is unavailable, so the answer comes from /chat; then the turn is logged.
+  expect(global.fetch.mock.calls.map(([url]) => url.split('/').pop())).toEqual(['chat-stream', 'chat', 'chat-log']);
   await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
   expect(current.model).toBe('openai/gpt-5-mini');
   expect(current.messages.some(message => message.content === 'Mock response')).toBe(true);
+});
+
+test('a finished turn is logged through the chat-log function with the row the admin tabs read', async () => {
+  global.fetch.mockImplementation(async url => {
+    if (url.endsWith('/chat-stream')) return { ok: false };
+    if (url.endsWith('/chat')) return { json: async () => ({ choices: [{ message: { content: 'Mock response' } }] }) };
+    if (url.endsWith('/chat-log')) return { ok: true };
+    throw new Error('Unexpected request: ' + url);
+  });
+  await act(async () => current.sendMessage('Can you help with our project?'));
+  const logCall = global.fetch.mock.calls.find(([url]) => url === '/.netlify/functions/chat-log');
+  expect(logCall[1].method).toBe('POST');
+  expect(logCall[1].headers['Content-Type']).toBe('application/json');
+  const row = JSON.parse(logCall[1].body);
+  expect(row).toMatchObject({
+    sessionId: 'test-session', journeyId: 'test-journey', linkedSessionId: null,
+    userMessage: 'Can you help with our project?', assistantMessage: 'Mock response',
+    streamed: false, partial: false,
+  });
+  expect(typeof row.turnId).toBe('string');
+  expect(typeof row.latencyMs).toBe('number');
+  expect(row).not.toHaveProperty('timestamp');
+});
+
+test('a failed log request never breaks the conversation', async () => {
+  global.fetch.mockImplementation(async url => {
+    if (url.endsWith('/chat-stream')) return { ok: false };
+    if (url.endsWith('/chat')) return { json: async () => ({ choices: [{ message: { content: 'Mock response' } }] }) };
+    throw new Error('offline');
+  });
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await act(async () => current.sendMessage('Can you help with our project?'));
+  expect(current.messages.some(message => message.content === 'Mock response')).toBe(true);
+  expect(errorSpy).toHaveBeenCalledWith('Error logging chat:', expect.any(Error));
+  errorSpy.mockRestore();
 });
 
 test('seeded conversation locks the model and scrolls only its own log', async () => {

@@ -121,7 +121,8 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers, body: JSON.stringify({ sites: [], windows: Object.keys(WINDOWS), startDate: START_DATE, error: 'no-db' }) };
   }
 
-  const force = event.queryStringParameters?.refresh === '1';
+  // Served from the cache doc until CACHE_TTL_MS passes; each rebuild runs a
+  // count() query per site and window.
   const cacheRef = db.collection(CACHE_DOC.collection).doc(CACHE_DOC.id);
 
   // Cache read is best-effort and time-capped — a quota-stalled read must not
@@ -129,7 +130,7 @@ exports.handler = async (event) => {
   const snap = await fast(cacheRef.get());
   const previous = snap && snap.exists ? snap.data() : null;
 
-  if (!force && previous) {
+  if (previous) {
     const age = Date.now() - new Date(previous.updatedAt || 0).getTime();
     if (age >= 0 && age < CACHE_TTL_MS) {
       return { statusCode: 200, headers, body: JSON.stringify({ ...previous, cached: true }) };

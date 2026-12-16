@@ -88,8 +88,9 @@ exports.handler = async (event) => {
   };
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers, body: '' };
 
-  const force = event.queryStringParameters?.refresh === '1';
-  if (!force && CACHE.data && Date.now() - CACHE.at < TTL_MS) {
+  // Served from the cache until TTL_MS passes; each rebuild reads the Chrome
+  // Web Store listings.
+  if (CACHE.data && Date.now() - CACHE.at < TTL_MS) {
     return { statusCode: 200, headers, body: JSON.stringify({ ...CACHE.data, cached: true }) };
   }
 

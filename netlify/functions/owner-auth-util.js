@@ -1,19 +1,29 @@
-// Shared owner-auth helpers for the gated admin functions (board-admin,
-// hub-admin). One server-only password (BOARD_ADMIN_PASSWORD) covers every
-// owner surface, so one sign-in unlocks both /board and /hub.
+// Shared auth helpers for the gated functions.
+// - The owner's passwords: BOARD_ADMIN_PASSWORD covers /board and /hub
+//   (board-admin, hub-admin), and RAG_ADMIN_KEY covers the /admin panel's
+//   functions (admin-data, billing-admin, ai-tools-admin, meet-admin).
+// - Shared secrets: the webhooks (log-agent-activity, log-error, discord-bots)
+//   compare AGENT_WEBHOOK_SECRET with secretMatches.
 //
 // Helper module only — not a function endpoint (same pattern as chat-core.js
 // and embed-util.js living in this directory).
 
 const crypto = require('crypto');
 
-// Constant-time password check.
-function tokenOk(token) {
-  const secret = process.env.BOARD_ADMIN_PASSWORD;
-  if (!secret || typeof token !== 'string' || !token) return false;
-  const a = crypto.createHash('sha256').update(token).digest();
-  const b = crypto.createHash('sha256').update(secret).digest();
+// Constant-time check of a provided secret against the expected one. Both
+// sides are hashed first, so the time taken doesn't depend on either length.
+// Fails closed: an unset or empty expected value matches nothing.
+function secretMatches(provided, expected) {
+  if (typeof expected !== 'string' || !expected) return false;
+  if (typeof provided !== 'string' || !provided) return false;
+  const a = crypto.createHash('sha256').update(provided).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
   return crypto.timingSafeEqual(a, b);
+}
+
+// Constant-time password check for /board and /hub.
+function tokenOk(token) {
+  return secretMatches(token, process.env.BOARD_ADMIN_PASSWORD);
 }
 
 // Best-effort brute-force throttle (per warm lambda instance): after 10
@@ -44,4 +54,17 @@ function clientIp(event) {
   );
 }
 
-module.exports = { tokenOk, throttled, recordFailure, clientIp };
+// The owner check for the admin functions. An IP over the failure limit is
+// refused before the password is compared, so the limit holds against
+// guessing; a correct password from that IP waits out the window too. The
+// caller passes the expected value (for example process.env.RAG_ADMIN_KEY).
+// Returns 'ok', 'throttled' or 'denied'.
+function checkOwner(event, token, expected) {
+  const ip = clientIp(event);
+  if (throttled(ip)) return 'throttled';
+  if (secretMatches(token, expected)) return 'ok';
+  recordFailure(ip);
+  return 'denied';
+}
+
+module.exports = { secretMatches, tokenOk, throttled, recordFailure, clientIp, checkOwner };

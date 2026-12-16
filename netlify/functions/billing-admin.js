@@ -1,9 +1,8 @@
 // Private billing data plane for the /admin Billing tab (time tracking + invoices).
 // ALL reads and writes go through this function with the Admin SDK — the `billing`
 // collection has no allow rule in firestore.rules, so browsers can never read it
-// directly (unlike /board tasks, whose privacy is cosmetic). Auth reuses the admin
-// panel bearer token (RAG_ADMIN_KEY) with a constant-time hash compare and the
-// same per-IP failure throttle owner-auth-util uses.
+// directly (unlike /board tasks, whose privacy is cosmetic). Auth checks the admin
+// panel bearer token (RAG_ADMIN_KEY) with checkOwner from owner-auth-util.
 //
 // The whole dataset lives in one doc (billing/main) as { settings, entries,
 // invoices, dayNotes, companyNotes, expenses, rev, updatedAt } — a superset of
@@ -12,8 +11,8 @@
 // the rev they loaded, and a mismatch returns 409 so a second tab can't
 // silently clobber the first.
 
-const crypto = require('crypto');
 const admin = require('firebase-admin');
+const { checkOwner } = require('./owner-auth-util');
 const { validDorFields, mergeDorFilings } = require('./lib/dor-validation');
 const { validBusinessAccounts } = require('./lib/business-accounts-validation');
 const { validTaxWorkspace } = require('./lib/tax-workspace-validation');
@@ -27,42 +26,6 @@ if (!admin.apps.length && process.env.FIREBASE_PROJECT_ID) {
     }),
   });
 }
-
-const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest();
-
-// Hash both sides before timingSafeEqual: constant-time and no length leak.
-const tokenOk = (token) => {
-  const secret = process.env.RAG_ADMIN_KEY;
-  if (!secret || !token) return false;
-  return crypto.timingSafeEqual(sha256(token), sha256(secret));
-};
-
-// Per-IP failed-auth throttle (per warm lambda instance).
-const FAILURES = new Map();
-const MAX_FAILURES = 10;
-const WINDOW_MS = 10 * 60 * 1000;
-
-const clientIp = (event) =>
-  event.headers['x-nf-client-connection-ip'] ||
-  (event.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-  'unknown';
-
-const throttled = (ip) => {
-  const rec = FAILURES.get(ip);
-  if (!rec) return false;
-  if (Date.now() - rec.first > WINDOW_MS) {
-    FAILURES.delete(ip);
-    return false;
-  }
-  return rec.count >= MAX_FAILURES;
-};
-
-const recordFailure = (ip) => {
-  if (FAILURES.size > 500) FAILURES.clear();
-  const rec = FAILURES.get(ip);
-  if (rec && Date.now() - rec.first <= WINDOW_MS) rec.count += 1;
-  else FAILURES.set(ip, { count: 1, first: Date.now() });
-};
 
 // Firestore docs cap at 1 MiB; refuse well before that so a save never
 // half-succeeds. Years of entries fit comfortably under this.
@@ -122,17 +85,15 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
-  // The throttle only ever blocks FAILED auth attempts — a valid token is
-  // always let through, so bad-token floods from a shared IP (CGNAT, office
-  // NAT) can't lock the owner out.
-  const ip = clientIp(event);
+  // An IP over the failure limit is refused before the token is compared
+  // (checkOwner), so the limit holds against guessing.
   const authHeader = event.headers.authorization || event.headers.Authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
-  if (!tokenOk(token)) {
-    if (throttled(ip)) {
-      return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts. Try again later.' }) };
-    }
-    recordFailure(ip);
+  const auth = checkOwner(event, token, process.env.RAG_ADMIN_KEY);
+  if (auth === 'throttled') {
+    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts. Try again later.' }) };
+  }
+  if (auth !== 'ok') {
     return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 

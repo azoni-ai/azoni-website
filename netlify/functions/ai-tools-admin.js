@@ -1,9 +1,8 @@
 // Private data plane for the /admin AI Tools tab.
 // Every read and write to the `aiTools` collection goes through this function
 // with the Admin SDK. The collection has no allow rule in firestore.rules, so
-// browsers never touch it directly. Auth reuses the admin panel bearer token
-// (RAG_ADMIN_KEY) with a constant-time hash compare and the same per-IP
-// failure throttle billing-admin uses.
+// browsers never touch it directly. Auth checks the admin panel bearer token
+// (RAG_ADMIN_KEY) with checkOwner from owner-auth-util, as billing-admin does.
 //
 // Actions (POST JSON { action, ...params }): list, get, create, research,
 // update, publish, unpublish, delete, share, refresh-cache, import-seed.
@@ -15,8 +14,8 @@
 // The public list cache (settings/ai_tools_public) is invalidated by deleting
 // it; netlify/functions/ai-tools.js rebuilds it on the next public request.
 
-const crypto = require('crypto');
 const admin = require('firebase-admin');
+const { checkOwner } = require('./owner-auth-util');
 // Cross-boundary require of a src module, the same way leaderboard.js pulls in
 // src/data/sites.js: esbuild bundles it and interops the ESM named export.
 const { AI_TOOLS_SEED } = require('../../src/data/aiToolsSeed');
@@ -30,42 +29,6 @@ if (!admin.apps.length && process.env.FIREBASE_PROJECT_ID) {
     }),
   });
 }
-
-const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest();
-
-// Hash both sides before timingSafeEqual: constant-time and no length leak.
-const tokenOk = (token) => {
-  const secret = process.env.RAG_ADMIN_KEY;
-  if (!secret || !token) return false;
-  return crypto.timingSafeEqual(sha256(token), sha256(secret));
-};
-
-// Per-IP failed-auth throttle (per warm lambda instance).
-const FAILURES = new Map();
-const MAX_FAILURES = 10;
-const WINDOW_MS = 10 * 60 * 1000;
-
-const clientIp = (event) =>
-  event.headers['x-nf-client-connection-ip'] ||
-  (event.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-  'unknown';
-
-const throttled = (ip) => {
-  const rec = FAILURES.get(ip);
-  if (!rec) return false;
-  if (Date.now() - rec.first > WINDOW_MS) {
-    FAILURES.delete(ip);
-    return false;
-  }
-  return rec.count >= MAX_FAILURES;
-};
-
-const recordFailure = (ip) => {
-  if (FAILURES.size > 500) FAILURES.clear();
-  const rec = FAILURES.get(ip);
-  if (rec && Date.now() - rec.first <= WINDOW_MS) rec.count += 1;
-  else FAILURES.set(ip, { count: 1, first: Date.now() });
-};
 
 // ============ CONSTANTS ============
 
@@ -668,17 +631,15 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
-  // The throttle only ever blocks FAILED auth attempts. A valid token is
-  // always let through, so bad-token floods from a shared IP (CGNAT, office
-  // NAT) can't lock the owner out.
-  const ip = clientIp(event);
+  // An IP over the failure limit is refused before the token is compared
+  // (checkOwner), so the limit holds against guessing.
   const authHeader = event.headers.authorization || event.headers.Authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
-  if (!tokenOk(token)) {
-    if (throttled(ip)) {
-      return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts. Try again later.' }) };
-    }
-    recordFailure(ip);
+  const auth = checkOwner(event, token, process.env.RAG_ADMIN_KEY);
+  if (auth === 'throttled') {
+    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts. Try again later.' }) };
+  }
+  if (auth !== 'ok') {
     return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 

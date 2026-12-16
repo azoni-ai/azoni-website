@@ -1,4 +1,8 @@
 const admin = require('firebase-admin');
+const { clientIp } = require('./owner-auth-util');
+// Cross-boundary require of the site registry, the same way leaderboard.js
+// pulls it in: esbuild bundles it and interops the ESM named exports.
+const { BEACON_SITES, LAUNCHPAD_SITES } = require('../../src/data/sites');
 
 if (!admin.apps.length) {
   const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -17,15 +21,39 @@ const db = admin.apps.length ? admin.firestore() : null;
 // We only ever aggregate over the last 30 days, so ~40 days is plenty of buffer.
 const TTL_DAYS = 40;
 
-// Keep the source list bounded so a stray/hostile caller can't invent sources.
-// This is the single canonical visit sink for every portfolio site.
-const SOURCE_MAX_LEN = 40;
+// This is the single canonical visit sink for every portfolio site. Only the
+// sources in src/data/sites.js are recorded: those are the ones the
+// leaderboard counts, so a row with any other source would never be read. A
+// visit with no source is azoni.ai's own (App.jsx sends an empty body).
+const KNOWN_SOURCES = new Set([...BEACON_SITES, ...LAUNCHPAD_SITES].map((site) => site.key));
 
 function cleanSource(raw) {
-  if (typeof raw !== 'string') return 'azoni';
-  const s = raw.trim().toLowerCase().slice(0, SOURCE_MAX_LEN);
-  // allow letters, numbers, dash — nothing else
-  return /^[a-z0-9-]+$/.test(s) ? s : 'azoni';
+  if (raw === undefined || raw === null || raw === '') return 'azoni';
+  if (typeof raw !== 'string') return null;
+  const source = raw.trim().toLowerCase();
+  return KNOWN_SOURCES.has(source) ? source : null;
+}
+
+// Per-IP cap (best effort, per warm instance). A browser sends one visit per
+// site per tab, but a site can also send its visits from its own server, so
+// one IP can carry a whole site's traffic (the busiest site had about 240
+// visits a day in December 2026). 120 in 10 minutes leaves room for that and
+// still stops a loop from one address; past it, visits from the IP aren't
+// recorded until the window ends.
+const MAX_PER_WINDOW = 120;
+const WINDOW_MS = 10 * 60 * 1000;
+const recent = new Map();
+
+function overLimit(ip) {
+  const now = Date.now();
+  const rec = recent.get(ip);
+  if (!rec || now - rec.first > WINDOW_MS) {
+    if (recent.size > 5000) recent.clear(); // cap memory on hot instances
+    recent.set(ip, { first: now, count: 1 });
+    return false;
+  }
+  rec.count += 1;
+  return rec.count > MAX_PER_WINDOW;
 }
 
 exports.handler = async (event) => {
@@ -38,11 +66,17 @@ exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers, body: '{"error":"POST only"}' };
 
-  let source = 'azoni';
+  let raw;
   try {
-    const b = JSON.parse(event.body || '{}');
-    if (b.source) source = cleanSource(b.source);
+    raw = JSON.parse(event.body || '{}').source;
   } catch {}
+  const source = cleanSource(raw);
+
+  // Unknown sources and IPs over the cap get the same quiet reply: callers
+  // are fire-and-forget beacons, and nothing is written.
+  if (!source || overLimit(clientIp(event))) {
+    return { statusCode: 200, headers, body: '{"ok":true}' };
+  }
 
   // Single source of truth: one tiny row per session-visit in `site_visits`.
   // Kept out of `agent_activity` on purpose so it never bloats the ops feed.

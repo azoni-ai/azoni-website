@@ -47,6 +47,7 @@ function loadHandler(initial) {
       if (name === './lib/dor-validation') return require('../netlify/functions/lib/dor-validation');
       if (name === './lib/business-accounts-validation') return require('../netlify/functions/lib/business-accounts-validation');
       if (name === './lib/tax-workspace-validation') return require('../netlify/functions/lib/tax-workspace-validation');
+      if (name === './owner-auth-util') return require('../netlify/functions/owner-auth-util');
       throw new Error(`Unexpected dependency: ${name}`);
     },
   });

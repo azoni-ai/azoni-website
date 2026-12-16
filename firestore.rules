@@ -1,50 +1,39 @@
 rules_version = '2';
+// Deploy with: firebase deploy --only firestore:rules --project azoni-ai-7abdd
+// Deploy order: only once the site has the chat-log function (chatLogs below)
+// and the Work pages read projects from src/data/projects.js (projects below);
+// otherwise those browser reads and writes fail.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Comments - public read, validated create; moderation goes through admin
-    // functions (Admin SDK bypasses rules), so client update/delete stays denied.
+    // Comments - public read (the admin Comments tab reads them in the
+    // browser). No page takes new comments (src/components/Comments.jsx isn't
+    // rendered anywhere), so browsers can't create them; moderation goes
+    // through admin-data (Admin SDK bypasses rules).
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if
-        request.resource.data.keys().hasAll(['projectId', 'name', 'comment', 'approved', 'createdAt']) &&
-        request.resource.data.approved == false &&
-        request.resource.data.name is string &&
-        request.resource.data.name.size() <= 50 &&
-        request.resource.data.comment is string &&
-        request.resource.data.comment.size() >= 1 &&
-        request.resource.data.comment.size() <= 1000 &&
-        request.resource.data.projectId is string &&
-        request.resource.data.projectId.size() <= 100;
-      allow update, delete: if false;
+      allow create, update, delete: if false;
     }
 
-    // Stars - public read, controlled increments
+    // Stars - nothing reads or writes them any more.
     match /stars/{projectId} {
-      allow read: if true;
-      allow create: if request.resource.data.count == 1;
-      allow update: if request.resource.data.count == resource.data.count + 1;
+      allow read, write: if false;
     }
 
-    // Chat logs - visitors' conversations. Create-only from the client (useChat
-    // logs each turn, size-capped); NEVER publicly readable — visitors can paste
-    // long text here. Admin panel reads go through admin-data.
+    // Chat logs - visitors' conversations. NEVER publicly readable — visitors
+    // can paste long text here. No client writes either: the chat page logs
+    // each turn through the chat-log function, and the chat functions write
+    // their own rows, all with the Admin SDK. Admin panel reads go through
+    // admin-data. Deploy this only after the chat-log function is live.
     match /chatLogs/{logId} {
-      allow read: if false;
-      allow create: if
-        request.resource.data.userMessage is string &&
-        request.resource.data.userMessage.size() <= 15000 &&
-        request.resource.data.assistantMessage is string &&
-        request.resource.data.assistantMessage.size() <= 15000 &&
-        request.resource.data.sessionId is string &&
-        request.resource.data.sessionId.size() <= 100;
-      allow update, delete: if false;
+      allow read, write: if false;
     }
 
-    // Settings - default chat model etc. Public read (useChat loads the model);
-    // writes go through admin-data.
+    // Settings - only the chat model setting is public (useChat and the admin
+    // panel read settings/chat). The other docs here are server caches that
+    // functions serve; writes go through admin-data and those functions.
     match /settings/{docId} {
-      allow read: if true;
+      allow read: if docId == 'chat';
       allow write: if false;
     }
 
@@ -57,28 +46,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Profile content - public read; written via admin-data.
+    // Profile, projects, sync state and content - server-side only. No page
+    // reads them in the browser: projects come from src/data/projects.js, and
+    // the other three are read by functions with the Admin SDK, if at all.
     match /profile/{document=**} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
 
-    // Projects - public read; written server-side only.
     match /projects/{document=**} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
 
-    // Sync state - server-side only.
     match /syncState/{document=**} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
 
-    // Content (profile data used on homepage) - public read, server-side writes.
     match /content/{document=**} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
 
     // Agent activity feed - NOT publicly readable: older rows hold visitors'
@@ -103,11 +87,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Hub owner-state (per-site notes, cadence overrides, snoozes) — written
-    // only via the hub-admin Netlify function (Admin SDK bypasses rules).
+    // Hub owner-state (per-site notes, cadence overrides, snoozes) — read and
+    // written only by the hub-admin Netlify function (Admin SDK bypasses rules).
+    // /hub now redirects to /projects, so no page reads it in the browser.
     match /hubState/{docId} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
 
     // Billing (private financial data: hours, invoices, client details).
