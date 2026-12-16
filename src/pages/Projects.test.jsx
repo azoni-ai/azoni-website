@@ -12,8 +12,6 @@ jest.mock('react-router-dom', () => ({
 }), { virtual: true });
 jest.mock('../components/Layout', () => ({ children }) => <main>{children}</main>);
 jest.mock('../components/Seo', () => () => null);
-jest.mock('../config/firebase', () => ({ db: {} }));
-jest.mock('firebase/firestore', () => ({ collection: jest.fn(), getDocs: jest.fn(async () => ({ docs: [] })) }));
 
 let container;
 let root;
