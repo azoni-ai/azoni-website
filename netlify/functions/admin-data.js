@@ -50,7 +50,9 @@ function bearerToken(event) {
   return authHeader.replace(/^Bearer\s+/i, '').trim();
 }
 
-const tsToIso = (t) => (t?.toDate?.() ? t.toDate().toISOString() : null);
+// Only a real Timestamp converts; a stored map with some other toDate field
+// reads as no time instead of throwing and failing the whole list.
+const tsToIso = (t) => (typeof t?.toDate === 'function' ? t.toDate().toISOString() : null);
 
 exports.handler = async (event) => {
   const headers = {
@@ -69,15 +71,18 @@ exports.handler = async (event) => {
   // ---- Login check: the password comes in the body, not the header ----
   if (action === 'auth') {
     const auth = checkOwner(event, String(payload.password || ''), ADMIN_KEY);
-    if (auth === 'throttled') return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts' }) };
-    return auth === 'ok'
-      ? { statusCode: 200, headers, body: JSON.stringify({ ok: true }) }
-      : { statusCode: 401, headers, body: JSON.stringify({ error: 'Invalid password' }) };
+    if (!auth.ok) {
+      const error = auth.status === 429 ? 'Too many attempts' : 'Invalid password';
+      return { statusCode: auth.status, headers, body: JSON.stringify({ error }) };
+    }
+    return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
   }
 
   const auth = checkOwner(event, bearerToken(event), ADMIN_KEY);
-  if (auth === 'throttled') return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts' }) };
-  if (auth !== 'ok') return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
+  if (!auth.ok) {
+    const error = auth.status === 429 ? 'Too many attempts' : 'Unauthorized';
+    return { statusCode: auth.status, headers, body: JSON.stringify({ error }) };
+  }
   if (!initFirebase()) return { statusCode: 503, headers, body: JSON.stringify({ error: 'Firestore unavailable' }) };
 
   try {

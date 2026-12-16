@@ -1,8 +1,13 @@
 rules_version = '2';
 // Deploy with: firebase deploy --only firestore:rules --project azoni-ai-7abdd
-// Deploy order: only once the site has the chat-log function (chatLogs below)
-// and the Work pages read projects from src/data/projects.js (projects below);
-// otherwise those browser reads and writes fail.
+// tests/firestore-rules.test.cjs checks this file's text (it runs in every build).
+// Deploy order: only once the site has the chat-log function (chatLogs below),
+// and ideally a day later, so chat tabs opened before that site deploy have
+// closed (until then they still write chatLogs directly). Also after the Work
+// pages read projects from src/data/projects.js (projects below); before that
+// their Firestore read is refused, which only costs a console warning.
+// If the site is ever rolled back to a deploy before the chat-log function,
+// roll these rules back too, or the chat page's own log rows stop.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -87,8 +92,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Hub owner-state (per-site notes, cadence overrides, snoozes) — read and
-    // written only by the hub-admin Netlify function (Admin SDK bypasses rules).
+    // Hub owner-state (per-site notes, cadence overrides, snoozes) — written by
+    // the hub-admin function and read by hub-summary, both with the Admin SDK
+    // (it bypasses rules); hub-summary leaves the notes out of its public reply.
     // /hub now redirects to /projects, so no page reads it in the browser.
     match /hubState/{docId} {
       allow read, write: if false;

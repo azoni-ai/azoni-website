@@ -299,8 +299,8 @@ async function build() {
       cost30d,
       openTasks: tasks,
       content,
-      notes: state.notes || null,
-      reviewedAt: state.reviewedAt || null,
+      // The owner's notes and review date in hubState stay out: this response
+      // is public and CDN-cached. Here hubState only adjusts cadence and snoozes.
     };
   });
 

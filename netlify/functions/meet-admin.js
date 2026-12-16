@@ -39,8 +39,9 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(x, y);
 }
 
-// The admin panel's token, checked with checkOwner (owner-auth-util): an IP
-// over the failure limit is refused before comparing. 'ok', 'throttled' or 'denied'.
+// The admin panel's token, checked with checkOwner (owner-auth-util): an
+// address over the failure limit is refused before comparing.
+// Returns { ok: true } or { ok: false, status: 429 | 401 }.
 function ownerCheck(event) {
   const auth = event.headers?.authorization || event.headers?.Authorization || '';
   const token = auth.replace(/^Bearer\s+/i, '').trim();
@@ -122,8 +123,9 @@ exports.handler = async (event) => {
     if (event.httpMethod === 'GET') return await finishGoogleSignIn(event.queryStringParameters || {});
     if (event.httpMethod !== 'POST') return reply(405, { error: 'GET or POST only' });
     const owner = ownerCheck(event);
-    if (owner === 'throttled') return reply(429, { error: 'Too many attempts. Try again later.' });
-    if (owner !== 'ok') return reply(401, { error: 'Unauthorized' });
+    if (!owner.ok) {
+      return reply(owner.status, { error: owner.status === 429 ? 'Too many attempts. Try again later.' : 'Unauthorized' });
+    }
     if (!settings.db) return reply(503, { error: 'Firestore unavailable' });
 
     let payload;

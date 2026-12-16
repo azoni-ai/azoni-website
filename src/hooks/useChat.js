@@ -137,6 +137,10 @@ export const useChat = (initialMode = 'professional') => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(row)
       }))
+      .then(res => {
+        // A refused row (a 400, 429 or 503) shows in the console instead of vanishing.
+        if (res && !res.ok) console.error('Error logging chat:', res.status);
+      })
       .catch(err => console.error('Error logging chat:', err));
   }, [chatMode, model]);
 

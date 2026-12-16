@@ -12,10 +12,11 @@ const FN = path.join(__dirname, '../netlify/functions');
 const source = (name) => fs.readFileSync(path.join(FN, name), 'utf8');
 
 // A fresh copy of owner-auth-util per loaded function, so failure counts
-// never carry over from one test to the next.
-function freshOwnerAuth() {
+// never carry over from one test to the next. It sees the same environment
+// as the function that loads it (tokenOk reads BOARD_ADMIN_PASSWORD there).
+function freshOwnerAuth(env = {}) {
   const mod = { exports: {} };
-  vm.runInNewContext(source('owner-auth-util.js'), { module: mod, exports: mod.exports, require, process, Date, Map });
+  vm.runInNewContext(source('owner-auth-util.js'), { module: mod, exports: mod.exports, require, process: { env }, Date, Map });
   return mod.exports;
 }
 
@@ -47,7 +48,7 @@ function load(file, { env = {}, extra = {}, fetch } = {}) {
     fetch: fetch || (async (url, init) => { fetches.push({ url, init }); return { ok: true, json: async () => ({}) }; }),
     require: (name) => {
       if (name === 'firebase-admin') return admin;
-      if (name === './owner-auth-util') return freshOwnerAuth();
+      if (name === './owner-auth-util') return freshOwnerAuth(env);
       if (name === 'crypto') return require('node:crypto');
       if (name in extra) return extra[name];
       throw new Error(`Unexpected dependency: ${name}`);
@@ -64,27 +65,79 @@ const post = (body, { ip = '192.0.2.10', headers = {} } = {}) => ({
 
 // ---------------------------------------------------------------- owner-auth-util
 
+const at = (ip) => ({ headers: { 'x-nf-client-connection-ip': ip } });
+// checkOwner's result as one comparable value: 'ok', 401 or 429.
+const outcome = (result) => (result.ok ? 'ok' : result.status);
+
 test('secretMatches fails closed and compares exactly', () => {
   const { secretMatches } = freshOwnerAuth();
   assert.equal(secretMatches('abc', 'abc'), true);
   assert.equal(secretMatches('abd', 'abc'), false);
   assert.equal(secretMatches('abcd', 'abc'), false);
   assert.equal(secretMatches(undefined, undefined), false, 'an unset secret matches nothing, not even a missing one');
+  assert.equal(secretMatches('undefined', undefined), false, 'nor the text "undefined"');
+  assert.equal(secretMatches('null', null), false);
   assert.equal(secretMatches('', ''), false);
   assert.equal(secretMatches('abc', ''), false);
   assert.equal(secretMatches(123, '123'), false, 'only strings are compared');
 });
 
-test('checkOwner refuses an IP after 10 failures, before comparing, even with the right password', () => {
+test('checkOwner refuses an address after 10 failures, before comparing, even with the right password', () => {
   const { checkOwner } = freshOwnerAuth();
-  const event = { headers: { 'x-nf-client-connection-ip': '192.0.2.20' } };
-  const other = { headers: { 'x-nf-client-connection-ip': '192.0.2.21' } };
-  assert.equal(checkOwner(event, 'right', 'right'), 'ok');
-  for (let i = 0; i < 10; i += 1) assert.equal(checkOwner(event, `guess-${i}`, 'right'), 'denied');
-  assert.equal(checkOwner(event, 'right', 'right'), 'throttled');
-  assert.equal(checkOwner(event, 'guess', 'right'), 'throttled');
-  assert.equal(checkOwner(other, 'right', 'right'), 'ok', 'other IPs are unaffected');
-  assert.equal(checkOwner(other, 'right', undefined), 'denied', 'an unset password admits no one');
+  const event = at('192.0.2.20');
+  const other = at('192.0.2.21');
+  assert.equal(outcome(checkOwner(event, 'right', 'right')), 'ok');
+  for (let i = 0; i < 10; i += 1) assert.equal(outcome(checkOwner(event, `guess-${i}`, 'right')), 401);
+  assert.equal(outcome(checkOwner(event, 'right', 'right')), 429);
+  assert.equal(outcome(checkOwner(event, 'guess', 'right')), 429);
+  assert.equal(outcome(checkOwner(other, 'right', 'right')), 'ok', 'other addresses are unaffected');
+  assert.equal(outcome(checkOwner(other, 'right', undefined)), 401, 'an unset password admits no one');
+  assert.equal(outcome(checkOwner(other, 'undefined', undefined)), 401, 'not even with the text "undefined"');
+});
+
+test('a wrong password repeated from one address counts once, so a stale tab cannot lock the owner out', () => {
+  const { checkOwner } = freshOwnerAuth();
+  const event = at('192.0.2.22');
+  for (let i = 0; i < 30; i += 1) assert.equal(outcome(checkOwner(event, 'old-password', 'new-password')), 401);
+  for (let i = 0; i < 30; i += 1) assert.equal(outcome(checkOwner(event, '', 'new-password')), 401);
+  assert.equal(outcome(checkOwner(event, 'new-password', 'new-password')), 'ok');
+  for (let i = 0; i < 8; i += 1) checkOwner(event, `guess-${i}`, 'new-password');
+  assert.equal(outcome(checkOwner(event, 'new-password', 'new-password')), 429,
+    'the old password, the empty one and 8 new guesses make 10 different failures');
+});
+
+test('recordFailure without a value counts every call, as before', () => {
+  const { recordFailure, throttled } = freshOwnerAuth();
+  for (let i = 0; i < 9; i += 1) recordFailure('192.0.2.23');
+  assert.equal(throttled('192.0.2.23'), false);
+  recordFailure('192.0.2.23');
+  assert.equal(throttled('192.0.2.23'), true);
+});
+
+test('rateKey counts an IPv6 /64 as one address and keeps IPv4 as it is', () => {
+  const { rateKey } = freshOwnerAuth();
+  const key = (ip) => rateKey(at(ip));
+  assert.equal(key('203.0.113.9'), '203.0.113.9');
+  assert.equal(key('::ffff:203.0.113.9'), '203.0.113.9');
+  assert.equal(key('2600:1f1c:446:4900::258'), '2600:1f1c:446:4900::/64');
+  assert.equal(key('2600:1F1C:0446:4900:0:0:0:259'), '2600:1f1c:446:4900::/64');
+  assert.equal(key('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(key('2001:db8:0:1::1'), '2001:db8:0:1::/64');
+  assert.equal(key('fe80::1%eth0'), 'fe80:0:0:0::/64');
+  assert.equal(key('64:ff9b::203.0.113.9'), '64:ff9b:0:0::/64');
+  assert.equal(key('1:2:3::5:6:1.2.3.4'), '1:2:3:0::/64');
+  assert.equal(key('not:an:address'), 'not:an:address');
+  assert.equal(key('1::2::3'), '1::2::3');
+  assert.equal(rateKey({ headers: { 'x-forwarded-for': '198.51.100.7, 10.0.0.1' } }), '198.51.100.7');
+  assert.equal(rateKey({ headers: {} }), 'unknown');
+  assert.equal(rateKey({}), 'unknown');
+});
+
+test('the failure limit counts a whole IPv6 /64 as one address', () => {
+  const { checkOwner } = freshOwnerAuth();
+  for (let i = 0; i < 10; i += 1) checkOwner(at(`2001:db8:1:2::${i + 1}`), `guess-${i}`, 'right');
+  assert.equal(outcome(checkOwner(at('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), 'right', 'right')), 429);
+  assert.equal(outcome(checkOwner(at('2001:db8:1:3::1'), 'right', 'right')), 'ok', 'the next /64 is unaffected');
 });
 
 // ---------------------------------------------------------------- admin-data
@@ -104,6 +157,67 @@ test('admin-data limits guesses on every action, not only sign-in', async () => 
   assert.equal((await handler(post({ action: 'auth', password: 'nope' }, { ip: '192.0.2.32' }))).statusCode, 401);
   assert.equal((await handler(post({ action: 'auth', password: 'owner-key' }, { ip: '192.0.2.31' }))).statusCode, 429,
     'sign-in shares the limit with the other actions');
+});
+
+// Each function maps checkOwner's result itself, so drive every one of them:
+// after 10 different wrong passwords from one address, the right password and
+// another guess both get 429 there; a tab repeating one old password, any
+// number of times, never blocks the owner.
+async function ownerLimitHolds(name, send) {
+  for (let i = 0; i < 10; i += 1) {
+    assert.equal((await send(`guess-${i}`, '192.0.2.60')).statusCode, 401, `${name}: guess ${i}`);
+  }
+  assert.equal((await send('owner-key', '192.0.2.60')).statusCode, 429, `${name}: right password after 10 guesses`);
+  assert.equal((await send('guess-x', '192.0.2.60')).statusCode, 429, `${name}: another guess after 10`);
+  for (let i = 0; i < 15; i += 1) {
+    assert.equal((await send('old-key', '192.0.2.61')).statusCode, 401, `${name}: stale tab request ${i}`);
+  }
+  const after = (await send('owner-key', '192.0.2.61')).statusCode;
+  assert.ok(after !== 401 && after !== 429, `${name}: right password after a stale tab got ${after}`);
+}
+
+test('every owner-checked function holds the limit and lets the owner past a stale tab', async () => {
+  const sites = await import(pathToFileURL(path.join(__dirname, '../src/data/sites.js')).href);
+  const lib = (name) => require(`../netlify/functions/lib/${name}`);
+  const bearer = (handler, body) => (token, ip) => handler(post(body, { ip, headers: { authorization: `Bearer ${token}` } }));
+  const panelEnv = { RAG_ADMIN_KEY: 'owner-key', FIREBASE_PROJECT_ID: 'p', FIREBASE_CLIENT_EMAIL: 'e', FIREBASE_PRIVATE_KEY: 'k' };
+
+  const adminData = load('admin-data.js', { env: panelEnv });
+  await ownerLimitHolds('admin-data', bearer(adminData.handler, { action: 'list-chat-logs' }));
+
+  const billing = load('billing-admin.js', {
+    env: panelEnv,
+    extra: {
+      './lib/dor-validation': lib('dor-validation'),
+      './lib/business-accounts-validation': lib('business-accounts-validation'),
+      './lib/tax-workspace-validation': lib('tax-workspace-validation'),
+    },
+  });
+  await ownerLimitHolds('billing-admin', bearer(billing.handler, { action: 'get' }));
+
+  const aiTools = load('ai-tools-admin.js', { env: panelEnv, extra: { '../../src/data/aiToolsSeed': { AI_TOOLS_SEED: [] } } });
+  await ownerLimitHolds('ai-tools-admin', bearer(aiTools.handler, { action: 'list' }));
+
+  const meet = load('meet-admin.js', {
+    env: panelEnv,
+    extra: {
+      './lib/meet-config': {},
+      './lib/google-calendar': {},
+      './lib/meet-settings': { db: null },
+      './lib/meet-ics': { busyFromIcs: () => [], fetchFeed: async () => '' },
+      './lib/meet-slots': { DAY: 86_400_000 },
+    },
+  });
+  await ownerLimitHolds('meet-admin', bearer(meet.handler, { action: 'status' }));
+
+  const boardEnv = { BOARD_ADMIN_PASSWORD: 'owner-key' };
+  const board = load('board-admin.js', { env: boardEnv });
+  await ownerLimitHolds('board-admin', (token, ip) => board.handler(post({ action: 'auth', token }, { ip })));
+
+  const hub = load('hub-admin.js', { env: boardEnv, extra: { '../../src/data/sites': sites } });
+  await ownerLimitHolds('hub-admin', (token, ip) => hub.handler(post({ action: 'auth', token }, { ip })));
+
+  for (const { writes } of [adminData, billing, aiTools, meet, board, hub]) assert.equal(writes.length, 0);
 });
 
 // ---------------------------------------------------------------- webhooks
@@ -177,10 +291,20 @@ test('log-visit records only the registry sources, and an empty body as azoni.ai
   assert.equal(writes.length, keys.length + 2, 'nothing else was written');
 });
 
-test('log-visit stops recording an IP after 120 visits in the window', async () => {
+test('log-visit stops recording an address after 120 visits in the window', async () => {
   const { handler, writes } = await loadVisit();
   for (let i = 0; i < 125; i += 1) await handler(post({ source: 'fabstats' }, { ip: '203.0.113.5' }));
   assert.equal(writes.length, 120);
   await handler(post({ source: 'fabstats' }, { ip: '203.0.113.6' }));
-  assert.equal(writes.length, 121, 'other IPs are unaffected');
+  assert.equal(writes.length, 121, 'other addresses are unaffected');
+});
+
+test('log-visit counts a whole IPv6 /64 toward one cap', async () => {
+  const { handler, writes } = await loadVisit();
+  for (let i = 0; i < 130; i += 1) {
+    await handler(post({ source: 'fabstats' }, { ip: `2001:db8:5:6::${(i + 1).toString(16)}` }));
+  }
+  assert.equal(writes.length, 120);
+  await handler(post({ source: 'fabstats' }, { ip: '2001:db8:5:7::1' }));
+  assert.equal(writes.length, 121, 'the next /64 is unaffected');
 });

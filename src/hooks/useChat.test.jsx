@@ -125,6 +125,20 @@ test('a failed log request never breaks the conversation', async () => {
   errorSpy.mockRestore();
 });
 
+test('a refused log row is reported with its status', async () => {
+  global.fetch.mockImplementation(async url => {
+    if (url.endsWith('/chat-stream')) return { ok: false };
+    if (url.endsWith('/chat')) return { json: async () => ({ choices: [{ message: { content: 'Mock response' } }] }) };
+    if (url.endsWith('/chat-log')) return { ok: false, status: 400 };
+    throw new Error('Unexpected request: ' + url);
+  });
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  await act(async () => current.sendMessage('Can you help with our project?'));
+  expect(current.messages.some(message => message.content === 'Mock response')).toBe(true);
+  expect(errorSpy).toHaveBeenCalledWith('Error logging chat:', 400);
+  errorSpy.mockRestore();
+});
+
 test('seeded conversation locks the model and scrolls only its own log', async () => {
   const log = container.querySelector('[role="log"]');
   Object.defineProperty(log, 'scrollHeight', { value: 900 });

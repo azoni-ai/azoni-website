@@ -5,10 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 
 const FN = path.join(__dirname, '../netlify/functions');
 
 function load() {
+  const warnings = [];
   const writes = [];
   const firestore = () => ({
     collection: (name) => ({
@@ -31,14 +33,14 @@ function load() {
   vm.runInNewContext(fs.readFileSync(path.join(FN, 'chat-log.js'), 'utf8'), {
     module: mod, exports: mod.exports, JSON, Date, Map, Number, Array,
     process: { env: {} },
-    console: { error() {} },
+    console: { error() {}, warn: (...args) => warnings.push(args.join(' ')) },
     require: (name) => {
       if (name === 'firebase-admin') return { apps: [{}], firestore };
       if (name === './owner-auth-util') return ownerAuth.exports;
       throw new Error(`Unexpected dependency: ${name}`);
     },
   });
-  return { handler: mod.exports.handler, writes };
+  return { handler: mod.exports.handler, writes, warnings };
 }
 
 const turn = (overrides = {}) => ({
@@ -124,7 +126,62 @@ test('requests that are not a JSON turn are refused and write nothing', async ()
   assert.equal(writes.length, 0);
 });
 
-test('one IP can log 60 turns in the window', async () => {
+test('a row refused for its sessionId leaves a line in the function log', async () => {
+  const { handler, warnings } = load();
+  assert.equal((await handler(post(turn({ sessionId: 'has spaces' })))).statusCode, 400);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /sessionId/);
+});
+
+test('usage keeps only plain counts, names and costs', async () => {
+  const { handler, writes } = load();
+  await handler(post(turn({
+    usage: {
+      prompt_tokens: { boom: 1 }, completion_tokens: 12, total_tokens: '30',
+      totalCost: { toString: 'x' }, inputCost: '0.000010', outputCost: 0.00002,
+      model: 'openai/gpt-5-mini', modelName: { a: 1 }, provider: 'OpenAI',
+      prompt_tokens_details: { cached_tokens: 0 }, extra: 'x'.repeat(5000),
+    },
+  })));
+  assert.deepEqual(writes[0].doc.usage, {
+    completion_tokens: 12, model: 'openai/gpt-5-mini', provider: 'OpenAI', inputCost: '0.000010', outputCost: '0.000020',
+  });
+  await handler(post(turn({ usage: { totalCost: 'free', model: '' } })));
+  assert.equal(writes[1].doc.usage, null, 'nothing usable is stored as null');
+});
+
+test('ids named after built-in object properties are refused', async () => {
+  const { handler, writes } = load();
+  for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+    assert.equal((await handler(post(turn({ sessionId: name })))).statusCode, 400, name);
+  }
+  await handler(post(turn({ journeyId: 'constructor', turnId: '__proto__', linkedSessionId: 'valueOf' })));
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].doc.journeyId, null);
+  assert.equal(writes[0].doc.turnId, null);
+  assert.equal(writes[0].doc.linkedSessionId, null);
+});
+
+test("the ids the site's own generator makes are kept", async () => {
+  // src/utils/chatSession.js is what the chat page and the home widget use.
+  const store = new Map();
+  globalThis.sessionStorage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) };
+  try {
+    const session = await import(pathToFileURL(path.join(__dirname, '../src/utils/chatSession.js')).href);
+    const ids = {
+      sessionId: session.getChatSessionId(),
+      journeyId: session.getJourneyId(),
+      linkedSessionId: session.getHeroSessionId(),
+    };
+    const { handler, writes } = load();
+    assert.equal((await handler(post(turn(ids)))).statusCode, 200);
+    for (const [key, value] of Object.entries(ids)) assert.equal(writes[0].doc[key], value, key);
+  } finally {
+    delete globalThis.sessionStorage;
+  }
+});
+
+test('one address can log 60 turns in the window', async () => {
   const { handler, writes } = load();
   const codes = [];
   for (let i = 0; i < 62; i += 1) codes.push((await handler(post(turn(), { ip: '192.0.2.41' }))).statusCode);

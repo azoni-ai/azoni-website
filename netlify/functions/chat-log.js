@@ -15,7 +15,7 @@
 // POST /.netlify/functions/chat-log  (same-origin, Content-Type: application/json)
 
 const admin = require('firebase-admin');
-const { clientIp } = require('./owner-auth-util');
+const { rateKey } = require('./owner-auth-util');
 
 if (!admin.apps.length) {
   const projectId = process.env.FIREBASE_PROJECT_ID;
@@ -37,8 +37,9 @@ const MAX_BODY_CHARS = 120000;
 const MAX_TEXT = 15000;
 const ID_PATTERN = /^[A-Za-z0-9_.:-]{1,100}$/;
 
-// Per-IP cap (best effort, per warm instance): a visitor's turn takes seconds,
-// so 60 in 10 minutes is far above real use.
+// Per-address cap (best effort, per warm instance; rateKey counts an IPv6 /64
+// as one address): a visitor's turn takes seconds, so 60 in 10 minutes is far
+// above real use.
 const MAX_PER_WINDOW = 60;
 const WINDOW_MS = 10 * 60 * 1000;
 const recent = new Map();
@@ -55,13 +56,46 @@ function overLimit(ip) {
   return rec.count > MAX_PER_WINDOW;
 }
 
-const id = (value) => (typeof value === 'string' && ID_PATTERN.test(value) ? value : null);
+// IDs look like session_1765843200000_abc1234. The admin tab groups rows by
+// them, so names of built-in object properties (constructor, __proto__,
+// toString...) are refused as well.
+const id = (value) => (
+  typeof value === 'string' && ID_PATTERN.test(value) && !(value in Object.prototype) ? value : null
+);
 const text = (value) => (typeof value === 'string' ? value.slice(0, MAX_TEXT) : '');
 const label = (value, max) => (typeof value === 'string' && value ? value.slice(0, max) : null);
 
-// usage, rag and fitness are small objects the chat functions return. Keep one
-// only if it is a plain object and its JSON fits the cap; otherwise note that
-// it was left out rather than storing something oversized.
+// usage keeps only what the admin tabs read, as plain values: token counts as
+// numbers; model, display name and provider as short strings; the three costs
+// as decimal strings (the chat functions send them as toFixed(6) strings).
+// Anything else the model API returned is dropped.
+const USAGE_COUNTS = ['prompt_tokens', 'completion_tokens', 'total_tokens'];
+const USAGE_LABELS = { model: 100, modelName: 100, provider: 60 };
+const USAGE_COSTS = ['inputCost', 'outputCost', 'totalCost'];
+const DECIMAL = /^\d{1,12}(\.\d{1,12})?$/;
+
+function usageOf(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const out = {};
+  for (const key of USAGE_COUNTS) {
+    const n = value[key];
+    if (typeof n === 'number' && Number.isFinite(n) && n >= 0) out[key] = Math.round(n);
+  }
+  for (const [key, max] of Object.entries(USAGE_LABELS)) {
+    const v = label(value[key], max);
+    if (v) out[key] = v;
+  }
+  for (const key of USAGE_COSTS) {
+    const v = value[key];
+    if (typeof v === 'string' && DECIMAL.test(v)) out[key] = v;
+    else if (typeof v === 'number' && Number.isFinite(v) && v >= 0) out[key] = v.toFixed(6);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// rag and fitness are small objects the chat functions return. Keep one only
+// if it is a plain object and its JSON fits the cap; otherwise note that it
+// was left out rather than storing something oversized.
 function smallObject(value, maxChars) {
   if (value === null || value === undefined) return null;
   if (typeof value !== 'object' || Array.isArray(value)) return null;
@@ -88,7 +122,7 @@ function toRow(body) {
     mode: label(body.mode, 40),
     model: label(body.model, 100),
     modelName: label(body.modelName, 100),
-    usage: smallObject(body.usage, 2000),
+    usage: usageOf(body.usage),
     rag: smallObject(body.rag, 20000),
     fitness: smallObject(body.fitness, 20000),
     latencyMs: latency(body.latencyMs),
@@ -112,9 +146,17 @@ exports.handler = async (event) => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { error: 'Invalid JSON' });
 
   const row = toRow(body);
-  if (!row.sessionId) return reply(400, { error: 'sessionId required' });
-  if (overLimit(clientIp(event))) return reply(429, { error: 'Too many turns' });
-  if (!db) return reply(503, { error: 'Firestore unavailable' });
+  if (!row.sessionId) {
+    // The page always sends one, so this shows in the function log if its
+    // id format and ID_PATTERN ever drift apart.
+    console.warn('[chat-log] refused a row without a valid sessionId');
+    return reply(400, { error: 'sessionId required' });
+  }
+  if (overLimit(rateKey(event))) return reply(429, { error: 'Too many turns' });
+  if (!db) {
+    console.warn('[chat-log] Firestore is not configured; row not recorded');
+    return reply(503, { error: 'Firestore unavailable' });
+  }
 
   try {
     await db.collection('chatLogs').add({ ...row, timestamp: admin.firestore.FieldValue.serverTimestamp() });

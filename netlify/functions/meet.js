@@ -21,7 +21,7 @@ const google = require('./lib/google-calendar');
 const settings = require('./lib/meet-settings');
 const { busyFromIcs, fetchFeed } = require('./lib/meet-ics');
 const { freeSlots, DAY } = require('./lib/meet-slots');
-const { clientIp } = require('./owner-auth-util');
+const { rateKey } = require('./owner-auth-util');
 
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const reply = (statusCode, data) => ({ statusCode, headers, body: JSON.stringify(data) });
@@ -80,7 +80,7 @@ async function availability(now, cal, feeds, { fresh = false } = {}) {
 }
 
 // Best-effort per warm instance (same approach as owner-auth-util): five
-// booking attempts per IP per hour.
+// booking attempts per address per hour (rateKey counts an IPv6 /64 as one).
 const attempts = new Map();
 
 function rateLimited(ip) {
@@ -190,7 +190,7 @@ exports.handler = async (event) => {
   }
   // Pretend it worked so bots that fill every field don't learn anything.
   if (body.website) return reply(200, { ok: true });
-  if (rateLimited(clientIp(event))) return reply(429, { error: 'Too many booking attempts. Please try again later.' });
+  if (rateLimited(rateKey(event))) return reply(429, { error: 'Too many booking attempts. Please try again later.' });
   const { booking, error } = readBooking(body);
   if (error) return reply(400, { error });
 

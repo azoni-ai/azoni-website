@@ -16,7 +16,7 @@
  */
 
 const admin = require('firebase-admin');
-const { tokenOk, throttled, recordFailure, clientIp } = require('./owner-auth-util');
+const { tokenOk, throttled, recordFailure, rateKey } = require('./owner-auth-util');
 const { SITES } = require('../../src/data/sites');
 
 if (!admin.apps.length) {
@@ -110,8 +110,8 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
-  const ip = clientIp(event);
-  if (throttled(ip)) {
+  const key = rateKey(event);
+  if (throttled(key)) {
     return {
       statusCode: 429,
       headers,
@@ -121,7 +121,8 @@ exports.handler = async (event) => {
 
   const token = body.token || event.headers['x-board-token'];
   if (!tokenOk(token)) {
-    recordFailure(ip);
+    // A wrong value repeated from one address counts once (owner-auth-util).
+    recordFailure(key, typeof token === 'string' ? token : '');
     return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 

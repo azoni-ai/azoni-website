@@ -636,11 +636,9 @@ exports.handler = async (event) => {
   const authHeader = event.headers.authorization || event.headers.Authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   const auth = checkOwner(event, token, process.env.RAG_ADMIN_KEY);
-  if (auth === 'throttled') {
-    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many attempts. Try again later.' }) };
-  }
-  if (auth !== 'ok') {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
+  if (!auth.ok) {
+    const error = auth.status === 429 ? 'Too many attempts. Try again later.' : 'Unauthorized';
+    return { statusCode: auth.status, headers, body: JSON.stringify({ error }) };
   }
 
   const db = admin.firestore();

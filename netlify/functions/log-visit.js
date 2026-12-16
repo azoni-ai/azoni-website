@@ -1,5 +1,5 @@
 const admin = require('firebase-admin');
-const { clientIp } = require('./owner-auth-util');
+const { rateKey } = require('./owner-auth-util');
 // Cross-boundary require of the site registry, the same way leaderboard.js
 // pulls it in: esbuild bundles it and interops the ESM named exports.
 const { BEACON_SITES, LAUNCHPAD_SITES } = require('../../src/data/sites');
@@ -17,8 +17,10 @@ if (!admin.apps.length) {
 
 const db = admin.apps.length ? admin.firestore() : null;
 
-// How long a raw visit row lives before Firestore TTL cleans it up.
-// We only ever aggregate over the last 30 days, so ~40 days is plenty of buffer.
+// Each row carries `ttl`, 40 days after the visit, so a Firestore TTL policy on
+// site_visits.ttl could delete old rows. Leave that policy off unless the
+// visit history should go: the leaderboard's 1, 7 and 30-day windows fit in
+// 40 days, but its all-time total counts every row since START_DATE.
 const TTL_DAYS = 40;
 
 // This is the single canonical visit sink for every portfolio site. Only the
@@ -34,12 +36,13 @@ function cleanSource(raw) {
   return KNOWN_SOURCES.has(source) ? source : null;
 }
 
-// Per-IP cap (best effort, per warm instance). A browser sends one visit per
-// site per tab, but a site can also send its visits from its own server, so
-// one IP can carry a whole site's traffic (the busiest site had about 240
-// visits a day in December 2026). 120 in 10 minutes leaves room for that and
-// still stops a loop from one address; past it, visits from the IP aren't
-// recorded until the window ends.
+// Per-address cap (best effort, per warm instance; rateKey counts an IPv6 /64
+// as one address). A browser sends one visit per site per tab, but a site can
+// also send its visits from its own server, so one address can carry a whole
+// site's traffic (the busiest site had about 240 visits a day in December
+// 2026). 120 in 10 minutes leaves room for that and still stops a loop from
+// one address; past it, visits from the address aren't recorded until the
+// window ends.
 const MAX_PER_WINDOW = 120;
 const WINDOW_MS = 10 * 60 * 1000;
 const recent = new Map();
@@ -72,9 +75,15 @@ exports.handler = async (event) => {
   } catch {}
   const source = cleanSource(raw);
 
-  // Unknown sources and IPs over the cap get the same quiet reply: callers
-  // are fire-and-forget beacons, and nothing is written.
-  if (!source || overLimit(clientIp(event))) {
+  // Unknown sources and addresses over the cap get the same quiet reply:
+  // callers are fire-and-forget beacons, and nothing is written. An unknown
+  // source is logged (a site whose entry in src/data/sites.js isn't deployed
+  // yet shows up here); only its first 40 characters, quoted.
+  if (!source) {
+    console.warn('[log-visit] unknown source:', typeof raw === 'string' ? JSON.stringify(raw.slice(0, 40)) : typeof raw);
+    return { statusCode: 200, headers, body: '{"ok":true}' };
+  }
+  if (overLimit(rateKey(event))) {
     return { statusCode: 200, headers, body: '{"ok":true}' };
   }
 
