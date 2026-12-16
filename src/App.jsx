@@ -74,16 +74,21 @@ const App = () => {
               <Route path="/moltbook" element={<MoltbookAgent />} />
               <Route path="/game" element={<SpellBrigade />} />
               <Route path="/live" element={<Live />} />
-              {/* Consolidated into /live, which shows only code changes now; keep
-                  redirects for old links + SEO */}
+              {/* Consolidated into /live, which shows only code changes now. These
+                  <Navigate> routes serve links inside the app; public/_redirects
+                  sends the same old addresses to their pages with a 301. */}
               <Route path="/activity" element={<Navigate to="/live" replace />} />
               <Route path="/commits" element={<Navigate to="/live" replace />} />
               <Route path="/leaderboard" element={<Navigate to="/live" replace />} />
               {/* Board kanban stays; Hub retired into the live project cards */}
               <Route path="/board" element={<Board />} />
               <Route path="/hub" element={<Navigate to="/projects" replace />} />
+              {/* Netlify serves the app's own file at /index.html, before any rule in
+                  public/_redirects, so the app sends that address to the home page. */}
+              <Route path="/index.html" element={<Navigate to="/" replace />} />
               {/* 404 catch-all. public/_redirects serves unknown URLs with HTTP 404;
-                  add a 200 rule there for every new route (tests/route-coverage.test.cjs). */}
+                  add a 200 rule there for every new route, or a 301 for a route that
+                  only redirects (tests/route-coverage.test.cjs). */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

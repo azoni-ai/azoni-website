@@ -5,8 +5,10 @@
 // pageTitle in src/components/Seo.jsx and descriptions copy what each page
 // passes to <Seo>; tests/site-og.test.cjs checks both against the source.
 // og:url and the canonical link are https://azoni.ai plus the path, the same
-// canonical Seo.jsx writes. src/index.js removes this tag before React renders
-// (createRoot can't adopt it), so the page never carries two.
+// canonical Seo.jsx writes. Every page here except /resume also gets a
+// <meta name="description"> with its <Seo> description, for readers that skip
+// JavaScript. src/index.js removes the canonical and the description before
+// React renders (createRoot can't adopt them), so the page never carries two.
 // Like Seo.jsx, a noindex page gets no canonical.
 // Any failure returns the upstream response untouched.
 
@@ -134,6 +136,8 @@ function rewrite(html, pathname) {
   const url = `${SITE}${pathname}`;
   let out = html;
   out = setTitle(out, page.title);
+  // /resume is served as before, without this tag.
+  if (pathname !== '/resume') out = setMeta(out, 'name', 'description', page.description);
   out = setMeta(out, 'property', 'og:title', page.title);
   out = setMeta(out, 'property', 'og:description', page.description);
   out = setMeta(out, 'property', 'og:url', url);

@@ -11,12 +11,14 @@
          frame instead of white. src/components/AdminPageMark.jsx keeps the mark
          in step when the page changes inside the app. -->
     <script>if (/^\/admin(\/|$)/.test(location.pathname)) document.documentElement.classList.add('admin-page');</script>
-    <!-- Per-route <meta name="description"> is emitted by src/components/Seo.jsx
-         (React 19 head hoisting). No static description here — two would conflict,
-         and the static one would win by tree order on every route. Social crawlers
-         read og:description / twitter:description below; netlify/edge-functions/site-og.js
-         rewrites them, the title, og:url and the canonical link for the main pages and
-         the listed project pages. -->
+    <!-- No static meta description here: it would say the same thing on every
+         route. For crawlers, netlify/edge-functions/site-og.js writes each
+         page's own description (on every page it covers except /resume) and
+         rewrites the title, og:description / twitter:description below, og:url and
+         the canonical link, for the main pages and the listed project pages.
+         src/index.js removes that description and the canonical before React
+         renders, and src/components/Seo.jsx adds the page's own (React 19 head
+         hoisting), so a page never carries two. -->
 
     <!-- Fonts. Public pages use Bricolage Grotesque for all text, and Fraunces
          only for the "azoni." wordmark, so Fraunces comes as a subset of just

@@ -3,7 +3,8 @@
 // handler on public/index.html and check every page it covers against the
 // source: the listed project pages against src/data/projects.js and
 // workStories.js, the other pages against the <Seo> each one renders. They also
-// check og:url and the canonical link against what src/components/Seo.jsx writes.
+// check og:url, the canonical link and the meta description against what
+// src/components/Seo.jsx writes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -68,7 +69,9 @@ async function expectedPages() {
   return pages;
 }
 
-const indexHtml = read('public/index.html');
+// The build removes HTML comments from index.html, so the edge never sees them; drop
+// them here too, so tag-like text in a comment can't stand in for a real tag.
+const indexHtml = read('public/index.html').replace(/<!--[\s\S]*?-->/g, '');
 const html = (body) => new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
 async function preview(pathname) {
   const [, , { default: handler }] = await modules;
@@ -127,12 +130,32 @@ test('each preview has its own title, description, og:url and canonical', async 
     assert.deepEqual(tags.meta('name', 'twitter:title'), [page.title], `${pathname} twitter:title`);
     assert.deepEqual(tags.meta('property', 'og:description'), [page.description], `${pathname} og:description`);
     assert.deepEqual(tags.meta('name', 'twitter:description'), [page.description], `${pathname} twitter:description`);
+    // For readers that skip JavaScript: exactly one, the page's <Seo> description. src/index.js
+    // removes it before React adds Seo.jsx's. /resume is served as before, without one.
+    assert.deepEqual(tags.meta('name', 'description'), pathname === '/resume' ? [] : [page.description], `${pathname} meta description`);
     assert.deepEqual(tags.meta('property', 'og:url'), [url], `${pathname} og:url`);
     // Seo.jsx writes this canonical on indexable pages and none on noindex ones.
     assert.deepEqual(tags.canonical, page.noIndex ? [] : [url], `${pathname} canonical`);
     // The static image tags are left alone.
     assert.deepEqual(tags.meta('property', 'og:image'), ['https://azoni.ai/images/og-card.png'], `${pathname} og:image`);
   }
+});
+
+test('/resume gets no meta description and no other new meta tag', async () => {
+  const out = await preview('/resume');
+  assert.deepEqual(tagsIn(out).meta('name', 'description'), []);
+  assert.equal(all(out, /<meta\s/gi).length, all(indexHtml, /<meta\s/gi).length);
+});
+
+test('src/index.js removes the served canonical and meta description before createRoot', () => {
+  const source = read('src/index.js');
+  const removal = source.match(/document\.querySelectorAll\('([^']+)'\)\.forEach\(\(node\) => node\.remove\(\)\)/);
+  assert.ok(removal, 'src/index.js no longer removes the tags site-og.js writes');
+  const selectors = removal[1].split(',').map((selector) => selector.trim());
+  for (const selector of ['link[rel="canonical"]', 'meta[name="description"]']) {
+    assert.ok(selectors.includes(selector), `src/index.js doesn't remove ${selector}`);
+  }
+  assert.ok(source.indexOf('createRoot(') > removal.index, 'src/index.js should remove them before createRoot');
 });
 
 test('new and changed previews: /projects/fab-stats, /chat, /live, /privacy and the home page', async () => {

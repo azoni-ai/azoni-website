@@ -1,7 +1,8 @@
 // Unknown URLs return HTTP 404 (public/_redirects ends with `/* /index.html 404`),
-// so every real route needs its own 200 rule above that line. This test reads the
-// routes from src/App.jsx and the project ids from src/data/projects.js and fails
-// when one of them would be served as a 404.
+// so every real route needs its own 200 rule above that line, or a 301 to its page
+// when the route only redirects. This test reads the routes from src/App.jsx and the
+// project ids from src/data/projects.js and fails when one of them would be served
+// as a 404.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -40,9 +41,32 @@ test('unknown URLs get the app shell with a 404 status, and nothing follows that
   assert.equal(rules.filter((r) => r.from === '/*').length, 1);
 });
 
-test('every static route in App.jsx has a 200 rule', () => {
-  const missing = routes.filter((r) => r !== '*' && !r.includes(':')).filter((r) => !appRule(r));
+// Routes that only redirect inside the app (<Navigate to="..." replace />) get a 301 to the
+// same page in _redirects, so readers that skip JavaScript are sent there too.
+const navigateTo = Object.fromEntries([...read('src/App.jsx').matchAll(/<Route\s+path="([^"]+)"\s+element=\{<Navigate to="([^"]+)" replace \/>\}/g)].map((m) => [m[1], m[2]]));
+// Exempt: the file exists, so Netlify serves it before any rule, and a forced rule on the catch-all's target could loop.
+const SERVED_FILE = '/index.html';
+
+test('every static route in App.jsx has a 200 rule, or a 301 when it only redirects', () => {
+  const statics = routes.filter((r) => r !== '*' && !r.includes(':'));
+  assert.ok(Object.keys(navigateTo).length >= 5, `only ${Object.keys(navigateTo).length} redirect-only routes parsed`);
+  const missing = statics.filter((r) => !navigateTo[r] && !appRule(r));
   assert.deepEqual(missing, [], `routes without a 200 rule: ${missing.join(', ')}`);
+  const wrong = statics.filter((r) => navigateTo[r] && r !== SERVED_FILE).filter((r) => {
+    const rule = ruleFor(r);
+    return !rule || rule.status !== '301' || rule.to !== navigateTo[r] || !appRule(rule.to);
+  });
+  assert.deepEqual(wrong, [], `redirect-only routes without a 301 to their page: ${wrong.join(', ')}`);
+});
+
+test('/index.html goes to the home page inside the app and has no rule in _redirects', () => {
+  assert.equal(navigateTo[SERVED_FILE], '/', 'App.jsx should send /index.html to /');
+  assert.deepEqual(rules.filter((r) => r.from === SERVED_FILE), [], '_redirects should have no rule for /index.html');
+});
+
+test('the nav labels typed as addresses go to their pages', () => {
+  assert.deepEqual(ruleFor('/work'), { from: '/work', to: '/projects', status: '301' });
+  assert.deepEqual(ruleFor('/consulting'), { from: '/consulting', to: '/services', status: '301' });
 });
 
 test('every route with a parameter has a 200 rule, or a rule for each project page', () => {
@@ -89,4 +113,7 @@ test('every 200 rule to the app shell belongs to a route or a project page', () 
   for (const id of projectIds) known.add(`/projects/${id}`);
   const stale = beforeCatchAll.filter((r) => r.to === '/index.html' && r.status === '200' && !known.has(r.from)).map((r) => r.from);
   assert.deepEqual(stale, [], `200 rules for routes that no longer exist: ${stale.join(', ')}`);
+  // A route that only redirects has its 301, and Netlify uses the first rule that matches.
+  const redirectOnly = beforeCatchAll.filter((r) => r.to === '/index.html' && r.status === '200' && navigateTo[r.from]).map((r) => r.from);
+  assert.deepEqual(redirectOnly, [], `200 rules for routes that only redirect: ${redirectOnly.join(', ')}`);
 });
