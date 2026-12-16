@@ -5,6 +5,12 @@
     <link rel="icon" type="image/png" href="/favicon-64.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0d3b2e" />
+    <!-- /admin keeps the dark look of src/styles/admin-shell.css, which only
+         arrives with the admin's code. This marks <html> before anything is
+         drawn, so src/styles/index.css paints that page dark from the first
+         frame instead of white. src/components/AdminPageMark.jsx keeps the mark
+         in step when the page changes inside the app. -->
+    <script>if (/^\/admin(\/|$)/.test(location.pathname)) document.documentElement.classList.add('admin-page');</script>
     <!-- Per-route <meta name="description"> is emitted by src/components/Seo.jsx
          (React 19 head hoisting). No static description here — two would conflict,
          and the static one would win by tree order on every route. Social crawlers

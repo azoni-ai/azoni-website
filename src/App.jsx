@@ -4,6 +4,7 @@ import { AppProvider } from "./context/AppContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Loading from "./components/Loading";
 import ScrollToTop from "./components/ScrollToTop";
+import AdminPageMark from "./components/AdminPageMark";
 import NotFound from "./components/NotFound";
 // The floating chat bubble (components/FloatingAssistant) isn't mounted; /chat
 // is the way into the assistant. The component and its test stay.
@@ -51,6 +52,7 @@ const App = () => {
       <AppProvider>
         <Router>
           <ScrollToTop />
+          <AdminPageMark />
           <Suspense fallback={<Loading fullScreen message="Loading..." />}>
             <Routes>
               <Route path="/" element={<Home />} />

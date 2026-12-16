@@ -100,6 +100,23 @@ body {
   min-height: 100vh;
 }
 
+/* /admin in the admin's colours (admin-shell.css) before its code arrives.
+   public/index.html adds .admin-page to <html> when the first address is
+   /admin, and AdminPageMark.jsx keeps it in step with the route, so the page
+   and the loading screen are dark from the first frame instead of white. */
+html.admin-page body,
+html.admin-page .loading-fullscreen {
+  background: #111113;
+  color: #ededec;
+}
+
+html.admin-page .loading-fullscreen {
+  --border-light: rgba(255, 255, 255, 0.1);
+  --accent-primary: #ff7a5c;
+  --text-secondary: #9a9a98;
+  --text-muted: #8a8278;
+}
+
 
 a {
   color: inherit;
