@@ -75,15 +75,17 @@ exports.handler = async (event) => {
   } catch {}
   const source = cleanSource(raw);
 
-  // Unknown sources and addresses over the cap get the same quiet reply:
-  // callers are fire-and-forget beacons, and nothing is written. An unknown
-  // source is logged (a site whose entry in src/data/sites.js isn't deployed
-  // yet shows up here); only its first 40 characters, quoted.
-  if (!source) {
-    console.warn('[log-visit] unknown source:', typeof raw === 'string' ? JSON.stringify(raw.slice(0, 40)) : typeof raw);
+  // Addresses over the cap and unknown sources get the same quiet reply:
+  // callers are fire-and-forget beacons, and nothing is written. Every request
+  // counts toward the cap, so the unknown-source line below stops there too.
+  // An unknown source is logged (a site whose entry in src/data/sites.js isn't
+  // deployed yet shows up here); only its first 40 characters, quoted. A body
+  // without a source counts as azoni.ai (cleanSource), so it isn't logged.
+  if (overLimit(rateKey(event))) {
     return { statusCode: 200, headers, body: '{"ok":true}' };
   }
-  if (overLimit(rateKey(event))) {
+  if (!source) {
+    console.warn('[log-visit] unknown source:', typeof raw === 'string' ? JSON.stringify(raw.slice(0, 40)) : typeof raw);
     return { statusCode: 200, headers, body: '{"ok":true}' };
   }
 

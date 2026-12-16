@@ -40,11 +40,12 @@ function fakeAdmin() {
 function load(file, { env = {}, extra = {}, fetch } = {}) {
   const { writes, admin } = fakeAdmin();
   const fetches = [];
+  const warnings = [];
   const mod = { exports: {} };
   vm.runInNewContext(source(file), {
     module: mod, exports: mod.exports, Buffer, JSON, Date, Map, Set, Promise, AbortSignal,
     process: { env },
-    console: { log() {}, error() {}, warn() {} },
+    console: { log() {}, error() {}, warn: (...args) => warnings.push(args.join(' ')) },
     fetch: fetch || (async (url, init) => { fetches.push({ url, init }); return { ok: true, json: async () => ({}) }; }),
     require: (name) => {
       if (name === 'firebase-admin') return admin;
@@ -54,7 +55,7 @@ function load(file, { env = {}, extra = {}, fetch } = {}) {
       throw new Error(`Unexpected dependency: ${name}`);
     },
   });
-  return { handler: mod.exports.handler, writes, fetches };
+  return { handler: mod.exports.handler, writes, fetches, warnings };
 }
 
 const post = (body, { ip = '192.0.2.10', headers = {} } = {}) => ({
@@ -124,8 +125,12 @@ test('rateKey counts an IPv6 /64 as one address and keeps IPv4 as it is', () => 
   assert.equal(key('2001:db8::1'), '2001:db8:0:0::/64');
   assert.equal(key('2001:db8:0:1::1'), '2001:db8:0:1::/64');
   assert.equal(key('fe80::1%eth0'), 'fe80:0:0:0::/64');
-  assert.equal(key('64:ff9b::203.0.113.9'), '64:ff9b:0:0::/64');
   assert.equal(key('1:2:3::5:6:1.2.3.4'), '1:2:3:0::/64');
+  // IPv6 forms that carry an IPv4 address count per address, not per /64.
+  for (const ip of ['64:ff9b::203.0.113.9', '0:0:0:0:0:ffff:203.0.113.9', '::ffff:cb00:7109', '::203.0.113.9', '::1']) {
+    assert.equal(key(ip), ip, ip);
+  }
+  assert.notEqual(key('::ffff:cb00:7109'), key('::ffff:cb00:710a'));
   assert.equal(key('not:an:address'), 'not:an:address');
   assert.equal(key('1::2::3'), '1::2::3');
   assert.equal(rateKey({ headers: { 'x-forwarded-for': '198.51.100.7, 10.0.0.1' } }), '198.51.100.7');
@@ -297,6 +302,20 @@ test('log-visit stops recording an address after 120 visits in the window', asyn
   assert.equal(writes.length, 120);
   await handler(post({ source: 'fabstats' }, { ip: '203.0.113.6' }));
   assert.equal(writes.length, 121, 'other addresses are unaffected');
+});
+
+test('log-visit logs unknown sources, up to the cap, and not a missing one', async () => {
+  const { handler, writes, warnings } = await loadVisit();
+  await handler(post({ source: 'x'.repeat(100) }, { ip: '203.0.113.7' }));
+  await handler(post({ source: { a: 1 } }, { ip: '203.0.113.7' }));
+  assert.deepEqual(warnings, [`[log-visit] unknown source: "${'x'.repeat(40)}"`, '[log-visit] unknown source: object']);
+  for (let i = 0; i < 130; i += 1) await handler(post({ source: 'made-up-site' }, { ip: '203.0.113.8' }));
+  assert.equal(warnings.length, 2 + 120, 'the lines stop at the cap');
+  await handler(post({ source: 'fabstats' }, { ip: '203.0.113.8' }));
+  assert.equal(writes.length, 0, 'unknown sources count toward the cap too');
+  await handler(post({}, { ip: '203.0.113.9' }));
+  assert.equal(warnings.length, 122, 'a body without a source counts as azoni.ai, unlogged');
+  assert.deepEqual(writes.map((w) => w.doc.source), ['azoni']);
 });
 
 test('log-visit counts a whole IPv6 /64 toward one cap', async () => {

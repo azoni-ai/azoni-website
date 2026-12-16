@@ -133,6 +133,16 @@ test('a row refused for its sessionId leaves a line in the function log', async 
   assert.match(warnings[0], /sessionId/);
 });
 
+test('refused rows count toward the cap, so their log lines stop there', async () => {
+  const { handler, warnings, writes } = load();
+  const codes = [];
+  for (let i = 0; i < 70; i += 1) codes.push((await handler(post({}, { ip: '192.0.2.43' }))).statusCode);
+  assert.equal(codes.filter((code) => code === 400).length, 60);
+  assert.deepEqual(codes.slice(60), Array(10).fill(429));
+  assert.equal(warnings.length, 60);
+  assert.equal(writes.length, 0);
+});
+
 test('usage keeps only plain counts, names and costs', async () => {
   const { handler, writes } = load();
   await handler(post(turn({
@@ -187,6 +197,6 @@ test('one address can log 60 turns in the window', async () => {
   for (let i = 0; i < 62; i += 1) codes.push((await handler(post(turn(), { ip: '192.0.2.41' }))).statusCode);
   assert.equal(codes.filter((code) => code === 200).length, 60);
   assert.deepEqual(codes.slice(60), [429, 429]);
-  assert.equal((await handler(post(turn(), { ip: '192.0.2.42' }))).statusCode, 200, 'other IPs are unaffected');
+  assert.equal((await handler(post(turn(), { ip: '192.0.2.42' }))).statusCode, 200, 'other addresses are unaffected');
   assert.equal(writes.length, 61);
 });

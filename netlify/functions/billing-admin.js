@@ -85,7 +85,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) };
   }
 
-  // An IP over the failure limit is refused before the token is compared
+  // An address over the failure limit is refused before the token is compared
   // (checkOwner), so the limit holds against guessing.
   const authHeader = event.headers.authorization || event.headers.Authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';

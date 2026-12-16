@@ -40,7 +40,9 @@ function clientIp(event) {
 // The key the per-address limits count under. One IPv6 client usually holds a
 // whole /64 (a home network, a phone, a cloud server), so IPv6 addresses count
 // by their first four groups. IPv4 addresses, and anything that doesn't parse
-// as IPv6, count as they are.
+// as IPv6, count as they are. So do IPv6 forms that carry an IPv4 address in
+// their last groups (a /64 of all zeros, or the NAT64 prefix 64:ff9b::/96):
+// their /64 would put many clients under one key.
 function rateKey(event) {
   const ip = clientIp(event);
   if (!ip.includes(':')) return ip;
@@ -55,7 +57,9 @@ function rateKey(event) {
   const fill = halves.length === 2 ? Math.max(8 - width(head) - width(tail), 0) : 0;
   const groups = [...head, ...Array(fill).fill('0'), ...tail].slice(0, 4);
   if (groups.length < 4 || !groups.every((group) => /^[0-9a-f]{1,4}$/.test(group))) return ip;
-  return `${groups.map((group) => parseInt(group, 16).toString(16)).join(':')}::/64`;
+  const prefix = groups.map((group) => parseInt(group, 16).toString(16)).join(':');
+  if (prefix === '0:0:0:0' || prefix === '64:ff9b:0:0') return ip;
+  return `${prefix}::/64`;
 }
 
 // Best-effort limit on wrong passwords (per warm lambda instance): after 10

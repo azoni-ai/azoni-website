@@ -897,7 +897,7 @@ async function logChatActivity({ model, usage, intent, chunksUsed, requestContex
         intent: intent?.intent || 'general',
         targetStation: INTENT_TO_STATION[intent?.intent] || null,
         chunksUsed: chunksUsed || 0,
-        // Raw from the request body, and this collection is public: keep it short.
+        // Raw from the request body: keep it short (rows here hold metadata only).
         context: typeof requestContext === 'string' ? requestContext.slice(0, 40) : null,
         streamed: true,
       },

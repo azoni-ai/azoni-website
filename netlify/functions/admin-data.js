@@ -5,7 +5,7 @@
 // SDK here bypasses rules.
 //
 // Auth: Authorization: Bearer <RAG_ADMIN_KEY>, checked with checkOwner from
-// owner-auth-util (constant-time, and an IP over the failure limit is refused
+// owner-auth-util (constant-time, and an address over the failure limit is refused
 // before comparing). POST { action, ...params }. The 'auth' action is the login
 // check — the panel sends the entered password and stores it as the bearer
 // token on success. It goes through the same check and the same limit.

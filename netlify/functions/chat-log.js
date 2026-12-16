@@ -9,8 +9,10 @@
 // The server writes its own row for each turn too (chat-core.js, chat.js).
 // This one adds what only the page knows: how long the answer took, whether a
 // partial answer was kept, the linked session, and text up to 15,000
-// characters. The admin tabs merge the two rows (mergeChatLogs in Admin.jsx),
-// so the fields and their names are the ones the page always wrote.
+// characters. The admin Chat usage tab merges the two rows and keeps only the
+// fields it shows (mergeChatLogs and safeChatRow in src/pages/admin-chat-lib.js),
+// so the fields and their names are the ones the page always wrote. A new
+// field needs adding there too.
 //
 // POST /.netlify/functions/chat-log  (same-origin, Content-Type: application/json)
 
@@ -144,6 +146,9 @@ exports.handler = async (event) => {
     return reply(400, { error: 'Invalid JSON' });
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { error: 'Invalid JSON' });
+  // Counted before the row is checked, so refused rows use up the address's
+  // turns too, and the warning below stops at the cap.
+  if (overLimit(rateKey(event))) return reply(429, { error: 'Too many turns' });
 
   const row = toRow(body);
   if (!row.sessionId) {
@@ -152,7 +157,6 @@ exports.handler = async (event) => {
     console.warn('[chat-log] refused a row without a valid sessionId');
     return reply(400, { error: 'sessionId required' });
   }
-  if (overLimit(rateKey(event))) return reply(429, { error: 'Too many turns' });
   if (!db) {
     console.warn('[chat-log] Firestore is not configured; row not recorded');
     return reply(503, { error: 'Firestore unavailable' });
