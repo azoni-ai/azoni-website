@@ -26,8 +26,8 @@ const CommitStats = ({ githubStats, loading = githubStats == null, compact = fal
           {tiles.map((tile, i) => (
             <div key={tile.key} className="commit-tile" style={{ '--cs-delay': `${i * 0.12}s` }}>
               <dd className="commit-tile-value">
-                {loading ? <span className="cs-skel cs-skel-num" aria-label="Loading" />
-                  : tile.value == null ? <span aria-label="Unavailable">&mdash;</span>
+                {loading ? <span className="cs-skel cs-skel-num" role="img" aria-label="Loading" />
+                  : tile.value == null ? <span role="img" aria-label="Unavailable">&mdash;</span>
                     : tile.value.toLocaleString()}
               </dd>
               <dt className="commit-tile-label">contributions {tile.label}</dt>

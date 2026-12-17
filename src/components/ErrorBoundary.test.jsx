@@ -125,6 +125,19 @@ test('other errors show the error page and never reload', () => {
   }
 });
 
+test('Try Again on the error page reloads the page', () => {
+  rememberReload(JS_CHUNK, 2000);
+  const { container, cleanup } = renderWith(chunkError());
+  try {
+    expect(reload).not.toHaveBeenCalled();
+    const tryAgain = [...container.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Try Again');
+    act(() => tryAgain.click());
+    expect(reload).toHaveBeenCalledTimes(1);
+  } finally {
+    cleanup();
+  }
+});
+
 test('with session storage blocked it shows the error page rather than risk a reload loop', () => {
   jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied'); });
   const { container, cleanup } = renderWith(chunkError());

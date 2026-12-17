@@ -51,7 +51,7 @@ function EpicSwimlane({
           >
             <span aria-hidden="true">{collapsed ? '▸' : '▾'}</span>
           </button>
-          <h3 className="board-epic-title">
+          <h2 className="board-epic-title">
             {epic.hasPage ? (
               <Link to={`/projects/${epic.id}`} className="board-epic-link">
                 {epic.title}
@@ -59,7 +59,7 @@ function EpicSwimlane({
             ) : (
               epic.title
             )}
-          </h3>
+          </h2>
           <span
             className="board-phase-chip"
             style={{ color: phaseMeta.color, borderColor: `${phaseMeta.color}55` }}

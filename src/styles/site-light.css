@@ -67,3 +67,23 @@ html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 /* Labels read as plain text: no capitals, no tracking. */
 .consulting-site :is(.about-page .about-awards-heading, .commits-page-warm .commits-breadcrumb, .commits-page-warm .commits-stat-label, .commits-page-warm .commits-day-label, .product-metric-label, .project-detail-eyebrow, .services-page .services-proof-name span, .consulting-chat .chat-speaker, .blog-page-card-date, .secondary-page .secondary-eyebrow, .consult-eyebrow, .commit-band-eyebrow, .commit-tile-label, .resume-eyebrow, .resume-section > h2) { text-transform: none; letter-spacing: 0; }
 .consulting-site :is(.consult-eyebrow, .project-detail-eyebrow, .secondary-eyebrow, .resume-eyebrow) { font-size: var(--fs-small); font-weight: 400; color: var(--soft); }
+
+/* Printing. Paper has no green table, so the header, the footer and the home
+   headline print dark on white, the menu links stay off the page, and the home
+   cards lie flat in three columns, in their own colours. /resume has its own
+   print rules (resume-warm.css), so every rule here skips a page that shows it. */
+@media print {
+  .consulting-site:not(:has(.resume-page)) :is(.skip-link, .site-header nav) { display: none; }
+  .consulting-site:not(:has(.resume-page)) :is(.site-header, .site-footer, .home-top) { background: none; color: #16211b; }
+  .consulting-site:not(:has(.resume-page)) :is(.site-header .site-wordmark-caption, .site-footer-links, .home-who) { color: #16211b; }
+  .consulting-site:not(:has(.resume-page)) .site-header .site-wordmark-caption { border-color: var(--line-strong); }
+  .consulting-site:not(:has(.resume-page)) .site-footer { padding-block: 28px 0; border-top: 1px solid var(--line-strong); }
+  .consulting-site:not(:has(.resume-page)) .consult-button { background: none; border-color: #16211b; color: #16211b; }
+  /* Chrome darkens light text on paper; the dots of "azoni." keep the brand coral. */
+  .consulting-site:not(:has(.resume-page)) :is(.site-header .navbar-logo-dot, .home-wordmark b) { color: var(--dot); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .consulting-site:not(:has(.resume-page)) .hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; height: auto; margin: 28px 0 0; padding: 0 var(--gutter); font-size: clamp(11px, 1.7vw, 15.5px); overflow: visible; }
+  .consulting-site:not(:has(.resume-page)) .hand li { position: static; width: auto; margin: 0; transform: none; animation: none; transition: none; break-inside: avoid; }
+  .consulting-site:not(:has(.resume-page)) .hand-card { height: 100%; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .consulting-site:not(:has(.resume-page)) .hand-line { width: auto; }
+  .consulting-site:not(:has(.resume-page)) .hand-fact { width: auto; padding-top: .9em; }
+}
