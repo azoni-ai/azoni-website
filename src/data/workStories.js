@@ -62,10 +62,10 @@ export const workStories = {
   'old-ways-today': {
     label: 'Content & AI assistant',
     headline: 'A guide to non-toxic household goods.',
-    summary: 'A guide to non-toxic household goods. Its assistant answers from the site’s own articles and products, and code checks every product link before a reader sees it.',
+    summary: 'A guide to non-toxic household goods. Its assistant answers from the site’s own notes and product list; it names the products, and code adds their links.',
     role: 'Solo design, engineering, and operation',
     problem: 'An assistant that recommends products has to answer from real guides and never link to a product that doesn’t exist.',
-    approach: 'I connected a streaming assistant to the site’s own articles and products, with search that combines pgvector and keywords, and product-link checks in code.',
+    approach: 'I connected a streaming assistant to the site’s own notes and product list. It finds notes by pgvector similarity plus a keyword list and products by topic and shared words, and code adds the product links.',
     outcome: 'Visitors can browse guides, look up products and ask follow-up questions. A product link the code doesn’t recognize becomes a search link.',
     relevance: 'Retrieval, product discovery and conversational interfaces.',
     features: [

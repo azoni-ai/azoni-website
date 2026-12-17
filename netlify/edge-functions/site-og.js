@@ -75,7 +75,7 @@ const PAGES = {
   },
   '/projects/old-ways-today': {
     title: 'Old Ways Today · Charlton Smith',
-    description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own articles and products, and code checks every product link before a reader sees it.',
+    description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own notes and product list; it names the products, and code adds their links.',
   },
   '/projects/embedroute': {
     title: 'EmbedRoute · Charlton Smith',

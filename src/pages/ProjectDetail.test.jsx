@@ -110,7 +110,9 @@ test('sections marked hidden stay in the data but do not render', () => {
 
 test('Old Ways Today describes the code it runs, with a screenshot of the current site', () => {
   render('old-ways-today');
-  expect(container.textContent).toContain('Search combines pgvector');
+  expect(container.textContent).toContain('Notes are found by pgvector similarity');
+  expect(container.textContent).toContain('code adds the links');
+  expect(container.textContent).not.toMatch(/every product link/);
   const story = container.querySelector('.project-detail-header').textContent + container.querySelector('.project-facts').textContent + container.querySelector('.project-detail-story').textContent;
   expect(story).not.toMatch(/EmbedRoute|Firestore|agent stack|first time/);
   expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-oldways.jpg');

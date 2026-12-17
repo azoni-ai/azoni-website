@@ -22,7 +22,7 @@ export const services = [
     example: '/projects/old-ways-today', exampleLabel: 'Explore Old Ways Today',
     proof: [
       { name: 'Old Ways Today', kind: 'My own product', to: '/projects/old-ways-today', linkLabel: 'See the project',
-        text: 'A household assistant that answers from the site’s own articles and products, and finds them by meaning as well as by keyword. Product links are checked in code, and unrecognized ones become search links before a visitor sees them.' },
+        text: 'A household assistant that answers from the site’s own notes and product list. It finds notes by meaning as well as by keyword, and code, not the model, adds the product links.' },
       { name: 'T-Mobile', kind: 'Earlier employment', to: '/about#t-mobile', linkLabel: 'See my experience',
         text: 'I built an internal automation application that reduced a team’s manual workload by about 80%.' },
     ] },
