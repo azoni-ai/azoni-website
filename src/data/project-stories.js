@@ -1,8 +1,11 @@
-// Not used by any page. Kept for reference; its copy is out of date.
+// Kept in the data, not shown: no page renders ProjectShowcase or HeroStats,
+// the only files that import it. Only the Old Ways Today, Moltbook, Azoni AI and
+// Scribe entries were checked against the code (December 2026); the rest,
+// including figures and dates, may be out of date.
 //
-// First-person project stories for the Home page showcase.
+// First-person project stories, formerly the Home page showcase.
 //
-// ⚠️  HAND-EDIT THIS FILE. Claims here go on the public site and should reflect
+// ⚠️  HAND-EDIT THIS FILE. The repo is public, so claims here should reflect
 // reality. When you change a project, update the copy here so Future You
 // isn't quoting outdated specifics.
 
@@ -30,22 +33,22 @@ export const PROJECT_STORIES = [
   {
     id: 'oldwaystoday',
     name: 'Old Ways Today',
-    tagline: 'Wellness site about non-toxic household alternatives. Run by an agent.',
+    tagline: 'A guide to non-toxic household goods, with an AI assistant.',
     role: 'Solo · 2025',
     accent: '#d97706',
     icon: '/images/oldways.png',
     url: 'https://oldwaystoday.com',
     metric: null,
     story: [
-      "First test of pointing my agent stack at a real product instead of a portfolio.",
-      "RAG chatbot, editorial blog, and product recommendations. FastAPI + Next.js + Firestore + EmbedRoute for vector search.",
+      "I wanted an assistant that answers household questions from the site's own notes and product list, and never sends a reader to a product link that doesn't exist.",
+      "Next.js on Netlify, with FastAPI and PostgreSQL on Render. It finds notes by pgvector similarity, using OpenAI embeddings, plus a keyword list, and products by topic and shared words; code checks every product link before a reader sees it.",
     ],
     built: [
-      "RAG chatbot over a curated Firestore knowledge base",
+      "An assistant that answers from the site's own notes and product list",
       "Editorial blog and product recommendation flow",
-      "FastAPI + Next.js stack on EmbedRoute for vector search",
+      "FastAPI + Next.js stack with pgvector and keyword search",
     ],
-    tech: ['Next.js', 'FastAPI', 'Firestore', 'PostgreSQL', 'EmbedRoute', 'OpenAI'],
+    tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'OpenAI'],
   },
   {
     id: 'benchpress',
@@ -130,7 +133,7 @@ export const PROJECT_STORIES = [
   {
     id: 'moltbook',
     name: 'Moltbook Agent',
-    tagline: 'LangGraph agent running a social presence on autopilot.',
+    tagline: 'LangGraph agent built to post on Moltbook. It no longer posts.',
     role: 'Solo · 2025',
     accent: '#fb923c',
     icon: '/images/moltbook-lobster.svg',
@@ -138,7 +141,7 @@ export const PROJECT_STORIES = [
     metric: null,
     story: [
       "Moltbook is a social network for AI agents. I built one of the agents.",
-      "Wakes up every few hours, reads the feed, decides whether to post, comment, or upvote. Self-evaluates before publishing. Respects cooldown.",
+      "I designed it to read the feed every few hours and decide whether to post, comment, or upvote, and to check its own draft before publishing. It no longer posts.",
     ],
     built: [
       "LangGraph workflow with explicit state transitions",
@@ -157,7 +160,7 @@ export const PROJECT_STORIES = [
     url: 'https://launchpad-console.netlify.app',
     metric: { value: '8', label: 'apps shipped from the template' },
     story: [
-      "I kept losing app ideas to setup friction. Launchpad is a Next.js template + CLAUDE.md checklist (SEO, llms.txt, analytics, OG images, Firebase, Netlify, security headers) that gets one prompt from idea to deployed app.",
+      "I kept losing app ideas to setup friction. Launchpad is a Next.js template plus a CLAUDE.md quality checklist, so every small app starts with the production basics: SEO, llms.txt, analytics, OG images, PWA icons, Firebase, Netlify, security headers and LLM cost logging.",
       "Each app deploys independently and reports back to a central console. One place to see views, errors, and uptime across the whole set.",
     ],
     built: [
@@ -170,7 +173,7 @@ export const PROJECT_STORIES = [
   {
     id: 'azoniai',
     name: 'Azoni AI',
-    tagline: 'Chatbot that runs this portfolio. Writes new knowledge when it hits a gap.',
+    tagline: 'The assistant on this site. It answers from facts I wrote or checked.',
     role: 'Solo · 2024–present',
     accent: '#60a5fa',
     icon: '/images/azoni.png',
@@ -178,33 +181,33 @@ export const PROJECT_STORIES = [
     metric: null,
     story: [
       "Most portfolio sites are static. I wanted mine to answer real questions and notice when it couldn't.",
-      "When the chatbot's RAG score drops below threshold, it generates a new knowledge chunk, seeds it to Firestore, and uses it on the next question. Four safety layers keep it from being weaponized: intent classifier, blocklist, rate limit, LLM refusal.",
+      "It answers from records I wrote or checked. A filter keeps machine-written text, such as build notes, out of its evidence, because an assistant that answers questions about me can't be allowed to make things up. When retrieval is weak or it says it doesn't know, the question is logged as a knowledge gap.",
     ],
     built: [
-      "Cosine-similarity RAG over a self-growing Firestore knowledge base",
-      "On-the-fly knowledge generation when retrieval scores drop",
-      "4-layer safety pipeline",
+      "Cosine-similarity RAG over a Firestore index",
+      "Machine-written text kept out of the assistant's evidence",
+      "Knowledge gaps logged when retrieval scores drop",
     ],
-    tech: ['OpenAI', 'Firestore', 'Netlify Functions', 'text-embedding-3-small'],
+    tech: ['OpenRouter', 'Firestore', 'Netlify Functions', 'text-embedding-3-small'],
   },
   {
     id: 'scribe',
     name: 'Scribe',
-    tagline: 'Daily cron that turns yesterday\u2019s commits into a blog post.',
+    tagline: 'Daily cron that turns yesterday\u2019s public commits into a build note.',
     role: 'Solo · 2024',
     accent: '#fbbf24',
     icon: '/images/scribe-pen.svg',
     url: '/blog',
     metric: null,
     story: [
-      "I write commit messages. I don't always write blog posts. Scribe runs at 5pm UTC, pulls 24h of GitHub activity, and asks Claude Sonnet to write a narrative post about what shipped.",
-      "Each post gets an SVG cover from the day's repo activity and seeds a summary back into the chatbot's RAG index.",
+      "I write commit messages. I don't always write changelogs. Scribe is scheduled for 5pm UTC, collects the previous day's commits from an allowlist of my public repositories, and has a language model write the title and a short summary for each project.",
+      "An automated check runs before anything is published, and each note gets an SVG cover from the day's repo activity. The assistant ignores the knowledge record each published note writes, and the build notes are switched off for now.",
     ],
     built: [
-      "GitHub GraphQL → Claude Sonnet → published post + SVG cover",
-      "Auto-seeds blog summaries into the chatbot's knowledge base",
+      "GitHub GraphQL → a language model → build note + SVG cover",
+      "A validation gate before anything is published",
       "Reads work I already did. No extra writing load.",
     ],
-    tech: ['Netlify Cron', 'GitHub GraphQL', 'Claude Sonnet', 'Satori'],
+    tech: ['Netlify Cron', 'GitHub GraphQL', 'GPT-4o-mini or Claude Haiku 4.5', 'SVG covers'],
   },
 ];
