@@ -98,9 +98,11 @@ test('pointing at a day shows its count', async () => {
 
 test('the intro, the hand of cards, and the sections that are switched off', async () => {
   await renderHome();
-  expect(container.querySelector('h1').textContent).toBe('I build software people use, and I keep it running.');
+  expect(container.querySelector('h1').textContent).toBe('Charlton Smith');
+  expect(container.querySelector('.home-role').textContent).toBe('Principal AI engineer in the Seattle area');
+  expect(container.querySelector('.home-who').textContent).toMatch(/^I build software people use, and I keep it running\. Since 2024 /);
   expect(container.querySelector('.home-top img')).toBeNull();
-  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'FaB Stats', 'BumbleJax']);
+  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'Old Ways Today', 'FaB Stats', 'BumbleJax']);
   // The screenshots and the smaller projects are off; their data stays.
   expect(homeSections).toEqual({ running: false, smaller: false });
   expect(container.querySelector('.home-smaller')).toBeNull();
@@ -162,5 +164,9 @@ test('the cards that open About point at an entry there, and their years match i
   });
   ['dustbunny', 'oli-fitness'].forEach((id) => {
     expect(hand.find(({ art }) => art === id).years).toBe(span(projects.find(project => project.id === id).facts.years));
+  });
+  // Work that is still running says since when, from its project page.
+  ['old-ways-today', 'fab-stats'].forEach((id) => {
+    expect(hand.find(({ art }) => art === id).years).toBe(`Since ${projects.find(project => project.id === id).facts.years.match(/^\d{4}/)[0]}`);
   });
 });

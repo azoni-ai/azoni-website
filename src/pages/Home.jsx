@@ -31,8 +31,13 @@ export default function Home() {
     <Seo path="/" description="I build software people use, and I keep it running. Principal AI engineer in the Seattle area." />
     <div className="home">
       <section className="home-top">
-        <h1>I build software people use, and I keep it running.</h1>
-        <p className="home-who">I’m Charlton Smith, a principal AI engineer in the Seattle area. Since 2024 I’ve built AI assistants, agents and developer tools, and rebuilt all my workflows around AI.</p>
+        <div className="home-intro">
+          <div>
+            <h1>Charlton Smith</h1>
+            <p className="home-role">Principal AI engineer in the Seattle area</p>
+          </div>
+          <p className="home-who">I build software people use, and I keep it running. Since 2024 I’ve built AI assistants, agents and developer tools, and rebuilt all my workflows around AI.</p>
+        </div>
         <ProjectHand />
       </section>
 
