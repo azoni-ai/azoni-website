@@ -46,6 +46,12 @@
   outline: none;
 }
 
+/* White on this light coral is hard to read (2.56:1), so primary buttons such as
+   Login and Send take the dark text of the admin's own .billing-btn.primary. */
+.private-site .btn-primary {
+  color: #1a120e;
+}
+
 .private-site .admin-site-header {
   height: 76px;
   padding: 0 max(24px, calc((100vw - 1392px) / 2));
