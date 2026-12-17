@@ -7,7 +7,7 @@ The code for [azoni.ai](https://azoni.ai), Charlton Smith's site: Charlton's wor
 - React 19 and React Router 7, built with Create React App (`react-scripts` 5)
 - Netlify hosting, with Netlify Functions (`netlify/functions`) for the server side and Edge Functions (`netlify/edge-functions`) for link-preview tags and noindex headers
 - Firebase: Firestore holds the site's data, such as chat logs, the assistant's knowledge base, comments and settings. `firestore.rules` sets what the browser may read and write; the functions use `firebase-admin`.
-- OpenRouter for model calls, and OpenAI embeddings (`text-embedding-3-small`) for the assistant's search
+- OpenRouter for model calls (the build notes call OpenAI directly when an OpenAI key is set), and OpenAI embeddings (`text-embedding-3-small`) for the assistant's search
 
 ## Run it locally
 
