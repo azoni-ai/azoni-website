@@ -75,7 +75,7 @@ html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 @media print {
   .consulting-site:not(:has(.resume-page)) :is(.skip-link, .site-header nav) { display: none; }
   .consulting-site:not(:has(.resume-page)) :is(.site-header, .site-footer, .home-top) { background: none; color: #16211b; }
-  .consulting-site:not(:has(.resume-page)) :is(.site-header .site-wordmark-caption, .site-footer-links, .home-who) { color: #16211b; }
+  .consulting-site:not(:has(.resume-page)) :is(.site-header .site-wordmark-caption, .site-footer-links, .home-role, .home-who) { color: #16211b; }
   .consulting-site:not(:has(.resume-page)) .site-header .site-wordmark-caption { border-color: var(--line-strong); }
   .consulting-site:not(:has(.resume-page)) .site-footer { padding-block: 28px 0; border-top: 1px solid var(--line-strong); }
   .consulting-site:not(:has(.resume-page)) .consult-button { background: none; border-color: #16211b; color: #16211b; }

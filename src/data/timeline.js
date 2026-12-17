@@ -42,6 +42,7 @@ export const hand = [
   { art: 'capital-one', name: 'Capital One', years: '2022 – 2023', line: 'Automated tests for the emails it sends customers.', fact: 'Python on AWS Lambda', to: '/about#capital-one', table: '#0b4a7d', ink: '#ffffff' },
   { art: 'dustbunny', name: 'Dustbunny', years: '2021 – 2022', line: 'An NFT bidding bot that ran on 50 machines at once.', fact: 'About 2,500 requests a minute', to: '/projects/dustbunny', table: '#bba6ff', ink: '#1c1238' },
   { art: 'oli-fitness', name: 'OLI Fitness', years: '2016 – 2018', line: 'A Kinect watched you lift and flagged risky form live.', fact: 'ACM CHI 2017 extended abstract', to: '/projects/oli-fitness', table: '#0c7680', ink: '#ffffff' },
+  { art: 'old-ways-today', name: 'Old Ways Today', years: 'Since 2025', line: 'A guide to non-toxic household goods, with an AI assistant.', fact: 'Code adds the product links', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
   { art: 'fab-stats', name: 'FaB Stats', years: 'Since 2026', line: 'Match tracking for the card game Flesh and Blood.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
   { art: 'bumblejax', name: 'BumbleJax', years: 'Since 2026', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
 ];
@@ -54,7 +55,6 @@ export const homeSections = { running: false, smaller: false };
 
 // Further down the page, each with its own picture from cardArt.jsx.
 export const smaller = [
-  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant. Code checks every link it gives.', to: '/projects/old-ways-today' },
   { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet, all 40,075 km of it.', to: '/projects/row-crew' },
   { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time, even with no signal.', to: '/projects/bench-only' },
   { art: 'tool-server', name: 'Tool server', line: 'A shared server my agents and apps call for data, with access keys and rate limits. The code is public.', href: 'https://github.com/azoni/azoni-mcp', color: '#33269f' },

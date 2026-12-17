@@ -10,14 +10,18 @@
 
 /* The table */
 .home-top { padding-top: clamp(104px, 13vh, 132px); background: var(--table); color: var(--table-ink); overflow: hidden; }
-.home-top h1 { padding-inline: 20px; font-size: min(5.4vw, 6.4rem); line-height: .98; letter-spacing: -.025em; text-align: center; text-wrap: balance; }
-.home-who { max-width: 80ch; margin: 18px auto 0; padding-inline: 20px; color: var(--table-soft); text-align: center; text-wrap: balance; }
+/* The intro, on the same two columns as the sections further down: the name and role
+   on the left, a few lines about the work on the right, their first lines level. */
+.home-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; gap: 16px clamp(28px, 4vw, 56px); padding-inline: var(--gutter); }
+.home-top h1 { font-size: clamp(2.75rem, 5vw, 4.5rem); line-height: .95; letter-spacing: -.025em; }
+.home-role { margin-top: .7em; color: var(--table-soft); text-wrap: balance; }
+.home-who { max-width: 34em; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.38; text-wrap: pretty; }
 
 /* Everything inside the hand is sized in em, so it scales with the window as one piece.
-   The cards turn around a point far below them; 4.6 degrees there is a step of 12.6em,
+   The cards turn around a point far below them; 2.5 degrees there is a step of 12.1em,
    which leaves two thirds of each card in view. Its words keep to that part. */
-.hand { position: relative; height: 35.8em; margin: 34px 0 0; padding: 0; list-style: none; font-size: min(1.111vw, 20px); line-height: 1.32; }
-.hand li { --angle: calc(var(--turn) * 4.6deg); position: absolute; left: 50%; top: .6em; width: 17.9em; margin-left: -8.95em; transform: rotate(var(--angle)); transform-origin: 50% 157em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.hand { position: relative; height: 35em; margin: 44px 0 0; padding: 0; list-style: none; font-size: min(1.05vw, 19px); line-height: 1.32; }
+.hand li { --angle: calc(var(--turn) * 2.5deg); position: absolute; left: 50%; top: .6em; width: 17.9em; margin-left: -8.95em; transform: rotate(var(--angle)); transform-origin: 50% 277em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .hand li:hover, .hand li:focus-within { z-index: 1; transform: rotate(var(--angle)) translateY(-1.6em); }
 .hand-card { display: flex; flex-direction: column; height: 29.2em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
 .hand-card svg { display: block; width: 100%; border-radius: .56em; overflow: hidden; }
@@ -81,7 +85,7 @@
 
 /* Two movements, each once: the hand is dealt, and the dots arrive in date order. */
 @media (prefers-reduced-motion: no-preference) {
-  .hand li { animation: deal .7s calc((var(--turn) + 2.5) * 50ms) cubic-bezier(.2, .85, .25, 1) backwards; }
+  .hand li { animation: deal .7s calc((var(--turn) + 3) * 50ms) cubic-bezier(.2, .85, .25, 1) backwards; }
   @keyframes deal { from { transform: translateY(5em) rotate(0deg); opacity: 0; } 45% { opacity: 1; } }
   .is-seen .dot { animation: dot-in .34s calc(var(--i) * 3.2ms) cubic-bezier(.3, 1.5, .6, 1) backwards; }
   @keyframes dot-in { from { transform: scale(0); } }
@@ -94,8 +98,6 @@
 /* The hand opens into a row you swipe, with the words back at full width. */
 @media (max-width: 1100px) {
   .home-top { padding-top: 92px; }
-  .home-top h1 { padding-inline: var(--gutter); font-size: min(12.4vw, 4.6rem); text-align: left; }
-  .home-who { margin: 14px 0 0; padding-inline: var(--gutter); text-align: left; text-wrap: wrap; }
   .hand { display: flex; gap: 14px; height: auto; margin-top: 18px; padding: 10px var(--gutter) 44px; font-size: 15.5px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .hand::-webkit-scrollbar { display: none; }
   .hand li, .hand li:is(:hover, :focus-within) { position: static; flex: 0 0 17.4em; width: 17.4em; margin: 0; transform: none; scroll-snap-align: start; }
@@ -114,7 +116,8 @@
 }
 @media (max-width: 900px) {
   .home { font-size: 1.0625rem; }
-  .home-split { grid-template-columns: 1fr; gap: 22px; }
+  .home-split, .home-intro { grid-template-columns: 1fr; gap: 22px; }
+  .home-top h1 { font-size: min(12.4vw, 4rem); }
   .home-smaller ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Narrow screens turn the chart on its side: months across, days down. */
