@@ -236,16 +236,16 @@ LangGraph state machine on Render. Every few hours it reads the feed and decides
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
     title: 'Old Ways Today',
     tagline: 'A guide to non-toxic household goods, with an AI assistant.',
-    description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own articles and products, and code checks every product link before a reader sees it.',
+    description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own notes and product list; it names the products, and code adds their links.',
     // Checked against the oldways-app code (main, December 2026).
-    longDescription: `Old Ways Today is a guide to non-toxic household goods, with an assistant that answers from the site's own articles and products.
+    longDescription: `Old Ways Today is a guide to non-toxic household goods, with an assistant that answers from the site's own notes, its old-ways pages and its product list.
 
-The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Render. Search combines pgvector, using OpenAI embeddings, with keyword matching. Before a product link reaches a reader, code checks it against the product list, and a link it doesn't recognize becomes an Amazon search link.`,
+The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Render. For each question the assistant picks notes by pgvector similarity, using OpenAI embeddings, plus a list of keywords, and picks products and old ways by topic and shared words. It names the products, and code adds the links: the catalog's own link for the site's picks, and an Amazon search for anything else.`,
     tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'OpenAI', 'Netlify', 'Render'],
     highlights: [
-      'An assistant that answers from the site\'s own articles and products',
-      'Search that combines pgvector embeddings with keyword matching',
-      'Code checks every product link before it renders',
+      'An assistant that answers from the site\'s own notes and product list',
+      'Notes found by pgvector similarity plus a keyword list',
+      'Product links added by code, not written by the model',
       'An admin eval set compares models on the same questions'
     ],
     links: {
@@ -267,26 +267,26 @@ The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Re
       sections: [
         {
           heading: 'The problem',
-          body: `I wanted an assistant that answers household questions from the site's own guides and product list, and never sends a reader to a product link that doesn't exist.`,
+          body: `I wanted an assistant that answers household questions from the site's own notes and product list, and doesn't send readers to product links the model made up.`,
         },
         {
           heading: 'Approach and key decisions',
-          body: `I grounded the assistant in the site's own articles and products, and treated the model's output as untrusted until my code had checked it.`,
+          body: `I grounded the assistant in the site's own notes and product list, and treated the model's output as untrusted until my code had checked it.`,
           decisions: [
             'Product blocks in the streamed answer are buffered and checked against the product list before they render.',
-            'A product link the code doesn\'t recognize becomes an Amazon search link instead of a link the model made up.',
-            'Search combines pgvector similarity, using OpenAI\'s text-embedding-3-small, with keyword matching.',
-            'An admin eval set runs the same questions against several models and saves each run with its cost, so I can compare them before switching.',
+            'The model names products and code adds the links: the catalog\'s own link for the site\'s picks, and an Amazon search for anything else.',
+            'Notes are found by pgvector similarity, using OpenAI\'s text-embedding-3-small, plus a list of keywords; products and old ways are picked by topic and shared words.',
+            'An admin eval runs the same questions against several models and reports each one\'s pass rate, time and cost, so I can compare them before switching.',
           ],
         },
         {
           heading: 'Architecture',
-          body: `A Next.js frontend on Netlify talks to a FastAPI backend on Render. PostgreSQL with pgvector holds the articles, the products and their embeddings. The streaming layer checks links and product references before the reader sees them, so the checks live in code rather than in the prompt.`,
+          body: `A Next.js frontend on Netlify talks to a FastAPI backend on Render. PostgreSQL holds the articles and the product catalog, and pgvector the embeddings for the assistant's notes. The streaming layer holds back each product card until it's complete and adds its link before the reader sees it, so that check lives in code rather than in the prompt. Links in the text of an answer are limited by the prompt to a list of the site's pages.`,
         },
         {
           heading: 'Outcomes',
           hidden: true,
-          body: `Visitors can browse guides, look up products and ask the assistant follow-up questions. Because the link checks live in code, they don't depend on the prompt behaving.`,
+          body: `Visitors can browse guides, look up products and ask the assistant follow-up questions. Because product links are added in code, they don't depend on the prompt behaving.`,
         },
       ],
     }

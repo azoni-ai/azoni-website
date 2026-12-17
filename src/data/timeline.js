@@ -16,7 +16,7 @@ export const timeline = [
   },
   {
     id: 'old-ways-today', name: 'Old Ways Today', start: [2025, 4, 17],
-    summary: 'A guide to non-toxic household goods, with an assistant. My code checks every product link the AI gives before it shows.',
+    summary: 'A guide to non-toxic household goods, with an assistant. The AI names products, and my code adds the links.',
     link: { to: '/projects/old-ways-today', label: 'How I built Old Ways Today' },
     image: { src: '/images/home-oldways.jpg', alt: 'The Old Ways Today home page.', width: 1280, height: 481 },
   },
@@ -54,7 +54,7 @@ export const homeSections = { running: false, smaller: false };
 
 // Further down the page, each with its own picture from cardArt.jsx.
 export const smaller = [
-  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant. Code checks every link it gives.', to: '/projects/old-ways-today' },
+  { art: 'old-ways-today', name: 'Old Ways Today', line: 'A guide to non-toxic household goods, with an AI assistant. It names products, and code adds the links.', to: '/projects/old-ways-today' },
   { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet, all 40,075 km of it.', to: '/projects/row-crew' },
   { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time, even with no signal.', to: '/projects/bench-only' },
   { art: 'tool-server', name: 'Tool server', line: 'A shared server my agents and apps call for data, with access keys and rate limits. The code is public.', href: 'https://github.com/azoni/azoni-mcp', color: '#33269f' },
