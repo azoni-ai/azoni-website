@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { avatars, AGENTS } from '../../data/agents';
 import { toMs, timeAgo } from '../../utils/boardStatus';
 
@@ -10,13 +10,36 @@ const PRIORITY_META = {
   low: { label: 'Low', color: '#39694a' },
 };
 
+// The avatars move with SVG animations, which CSS reduced-motion rules cannot
+// stop. For a reader who asks for less motion, the chip holds its avatar on the
+// first frame before it is painted, and follows the setting if it changes while
+// the page is open. Each SVG method is checked first: jsdom has none of them.
 export function AgentChip({ agentKey, size = 20, className = '' }) {
+  const chip = useRef(null);
+  useLayoutEffect(() => {
+    const svg = chip.current?.querySelector('svg');
+    const motion = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (!svg || !motion) return undefined;
+    const follow = () => {
+      if (motion.matches) {
+        if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
+        if (typeof svg.setCurrentTime === 'function') svg.setCurrentTime(0);
+      } else if (typeof svg.unpauseAnimations === 'function') {
+        svg.unpauseAnimations();
+      }
+    };
+    follow();
+    motion.addEventListener?.('change', follow);
+    return () => motion.removeEventListener?.('change', follow);
+  }, [agentKey]);
+
   const render = avatars[agentKey];
   if (!render) return null;
   const agent = AGENTS[agentKey];
   const name = agent?.name || agentKey;
   return (
     <span
+      ref={chip}
       className={`board-agent-chip ${className}`}
       title={name}
       role="img"

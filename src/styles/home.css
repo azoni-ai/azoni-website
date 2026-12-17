@@ -87,6 +87,9 @@
   @keyframes dot-in { from { transform: scale(0); } }
 }
 @media (prefers-reduced-motion: reduce) { .hand li { transition: none; } }
+/* A printed page often gets the tall chart, whose dots would print before they grow in.
+   Zero time, unlike none, doesn't make the chart on screen replay its dots after printing. */
+@media print { .is-seen .dot { animation-duration: 0s; animation-delay: 0s; } }
 
 /* The hand opens into a row you swipe, with the words back at full width. */
 @media (max-width: 1100px) {

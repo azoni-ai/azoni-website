@@ -1082,6 +1082,12 @@ html.admin-page .error-boundary {
   color: #ededec;
 }
 
+/* White on the admin's light coral is hard to read, so Try Again takes the dark
+   text of the admin's own primary buttons (.billing-btn.primary). */
+html.admin-page .error-boundary .btn-primary {
+  color: #1a120e;
+}
+
 .error-boundary-content {
   text-align: center;
   max-width: 500px;
