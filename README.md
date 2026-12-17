@@ -33,8 +33,8 @@ node --test tests/*.cjs scripts/*.test.cjs         # functions, data and build s
 
 `npm run build` runs `scripts/build.cjs`, which:
 
-1. Runs the guard tests. `tests/route-coverage.test.cjs` checks that every route in `src/App.jsx` and every project page is served by a 200 rule in `public/_redirects` above its 404 catch-all, or redirected to a page that is. `tests/seo-coverage.test.cjs` checks that the sitemap and the edge noindex header match each project's visibility and the pages marked noindex.
-2. Runs the Create React App build with only the public `REACT_APP_*` variables.
+1. Runs the guard tests. `tests/route-coverage.test.cjs` checks that every route in `src/App.jsx` and every project page is served by a 200 rule in `public/_redirects` above its 404 catch-all, or redirected to a page that is. A route that only redirects inside the app needs a 301 to the same page. `tests/seo-coverage.test.cjs` checks that the sitemap and the edge noindex header match each project's visibility and the pages marked noindex.
+2. Runs the Create React App build with only the public `REACT_APP_*` variables, then dates `build/sitemap.xml` from git with `scripts/sitemap-dates.cjs`. Each URL's `lastmod` becomes the date of the newest commit that changed that page's own files: its page component, the components it draws and the data it shows (for /resume also the PDF). Stylesheets, helpers and the files every page shares don't count. `<priority>` is dropped. `public/sitemap.xml` stays the list of URLs; when git can't answer, for example in a shallow clone, a URL keeps its date from there and the build log says why. The dating never fails the build.
 3. Runs `scripts/check-bundle-secrets.cjs`, which fails the build if a key-shaped string or a `REACT_APP_*` name that isn't on its public list shows up in the bundle.
 
 Netlify runs the same command and publishes `build` (see `netlify.toml`).

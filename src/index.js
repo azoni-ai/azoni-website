@@ -5,9 +5,10 @@ import './styles/index.css';
 import './styles/consulting.css';
 import './styles/site-light.css';
 
-// netlify/edge-functions/site-og.js writes a canonical link for crawlers that skip
-// JavaScript. createRoot can't adopt it, so remove it and let Seo.jsx own the only one.
-document.querySelectorAll('link[rel="canonical"]').forEach((node) => node.remove());
+// netlify/edge-functions/site-og.js writes a canonical link and a meta description for
+// readers that skip JavaScript. createRoot can't adopt them, so remove them and let
+// Seo.jsx own the only ones.
+document.querySelectorAll('link[rel="canonical"], meta[name="description"]').forEach((node) => node.remove());
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

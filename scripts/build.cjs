@@ -1,4 +1,4 @@
-// npm run build: the CRA build with only the public REACT_APP_* variables, then the bundle scan.
+// npm run build: the CRA build with only the public REACT_APP_* variables, the sitemap dates, then the bundle scan.
 // CRA inlines every REACT_APP_* variable into the bundle when a dependency reads process.env as
 // a whole, so a server secret that carries the prefix would otherwise ship to every browser.
 const { spawnSync } = require('child_process');
@@ -19,4 +19,13 @@ if (leftOut.length) {
 
 const build = spawnSync(process.execPath, [require.resolve('react-scripts/bin/react-scripts.js'), 'build'], { stdio: 'inherit', env });
 if (build.status !== 0) process.exit(build.status ?? 1);
+
+// build/sitemap.xml gets its lastmod dates from git (scripts/sitemap-dates.cjs). This step never
+// fails the build: on any problem it says why and leaves the sitemap as copied from public/.
+try {
+  require('./sitemap-dates.cjs').updateBuildSitemap();
+} catch (error) {
+  console.log(`sitemap: left build/sitemap.xml as the build copied it: ${error && error.message}`);
+}
+
 process.exitCode = checkBundle(process.argv.slice(0, 2), env);
