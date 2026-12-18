@@ -320,7 +320,10 @@ function buildLocalFallbackAnswer(query, intent) {
     return 'Charlton is a principal AI engineer. Documented work spans React, JavaScript/TypeScript, Python, APIs, cloud infrastructure, and AI products. More background is at azoni.ai/about and azoni.ai/resume. A detailed answer is temporarily unavailable; specific responsibilities or project fit are best discussed directly.';
   }
   if (intent?.intent === 'activity' && !ACTIVITY_LOOKUP_ENABLED) return NO_ACTIVITY_FIGURES;
-  if (['fitness', 'activity', 'fabstats', 'rowcrew', 'spellbrigade', 'moltbook', 'oldways'].includes(intent?.intent)) {
+  if (intent?.intent === 'oldways') {
+    return 'A detailed answer about Old Ways Today is temporarily unavailable, and I don\'t have usage figures for it. You can read about it at azoni.ai/projects/old-ways-today.';
+  }
+  if (['fitness', 'activity', 'fabstats', 'rowcrew', 'spellbrigade', 'moltbook'].includes(intent?.intent)) {
     return 'Live app data is temporarily unavailable, so I cannot verify current numbers. You can explore Charlton\'s products at azoni.ai/projects or ask again later.';
   }
   if (intent?.intent === 'agents') {
@@ -735,16 +738,17 @@ async function getMoltbookContext(query, options = {}) {
 }
 
 async function getOWTContext(query, options = {}) {
-  const q = query.toLowerCase();
   const context = [];
   const toolsCalled = [];
   const mcpOptions = { timeoutMs: options.mcpTimeoutMs || 5000 };
   try {
+    // Status and database only. Its usage counters started again at zero whenever the
+    // backend restarted, so they aren't figures to quote, and the assistant gets none.
     const health = await callMCPTool('/oldwaystoday/health', mcpOptions);
-    if (health && !health.error) { context.push({ title: 'Old Ways Today Health', data: health }); toolsCalled.push('get_owt_health'); }
-    if (/stats|usage|request|token|traffic/.test(q)) {
-      const stats = await callMCPTool('/oldwaystoday/stats', mcpOptions);
-      if (stats && !stats.error) { context.push({ title: 'Old Ways Today Usage Stats', data: stats }); toolsCalled.push('get_owt_stats'); }
+    if (health && !health.error) {
+      const status = { status: health.status, database: health.database };
+      context.push({ title: 'Old Ways Today Health', data: status });
+      toolsCalled.push('get_owt_health');
     }
   } catch (error) {
     console.error('[chat-core] OWT context error:', error.message);
@@ -814,7 +818,7 @@ const TOOL_DEFINITIONS = [
     type: 'function',
     function: {
       name: 'get_oldwaystoday',
-      description: 'Live Old Ways Today health and usage stats.',
+      description: 'Live health of the Old Ways Today backend and its database (healthy or degraded). An empty answer means the check got no reply, not that the site is down. It has no usage figures.',
       parameters: { type: 'object', properties: { query: { type: 'string', description: 'The user question verbatim.' } }, required: ['query'] }
     }
   }

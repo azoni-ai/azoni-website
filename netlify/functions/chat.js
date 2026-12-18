@@ -737,24 +737,18 @@ async function getMoltbookContext(query, options = {}) {
 
 // ============ OLD WAYS TODAY CONTEXT (from MCP) ============
 async function getOWTContext(query, options = {}) {
-  const q = query.toLowerCase();
   const context = [];
   const toolsCalled = [];
   const mcpOptions = { timeoutMs: options.mcpTimeoutMs || 5000 };
 
   try {
+    // Status and database only, as in chat-core: its usage counters started again at zero
+    // whenever the backend restarted, so they aren't figures to quote.
     const health = await callMCPTool('/oldwaystoday/health', mcpOptions);
     if (health && !health.error) {
-      context.push({ title: 'Old Ways Today Health', data: health });
+      const status = { status: health.status, database: health.database };
+      context.push({ title: 'Old Ways Today Health', data: status });
       toolsCalled.push('get_owt_health');
-    }
-
-    if (/stats|usage|request|token|traffic/.test(q)) {
-      const stats = await callMCPTool('/oldwaystoday/stats', mcpOptions);
-      if (stats && !stats.error) {
-        context.push({ title: 'Old Ways Today Usage Stats', data: stats });
-        toolsCalled.push('get_owt_stats');
-      }
     }
   } catch (error) {
     console.error('OWT context error:', error);
