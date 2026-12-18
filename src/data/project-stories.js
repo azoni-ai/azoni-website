@@ -34,7 +34,7 @@ export const PROJECT_STORIES = [
     id: 'oldwaystoday',
     name: 'Old Ways Today',
     tagline: 'A guide to non-toxic household goods, with an AI assistant.',
-    role: 'Solo · 2025',
+    role: 'Solo · 2025–present',
     accent: '#d97706',
     icon: '/images/oldways.png',
     url: 'https://oldwaystoday.com',

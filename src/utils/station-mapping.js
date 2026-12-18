@@ -168,10 +168,10 @@ export const STATION_DEFS = [
   },
   {
     id: 'oldwaystoday', label: 'Old Ways Today', color: '#d97706', agent: 'oldways', icon: 'leaf', category: 'app',
-    desc: 'Natural-remedies site with a RAG chatbot and an auto-blog.',
-    tagline: 'AI wellness platform',
-    actions: ['Curating remedies', 'Auto-blogging', 'RAG retrieval'],
-    dataLabel: 'recipes', url: 'https://oldwaystoday.com',
+    desc: 'A guide to non-toxic household goods, with an AI assistant.',
+    tagline: 'Household guide with an AI assistant',
+    actions: ['Answering questions', 'Making product cards', 'RAG retrieval'],
+    dataLabel: 'notes', url: 'https://oldwaystoday.com',
   },
   {
     id: 'benchpress', label: 'Bench Only', color: '#4ade80', agent: 'fitness', icon: 'dumbbell', category: 'app',
