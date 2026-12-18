@@ -281,7 +281,7 @@ The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Re
         },
         {
           heading: 'Architecture',
-          body: `A Next.js frontend on Netlify talks to a FastAPI backend on Render. PostgreSQL holds the articles and the product catalog, and pgvector the embeddings for the assistant's notes. The streaming layer holds back each product card until it's complete and adds its link before the reader sees it, so that check lives in code rather than in the prompt. Links in the text of an answer are limited by the prompt to a list of the site's pages.`,
+          body: `A Next.js frontend on Netlify talks to a FastAPI backend on Render. PostgreSQL holds the articles and the product catalog, and pgvector the embeddings for the assistant's notes. The streaming layer holds back each product card until it's complete and makes it in code before the reader sees it, so a card's link and photo don't come from the model. Links in the text of an answer can only open the site's own pages or the National Center for Home Food Preservation's site: the prompt lists the pages, and code shows any other link as plain words.`,
         },
         {
           heading: 'Outcomes',

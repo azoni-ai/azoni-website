@@ -41,7 +41,7 @@ export const PROJECT_STORIES = [
     metric: null,
     story: [
       "I wanted an assistant that answers household questions from the site's own notes and product list, and doesn't send readers to product links the model made up.",
-      "Next.js on Netlify, with FastAPI and PostgreSQL on Render. It finds notes by pgvector similarity, using OpenAI embeddings, plus a keyword list, and products by topic and shared words; code checks product-card links and swaps one it doesn't know for an Amazon search.",
+      "Next.js on Netlify, with FastAPI and PostgreSQL on Render. It finds notes by pgvector similarity, using OpenAI embeddings, plus a keyword list, and products by topic and shared words; code makes the product cards, so a card's link and photo don't come from the model.",
     ],
     built: [
       "An assistant that answers from the site's own notes and product list",

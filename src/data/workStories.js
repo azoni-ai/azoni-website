@@ -66,7 +66,7 @@ export const workStories = {
     role: 'Solo design, engineering, and operation',
     problem: 'An assistant that recommends products has to answer from real guides and never link to a product that doesn’t exist.',
     approach: 'I connected a streaming assistant to the site’s own notes and product list. It finds notes by pgvector similarity plus a keyword list and products by topic and shared words, and code adds the product links.',
-    outcome: 'Visitors can browse guides, look up products and ask follow-up questions. A product link the code doesn’t recognize becomes a search link.',
+    outcome: 'Visitors can browse guides, look up products and ask follow-up questions. Product links come from code, not from the model.',
     relevance: 'Retrieval, product discovery and conversational interfaces.',
     features: [
       'Household guides',
