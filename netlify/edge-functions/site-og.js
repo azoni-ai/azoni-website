@@ -77,6 +77,14 @@ const PAGES = {
     title: 'Old Ways Today · Charlton Smith',
     description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own notes and product list; it names the products, and code adds their links.',
   },
+  '/projects/creator-prints': {
+    title: 'Creator Prints · Charlton Smith',
+    description: 'A shop I founded for wall art by invited photographers, illustrators and artists, printed and finished to order from each creator’s original file. Every sale pays the artist.',
+  },
+  '/projects/bumblejax': {
+    title: 'BumbleJax · Charlton Smith',
+    description: 'A Seattle print shop’s online store for fine art prints. I’m one of the engineers on the platform it runs on.',
+  },
   '/projects/embedroute': {
     title: 'EmbedRoute · Charlton Smith',
     description: 'One OpenAI-compatible API for several embedding providers, using your own provider keys, with a Lab for comparing models on your own data.',
@@ -97,6 +105,7 @@ export const config = {
     '/', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy',
     '/projects/dustbunny', '/projects/oli-fitness', '/projects/fab-stats', '/projects/azoni-ai',
     '/projects/old-ways-today', '/projects/embedroute', '/projects/bench-only', '/projects/hashmaps',
+    '/projects/creator-prints', '/projects/bumblejax',
   ],
 };
 

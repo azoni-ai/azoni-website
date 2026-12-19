@@ -83,6 +83,23 @@ export const workStories = {
       caption: 'The Old Ways Today home page.',
     },
   },
+  'creator-prints': {
+    label: 'Art marketplace',
+    summary: 'A shop I founded for wall art by invited photographers, illustrators and artists, printed and finished to order from each creator’s original file. Every sale pays the artist.',
+    preview: { kind: 'art', art: 'creator-prints', alt: 'A drawing of a wall of prints by different artists, each with its price tile.' },
+  },
+  bumblejax: {
+    label: 'Online store',
+    // The same line as the home card. Not Charlton's own product.
+    summary: 'A Seattle print shop’s online store for fine art prints. I’m one of the engineers on the platform it runs on.',
+    preview: {
+      src: '/images/home-bumblejax.jpg',
+      width: 1280,
+      height: 481,
+      alt: 'The BumbleJax storefront.',
+      caption: 'The BumbleJax storefront.',
+    },
+  },
   'row-crew': {
     label: 'Fitness & community',
     headline: 'A rowing tracker that adds up everyone\'s meters.',

@@ -21,9 +21,16 @@ export const timeline = [
     image: { src: '/images/home-oldways.jpg', alt: 'The Old Ways Today home page.', width: 1280, height: 481 },
   },
   {
+    // The repository is private, so the start is the day creatorprints.com was
+    // registered (RDAP: 2026-11-03T19:27:23Z), as for azoni.ai.
+    id: 'creator-prints', name: 'Creator Prints', start: [2026, 11, 3],
+    summary: 'Wall art by invited photographers, illustrators and artists, printed and finished to order. Every sale pays the artist.',
+    link: { to: '/projects/creator-prints', label: 'How I built Creator Prints' },
+  },
+  {
     id: 'bumblejax', name: 'BumbleJax', start: [2026, 8],
     summary: 'A Seattle print shop’s online store for fine art prints. I’m one of the engineers on the platform it runs on.',
-    link: { href: 'https://www.bumblejax.com/', label: 'Visit bumblejax.com' },
+    link: { to: '/projects/bumblejax', label: 'More about BumbleJax' },
     image: { src: '/images/home-bumblejax.jpg', alt: 'The BumbleJax storefront.', width: 1280, height: 481 },
   },
   {
@@ -44,7 +51,9 @@ export const hand = [
   { art: 'oli-fitness', name: 'OLI Fitness', years: '2016 – 2018', line: 'A Kinect watched you lift and flagged risky form live.', fact: 'ACM CHI 2017 extended abstract', to: '/projects/oli-fitness', table: '#0c7680', ink: '#ffffff' },
   { art: 'old-ways-today', name: 'Old Ways Today', years: 'Since 2025', line: 'A guide to non-toxic household goods, with an AI assistant.', fact: 'Code adds the product links', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
   { art: 'fab-stats', name: 'FaB Stats', years: 'Since 2026', line: 'Match tracking for the card game Flesh and Blood.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
-  { art: 'bumblejax', name: 'BumbleJax', years: 'Since 2026', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'bumblejax.com', href: 'https://www.bumblejax.com/', table: '#b3183f', ink: '#ffffff' },
+  { art: 'creator-prints', name: 'Creator Prints', years: 'Since 2026', line: 'Wall art by invited artists, printed and finished to order.', fact: 'Each size checked for sharpness', to: '/projects/creator-prints', table: '#2c2924', ink: '#f6f3ed' },
+  // bumblejax.com: "All printing, mounting, and finishing are done locally" in Seattle.
+  { art: 'bumblejax', name: 'BumbleJax', years: 'Since 2026', line: 'A Seattle print shop’s online store. I’m one of the engineers on its platform.', fact: 'Prints made by hand in Seattle', to: '/projects/bumblejax', table: '#b3183f', ink: '#ffffff' },
 ];
 
 // Which of the optional home sections show. The data for each stays here even

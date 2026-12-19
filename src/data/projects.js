@@ -292,6 +292,89 @@ The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Re
     }
   },
   {
+    id: 'creator-prints',
+    visibility: 'other',
+    displayOrder: 12,
+    // What it is restates creatorprints.com (December 2026); how it's built is
+    // checked against its code (azoni/creatorprints, private). The shop's own
+    // pages say nothing about who prints the orders, so this page doesn't either.
+    facts: { years: '2026 – present', role: 'Founder', status: 'Live' },
+    title: 'Creator Prints',
+    tagline: 'Fine-art prints from the people who made the picture.',
+    description: 'A shop for wall art by invited photographers, illustrators and artists, printed and finished to order. Every sale pays the artist.',
+    longDescription: `Creator Prints sells wall art by photographers, illustrators and artists who are invited to the shop. Each work is printed and finished to order on acrylic, metal, canvas or fine-art paper, and every sale pays the artist.
+
+Every size comes from the creator's original file, and each size is checked for sharpness on every material. Every price is on the tile.`,
+    tech: ['Next.js', 'TypeScript', 'Supabase', 'Stripe', 'AWS Lambda', 'Vercel'],
+    highlights: [
+      'Every size printed from the creator\'s original file',
+      'Each size checked for sharpness on every material',
+      'Each work shown on each material as a marked rendering',
+      'Every sale pays the artist'
+    ],
+    links: {
+      live: 'https://creatorprints.com',
+      github: null
+    },
+    featured: false,
+    category: 'web',
+    caseStudy: {
+      sections: [
+        {
+          heading: 'What it is',
+          body: `Creator Prints sells wall art by photographers, illustrators and artists who are invited to the shop. Each work is printed and finished to order on acrylic, metal, canvas or fine-art paper, and every sale pays the artist.`,
+        },
+        {
+          heading: 'How it works',
+          body: `A creator uploads the original file of each work, and every size on sale is printed from that file.`,
+          decisions: [
+            'Each size is checked for sharpness on every material.',
+            'A shopper can see the work on each material as a rendering, marked as a rendering and not a photograph.',
+            'Every price is on the tile, and shipping is included on wall sizes to the contiguous United States.',
+            'Payment goes through Stripe.',
+          ],
+        },
+        {
+          heading: 'How it\'s built',
+          body: `The shop is Next.js on Vercel, with Supabase for the database and creator sign-in. Each uploaded original goes to a worker on AWS Lambda, which checks the file and makes the images the shop shows.`,
+        },
+      ],
+    },
+  },
+  {
+    id: 'bumblejax',
+    visibility: 'other',
+    displayOrder: 13,
+    // Not Charlton's own product. This page says what bumblejax.com says about the
+    // store (December 2026) and the same line as the home card and the assistant's
+    // facts (PRODUCT_FACTS in chat-core.js): one of the engineers on its platform,
+    // which Charlton did not build. No consulting call to action.
+    closing: false,
+    facts: { years: '2026 – present', role: 'One of its engineers', status: 'Live' },
+    title: 'BumbleJax',
+    tagline: 'A Seattle print shop’s online store for fine art prints.',
+    description: 'A Seattle print shop’s online store for fine art prints. I’m one of the engineers on the platform it runs on.',
+    tech: [],
+    links: {
+      live: 'https://www.bumblejax.com/',
+      github: null
+    },
+    featured: false,
+    category: 'web',
+    caseStudy: {
+      sections: [
+        {
+          heading: 'What it is',
+          body: `BumbleJax is a print shop in Seattle. Photographers and artists upload an image and choose a material, such as acrylic, metal, canvas, wood or fine-art paper. The shop prints, mounts and finishes each piece by hand there and ships it ready to hang.`,
+        },
+        {
+          heading: 'My part',
+          body: `I'm one of the engineers on the platform the store runs on, since August 2026. I didn't build that platform.`,
+        },
+      ],
+    },
+  },
+  {
     id: 'bench-only',
     visibility: 'other',
     displayOrder: 11,
