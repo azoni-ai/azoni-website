@@ -10,6 +10,7 @@ import keepNamesTogether from '../utils/keepNamesTogether';
 const FALLBACK = {
   'fab-stats': 'FAB', 'old-ways-today': 'OW', 'azoni-ai': 'AI', 'azoni-mcp': 'MCP',
   'row-crew': 'RC', 'bench-only': 'BO', dustbunny: 'DB', 'oli-fitness': 'OLI',
+  'creator-prints': 'CP', bumblejax: 'BJ',
 };
 
 // A project with no page of its own (redirectTo outside /projects/<id>) links

@@ -130,6 +130,28 @@ const bumbleJax = (
   </>
 );
 
+// Creator Prints: a wall of prints by different artists, each with its price tile.
+// The BumbleJax card covers the right third in the hand, so the wall's prints stay
+// left of x = 160.
+const creatorPrints = (
+  <>
+    {ground('#ebe4d6')}
+    <Rect x="24" y="28" width="92" height="64" fill="#cbbfa8" /><Rect x="20" y="24" width="92" height="64" fill="#a9c9e0" />
+    <Rect x="30" y="34" width="26" height="9" rx="4.5" fill="#fff" /><Rect x="70" y="42" width="20" height="7" rx="3.5" fill="#fff" />
+    <path d="M20 76 46 50l16 14 18-22 32 30v16H20z" fill="#5f7f93" /><path d="M20 82 52 64l20 12 18-8 22 12v8H20z" fill="#3e5b6c" />
+    <Rect x="124" y="28" width="36" height="72" fill="#cbbfa8" /><Rect x="120" y="24" width="36" height="72" fill="#e85d3f" />
+    <Rect x="152" y="24" width="4" height="72" fill="#b9432b" /><Dot x="137" y="46" r="9" fill="#ffd25a" />
+    <path d="M120 96V78l10-12 9 10 13-16v36z" fill="#2c2924" />
+    <Rect x="20" y="104" width="60" height="76" fill="#2c2924" /><Rect x="25" y="109" width="50" height="66" fill="#fbf8f2" />
+    <Rect x="33" y="118" width="34" height="48" fill="#2f6f6a" /><Rect x="33" y="140" width="34" height="26" fill="#d9a441" /><Dot x="56" y="130" r="6" fill="#fbf8f2" />
+    <Rect x="94" y="114" width="62" height="46" fill="#cbbfa8" /><Rect x="90" y="110" width="62" height="46" fill="#1f2f4a" />
+    <Dot x="128" y="126" r="8" fill="#f1e6c8" /><Rect x="100" y="142" width="42" height="3" rx="1.5" fill="#f1e6c8" /><Rect x="108" y="148" width="26" height="3" rx="1.5" fill="#8fa0bd" />
+    {[[20, 186], [90, 164], [120, 99]].map(([x, y]) => <Rect key={x} x={x} y={y} width="28" height="9" rx="2" fill="#fff" />)}
+    <Rect x="176" y="44" width="58" height="86" fill="#cbbfa8" /><Rect x="172" y="40" width="58" height="86" fill="#9b8ec7" />
+    <Rect y="202" width="240" height="18" fill="#cbbfa8" />
+  </>
+);
+
 // Row Crew: one lap of the planet, with the boat partway round.
 const lap = { fill: 'none', stroke: '#ffcf5c', strokeWidth: 5, strokeDasharray: '1 11', strokeLinecap: 'round' };
 const rowCrew = (
@@ -186,6 +208,6 @@ const usageMeter = (
 
 export const cardArt = {
   't-mobile': tMobile, 'capital-one': capitalOne, dustbunny, 'oli-fitness': oliFitness,
-  'fab-stats': fabStats, 'old-ways-today': oldWays, bumblejax: bumbleJax, 'row-crew': rowCrew,
+  'fab-stats': fabStats, 'old-ways-today': oldWays, 'creator-prints': creatorPrints, bumblejax: bumbleJax, 'row-crew': rowCrew,
   'bench-only': benchOnly, 'tool-server': toolServer, 'usage-meter': usageMeter,
 };
