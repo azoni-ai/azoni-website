@@ -147,7 +147,7 @@ const creatorPrints = (
     <Rect x="94" y="114" width="62" height="46" fill="#cbbfa8" /><Rect x="90" y="110" width="62" height="46" fill="#1f2f4a" />
     <Dot x="128" y="126" r="8" fill="#f1e6c8" /><Rect x="100" y="142" width="42" height="3" rx="1.5" fill="#f1e6c8" /><Rect x="108" y="148" width="26" height="3" rx="1.5" fill="#8fa0bd" />
     {[[20, 186], [90, 164], [120, 99]].map(([x, y]) => <Rect key={x} x={x} y={y} width="28" height="9" rx="2" fill="#fff" />)}
-    <Rect x="172" y="40" width="58" height="86" fill="#9b8ec7" />
+    <Rect x="176" y="44" width="58" height="86" fill="#cbbfa8" /><Rect x="172" y="40" width="58" height="86" fill="#9b8ec7" />
     <Rect y="202" width="240" height="18" fill="#cbbfa8" />
   </>
 );
