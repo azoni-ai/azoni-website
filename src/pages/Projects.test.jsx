@@ -58,7 +58,7 @@ test('the page has no telemetry, project count, search or filters', () => {
 
 test('more projects are a short list, and unlisted or merged entries stay off the page', () => {
   expect(container.querySelector('#projects-other-heading').textContent).toBe('More projects');
-  expect(titles('#other-work .product-card-title')).toEqual(['Old Ways Today', 'EmbedRoute', 'Bench Only', 'HashMaps']);
+  expect(titles('#other-work .product-card-title')).toEqual(['Old Ways Today', 'EmbedRoute', 'Bench Only', 'Creator Prints', 'BumbleJax', 'HashMaps']);
   Array.from(container.querySelectorAll('#other-work .product-card')).forEach((card) => expect(card.getAttribute('href')).toMatch(/^\/projects\//));
   // Old figures with no public source are kept in the data but not shown.
   expect(container.textContent).not.toMatch(/15 users|61 workouts|265 products|22 articles/);
@@ -79,7 +79,7 @@ describe('project data', () => {
   const catchAll = redirects.findIndex((line) => line.startsWith('/*'));
 
   test('every project keeps its entry and has a known visibility', () => {
-    expect(projects).toHaveLength(26);
+    expect(projects).toHaveLength(28);
     projects.forEach((project) => expect(VISIBILITIES).toContain(project.visibility));
     expect(getWorkGroups().featured.map((project) => project.id)).toEqual(selectedWorkIds);
     selectedWorkIds.forEach((id) => expect(workStories[id]?.summary).toBeTruthy());
