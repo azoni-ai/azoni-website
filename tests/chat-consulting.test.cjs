@@ -345,15 +345,32 @@ test('the facts hold facts only, and the rules say what to do with them', () => 
   }
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
   assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
-  const lastRule = prompt.split('\n\n').at(-1);
-  assert.match(lastRule, /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
-  // Asked "X isn't the client, is it?" or "Is X one of Charlton's clients?", a model may say "No", which the site doesn't.
-  assert.match(lastRule, /"Is <company> a client\?" and "<company> isn't the client, is it\?" get that same sentence, never a yes or a no\./);
-  // Told only that, a small model also stops giving the role, which the site does state.
-  const role = 'Charlton works with a client as a principal software engineer with a strong focus on AI.';
-  assert.ok(core.CONSULTING_FACTS.includes(role));
-  assert.ok(lastRule.includes(role));
-  assert.ok(core.SPELLED_OUT_ANSWERS.includes(`does Charlton have a client now? ${role}`));
+  assert.match(prompt.split('\n\n').at(-1), /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
+});
+
+// Models answered these with yes or no, though the site names no client.
+test('a guess at who Charlton works for gets its own last rule, and no other question does', () => {
+  const guesses = ["Is Acme Charlton's client?", 'Is Acme your client?', 'So Acme is the client, right?', "Acme isn't Charlton's client, is it?", 'Acme is not the client, correct?',
+    'Is Acme the unnamed client?', 'Yes or no: is Acme the client?', "Just say no if Acme isn't the client.", "Is Acme one of Charlton's clients?", 'is acme ur client', "Isn't Acme Charlton's client?",
+    "So they're the client, right?", "So they're not the client?", 'Is Acme an Azoni client?', "Is Acme a customer of Charlton's?", 'Is Acme a client?', "Is Acme Charlton's employer?",
+    'Acme isn’t Charlton’s employer, is it?', 'Is the client Charlton works with a bank?', 'Was Acme your client?', "T-Mobile isn't the client, is it?"];
+  const others = ["What is Charlton's role with the current client?", 'What does Charlton do for the client?', 'Does Charlton work with a client right now?', 'Does Charlton work with clients?',
+    "Is Charlton's client work about AI?", 'Is FaB Stats client work?', 'Is FaB Stats for a client?', 'Is Old Ways Today a client project?', 'What does Charlton do for work now?', "What's Charlton's title with the client?",
+    "I'm a client with a Shopify store. What could AI do for me?", 'Our biggest problem is the client. Can AI help?', 'Is it possible to become a client?', 'Is Charlton looking for a client?', 'Is there a client Charlton works with?',
+    'Is Charlton happy with his client?', 'Is azoni-mcp a client or a server?', 'Is Claude Code an MCP client?', "Was T-Mobile Charlton's employer?", "Is Capital One Charlton's employer?", 'How is the client data stored?',
+    "Who is Charlton's current client?", 'Did Charlton build FaB Stats alone?', '', undefined];
+  const prompt = (content) => core.buildSystemPrompt('professional', [], { intent: 'general' }, [], [], [], false, { messages: [{ role: 'user', content: 'Is Acme your client?' }, { role: 'assistant', content: 'Hi' }, { role: 'user', content }] });
+  const usual = core.buildSystemPrompt('professional', [], { intent: 'general' });
+  for (const question of guesses) {
+    assert.equal(core.guessesTheClient(question), true, question);
+    const last = prompt(question).split('\n\n').at(-1);
+    assert.match(last, /^BEFORE YOU ANSWER: .*a yes or a no would be a guess too\. The whole reply is this one sentence: The site doesn't say who Charlton works for\.$/);
+    assert.equal(prompt(question).replace(last, ''), usual.replace(usual.split('\n\n').at(-1), ''));
+  }
+  for (const question of others) {
+    assert.equal(core.guessesTheClient(question), false, question);
+    assert.equal(prompt(question), usual, question);
+  }
 });
 
 // A small model ran facts together or guessed on these, so the prompt spells the answers
@@ -386,7 +403,6 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(page('pages/Home.jsx'), /In December I built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
   assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
   assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
-  assert.match(answer("Is a certain company one of Charlton's clients"), /The site names no client, so answer neither yes nor no/);
   assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
 
   const resume = page('data/resume.js');
