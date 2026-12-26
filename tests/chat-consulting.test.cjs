@@ -276,8 +276,18 @@ test('the prompt covers every product on the home page and agrees with its figur
   for (const { org } of resume.experience.filter((role) => role.org !== 'Self-Employed')) assert.ok(core.PRODUCT_FACTS.includes(org), org);
   const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
   assert.ok(prompt.includes(`As of ${checked}`));
-  assert.match(prompt, /Do not say or guess whether it is the unnamed client/);
   assert.match(prompt, /do not describe a typical or plausible workflow as Charlton's/);
+});
+
+// Some models copy the facts into an answer word for word, so an instruction among them
+// would be shown to visitors. Instructions live in the rules of buildSystemPrompt.
+test('the facts hold facts only, and the rules say what to do with them', () => {
+  for (const facts of [core.CONSULTING_FACTS, core.PRODUCT_FACTS]) {
+    assert.doesNotMatch(facts, /\b(do not|never) (say|guess|call|link|mention|infer|disclose|invent)\b|\bdon't (guess|call|link|mention)\b|leave it out|only (for|when) a (question|visitor)/i);
+  }
+  const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
+  assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
+  assert.match(prompt, /Leave Row Crew out of any list of Charlton's work and never link to it/);
 });
 
 // A small model ran facts together or guessed on these, so the prompt spells the answers
@@ -293,7 +303,7 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
   assert.match(answer('Is this chat recorded'), /It is saved\. What a visitor types and each reply go into a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
 
-  assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say whether Charlton reads the code, so answer neither yes nor no\..*Charlton looks at the preview and decides whether it goes live/);
+  assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say whether Charlton reads the code, so answer neither yes nor no, even when asked again\..*Charlton looks at the preview and decides whether it goes live/);
   assert.match(page('pages/Agents.jsx'), /Agents stop at a preview\. I look at it and decide\./);
   assert.match(core.PRODUCT_FACTS, /They stop at a preview, and Charlton looks at it and decides\./);
   for (const [said, stated] of [[/five read-only tools/, /five read-only tools/], [/A player gets 10 questions a day by default/, /a player gets 10 questions a day by default/], [/Each one is a git worktree/, /its own git worktree/]]) {
@@ -319,6 +329,8 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(core.PRODUCT_FACTS, /T-Mobile IoT Hackathon: finalist, with a project the site doesn't name/);
   assert.match(page('data/projects.js'), /Before computer science, I worked as a personal trainer and competed in powerlifting\. In 2015 I went back to school.*more than 30 by June 2017/);
   assert.match(core.PRODUCT_FACTS, /more than 30 by June 2017/);
+  assert.match(page('data/projects.js'), /OLI began at one of them, the first Seattle Sports Tech Hackathon.*in September 2016/);
+  assert.match(core.PRODUCT_FACTS, /OLI Fitness came out of a different hackathon, the Seattle Sports Tech Hackathon of September 2016/);
 });
 
 // The Work page lists FaB Stats, Old Ways Today, EmbedRoute and Bench Only and

@@ -268,17 +268,17 @@ const Admin = () => {
 };
 
 // ============ USAGE TAB ============
+// cost: what one reply cost on December 25, 2026, averaged over the same four questions for every model.
 const AVAILABLE_MODELS = [
-  { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI', cost: '~$0.0006' },
-  { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI', cost: '~$0.0002' },
-  { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI', cost: '~$0.0003' },
-  { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic', cost: '~$0.0003' },
-  { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Anthropic', cost: '~$0.003' },
-  { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'Google', cost: '~$0.0009' },
-  { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Google', cost: '~$0.0002' },
-  { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout', provider: 'Meta', cost: '~$0.0002' },
-  { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2', provider: 'DeepSeek', cost: '~$0.0002' },
-  { id: 'mistralai/mistral-small-3.2-24b-instruct', name: 'Mistral Small 3.2', provider: 'Mistral', cost: '~$0.0001' },
+  { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI', cost: '~$0.003' },
+  { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI', cost: '~$0.0005' },
+  { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI', cost: '~$0.001' },
+  { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic', cost: '~$0.001' },
+  { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Anthropic', cost: '~$0.009' },
+  { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Google', cost: '~$0.0007' },
+  { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout', provider: 'Meta', cost: '~$0.0005' },
+  { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2', provider: 'DeepSeek', cost: '~$0.002' },
+  { id: 'mistralai/mistral-small-3.2-24b-instruct', name: 'Mistral Small 3.2', provider: 'Mistral', cost: '~$0.0006' },
 ];
 
 const UsageTab = ({ onAuthFailure }) => {
@@ -418,7 +418,7 @@ const UsageTab = ({ onAuthFailure }) => {
             >
               <span className="model-provider">{m.provider}</span>
               <span className="model-name">{m.name}</span>
-              <span className="model-cost">{m.cost}/chat</span>
+              <span className="model-cost">{m.cost}/reply</span>
             </button>
           ))}
         </div>
