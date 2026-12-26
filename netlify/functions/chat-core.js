@@ -661,12 +661,14 @@ const pick = (record, fields) => Object.fromEntries(
 const pickAll = (records, fields) => (Array.isArray(records) ? records : []).map((record) => pick(record, fields));
 const TRAINING_VIEWS = {
   maxes: (data) => ({
-    lifts: pickAll(data.lifts, ['exercise', 'weight', 'reps', 'estimated1RM']).filter((lift) => isWeighedLift(lift.exercise)),
+    lifts: pickAll(data.lifts, ['exercise', 'weight', 'reps', 'estimated1RM']).filter((lift) => isWeighedLift(lift.exercise))
+      .map((lift) => ({ exercise: lift.exercise, bestSet: `${lift.weight} lb x ${lift.reps}`, estimatedMax: `${lift.estimated1RM} lb, worked out from that set, not lifted` })),
     note: 'Weights are pounds on the bar, dumbbells or cable. Personal measurements, such as height, are not recorded.',
   }),
   goals: (data) => ({
     goals: pickAll(data.goals, ['lift', 'type', 'start', 'current', 'target', 'progress', 'status', 'targetDate'])
-      .filter((goal) => goal.type === 'reps' || isWeighedLift(goal.lift)),
+      .filter((goal) => goal.type === 'reps' || isWeighedLift(goal.lift))
+      .map(({ type, ...goal }) => ({ ...goal, unit: type === 'reps' ? 'reps' : 'lb' })),
   }),
   streak: (data) => pick(data, ['currentStreak', 'longestStreak', 'totalDays', 'lastWorkout']),
   consistency: (data) => pick(data, ['period', 'totalWorkouts', 'uniqueDays', 'workoutsPerWeek', 'consistency']),

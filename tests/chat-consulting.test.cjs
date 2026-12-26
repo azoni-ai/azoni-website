@@ -139,8 +139,9 @@ test('training lookups give the model the listed fields only, on both endpoints'
   for (const text of given) {
     assert.doesNotMatch(text, /777\d\d/);
     for (const kept of [
-      '{"exercise":"Back Squat","weight":301,"reps":1,"estimated1RM":311}', '{"exercise":"EZ Bar Curls","weight":81,"reps":10,"estimated1RM":108}',
-      '"lift":"Bench Press","type":"weight","start":302,"current":312,"target":322', '"lift":"Pull-ups","type":"reps","start":11,"current":12,"target":13',
+      '{"exercise":"Back Squat","bestSet":"301 lb x 1","estimatedMax":"311 lb, worked out from that set, not lifted"}', '{"exercise":"EZ Bar Curls","bestSet":"81 lb x 10"',
+      '{"lift":"Bench Press","start":302,"current":312,"target":322,"progress":"50%","status":"active","targetDate":null,"unit":"lb"}',
+      '{"lift":"Pull-ups","start":11,"current":12,"target":13,"progress":"50%","status":"active","targetDate":null,"unit":"reps"}',
       '"longestStreak":9', '"workoutsPerWeek":"1.6"', '"totalSets":14,"totalReps":96', '{"name":"Pull-ups","sessions":18}', '"memberSince":"2025-12-01","totalWorkouts":41',
       '{"name":"Test day","date":"2026-01-02","exercises":[{"name":"Back Squat","sets":9}]}',
     ]) assert.ok(text.includes(kept), kept);
