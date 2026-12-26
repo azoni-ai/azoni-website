@@ -138,8 +138,9 @@ test('the page ends with where it started and links to the rest of the site', as
 
 test('every AI claim links to something a visitor can open', async () => {
   await renderHome();
-  const entries = [...container.querySelectorAll('.home-ai li')];
-  expect(entries.map(entry => entry.querySelector('h3').textContent)).toEqual(['December 2024', 'April 2025', 'January 2026', 'February 2026', 'November 2026']);
+  expect([...container.querySelectorAll('.home-ai h3')].map(year => year.textContent)).toEqual(['2024', '2025', '2026']);
+  const entries = [...container.querySelectorAll('.home-ai li li')];
+  expect(entries.map(entry => entry.querySelector('h4').textContent)).toEqual(['My first AI apps', 'An assistant for this site', 'One server for my agents’ tools', 'FaB Stats, mostly written with Claude', 'An assistant that reads your matches', 'A usage meter for Claude Code']);
   entries.forEach(entry => expect(entry.querySelector('a')).not.toBeNull());
   expect(entries[3].textContent).toContain('Claude co-authored 1,327 of its 1,415 commits');
   expect(fabStatsProof.withClaude).toBeLessThanOrEqual(fabStatsProof.commits);
