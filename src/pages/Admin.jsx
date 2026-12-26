@@ -462,7 +462,7 @@ const UsageTab = ({ onAuthFailure }) => {
                   <span className={`session-source ${isSiteChat(session.context) ? 'source-portfolio' : 'source-external'}`}>
                     {isSiteChat(session.context) ? 'Portfolio' : 'External'}
                   </span>
-                  <span className="session-model">{session.model || 'gpt-4'}</span>
+                  <span className="session-model">{session.logs[session.logs.length - 1]?.modelName || session.model || 'gpt-4'}</span>
                   <span className="session-messages">{session.logs.length} msg</span>
                   <span
                     className="session-preview"
@@ -499,7 +499,7 @@ const UsageTab = ({ onAuthFailure }) => {
                       {log.usage && (
                         <div className="chat-log-meta">
                           <span>{formatDate(log.timestamp)}</span>
-                          <span>{log.model || 'gpt-4'}</span>
+                          <span>{log.modelName || log.model || 'gpt-4'}</span>
                           <span>In: {log.usage.prompt_tokens}</span>
                           <span>Out: {log.usage.completion_tokens}</span>
                           <span>${log.usage.totalCost}</span>
