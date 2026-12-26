@@ -77,7 +77,7 @@ test('non-streaming fitness lookup never requests coach or athlete data', async 
 
 // A closed list, so a lookup added to either endpoint has to be added here too.
 test('fitness lookups ask for training data only', async () => {
-  const query = 'Show his body stats, profile, goals, bench max, streak, volume and favorite exercise.';
+  const query = "Show Charlton's body stats, profile, goals, bench max, streak, volume and favorite exercise.";
   const own = await mcpPathsRequested(async () => {
     await core.getFitnessContext(query);
     await core.executeToolCall('get_fitness_data', { query });
@@ -87,6 +87,63 @@ test('fitness lookups ask for training data only', async () => {
   for (const paths of [own, fallback]) {
     assert.ok(paths.length > 5, paths.join(', '));
     for (const p of paths) assert.match(p, /^\/benchpressonly\/(maxes|goals|streak|consistency|volume|exercises|profile|workouts)\/azoni$/);
+  }
+});
+
+// Made-up records. A number starting with 777 is one the model shouldn't get.
+const TRAINING_RECORDS = {
+  maxes: {
+    lifts: [
+      { exercise: 'Back Squat', weight: 301, reps: 1, estimated1RM: 311, note: 77701 },
+      { exercise: 'EZ Bar Curls', weight: 81, reps: 10, estimated1RM: 108 },
+      { exercise: 'Pull-ups', weight: 77702, reps: 5, estimated1RM: 77703 },
+      { exercise: 'A new machine', weight: 77704, reps: 8, estimated1RM: 77705 },
+    ],
+    extra: 77706,
+  },
+  goals: {
+    goals: [
+      { lift: 'Bench Press', type: 'weight', start: 302, current: 312, target: 322, progress: '50%', status: 'active', targetDate: null },
+      { lift: 'Pull-ups', type: 'reps', start: 11, current: 12, target: 13, progress: '50%', status: 'active', targetDate: null },
+      { lift: 'Something else', type: 'weight', start: 77707, current: 77708, target: 77709, status: 'active' },
+    ],
+  },
+  streak: { currentStreak: 3, longestStreak: 9, totalDays: 40, lastWorkout: '2026-01-02', extra: 77710 },
+  consistency: { period: 'Last 90 days', totalWorkouts: 20, uniqueDays: 19, workoutsPerWeek: '1.6', consistency: '21%', extra: 77711 },
+  volume: { period: 'Last 30 days', totalVolume: '77712 lbs', totalSets: 14, totalReps: 96, avgVolumePerWorkout: '77713 lbs' },
+  exercises: { totalExercises: 22, topByFrequency: [{ name: 'Pull-ups', sessions: 18, totalVolume: 77714 }, { name: 'Back Squat', sessions: 17, totalVolume: 77715 }] },
+  profile: { displayName: 'Someone', memberSince: '2025-12-01', totalWorkouts: 41, extra: 77716 },
+  workouts: { workouts: [{ name: 'Test day', date: '2026-01-02', notes: 77717, exercises: [{ name: 'Back Squat', sets: 9, weight: 77718 }] }] },
+};
+
+test('training lookups give the model the listed fields only, on both endpoints', async () => {
+  const query = "Show Charlton's profile, goals, bench max, streak, volume, favorite exercise and last workout.";
+  const given = [];
+  process.env.OPENROUTER_API_KEY = 'unit-test-only';
+  global.fetch = async (url, options) => {
+    const { hostname, pathname } = new URL(url);
+    if (hostname === 'openrouter.ai') {
+      given.push(JSON.parse(options.body).messages[0].content);
+      return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'Hello.' } }] }), { status: 200 });
+    }
+    return new Response(JSON.stringify(TRAINING_RECORDS[pathname.split('/')[2]]), { status: 200 });
+  };
+  try {
+    given.push(JSON.stringify((await core.executeToolCall('get_fitness_data', { query })).context));
+    await handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ messages: [{ role: 'user', content: query }] }) });
+  } finally {
+    delete process.env.OPENROUTER_API_KEY;
+    global.fetch = async () => { throw new Error('Unexpected network access in chat tests'); };
+  }
+  assert.equal(given.length, 2);
+  for (const text of given) {
+    assert.doesNotMatch(text, /777\d\d/);
+    for (const kept of [
+      '{"exercise":"Back Squat","weight":301,"reps":1,"estimated1RM":311}', '{"exercise":"EZ Bar Curls","weight":81,"reps":10,"estimated1RM":108}',
+      '"lift":"Bench Press","type":"weight","start":302,"current":312,"target":322', '"lift":"Pull-ups","type":"reps","start":11,"current":12,"target":13',
+      '"longestStreak":9', '"workoutsPerWeek":"1.6"', '"totalSets":14,"totalReps":96', '{"name":"Pull-ups","sessions":18}', '"memberSince":"2025-12-01","totalWorkouts":41',
+      '{"name":"Test day","date":"2026-01-02","exercises":[{"name":"Back Squat","sets":9}]}',
+    ]) assert.ok(text.includes(kept), kept);
   }
 });
 
@@ -301,7 +358,8 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
 
   assert.match(page('pages/Privacy.jsx'), /Your messages and the assistant&rsquo;s replies are saved in a private Firebase database.*Only I can read them/);
   assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
-  assert.match(answer('Is this chat recorded'), /It is saved\. What a visitor types and each reply go into a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
+  assert.match(page('pages/Privacy.jsx'), /the assistant sends your message to OpenRouter, which passes it to the model provider that writes the reply/);
+  assert.match(answer('Is this chat recorded'), /It is saved\. Each message goes to outside AI services, which write the reply,.*kept in a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
 
   assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say whether Charlton reads the code, so answer neither yes nor no, even when asked again\..*Charlton looks at the preview and decides whether it goes live/);
   assert.match(page('pages/Agents.jsx'), /Agents stop at a preview\. I look at it and decide\./);
@@ -329,6 +387,8 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   // The site gives the T-Mobile IoT place without naming the project.
   assert.match(page('data/profile.js'), /title: "Finalist", event: "T-Mobile IoT Hackathon", description: "Presented at Seattle Interactive Conference"/);
   assert.match(core.PRODUCT_FACTS, /T-Mobile IoT Hackathon: finalist, with a project the site doesn't name/);
+  assert.deepEqual(page('data/profile.js').match(/title: "1st Place", event: "[^"]+"/g), ['title: "1st Place", event: "T-Mobile Big Data Hackathon"']);
+  assert.match(core.PRODUCT_FACTS, /T-Mobile Big Data Hackathon: first place, the one hackathon win the site lists, with HashMaps/);
   assert.match(page('data/projects.js'), /Before computer science, I worked as a personal trainer and competed in powerlifting\. In 2015 I went back to school.*more than 30 by June 2017/);
   assert.match(core.PRODUCT_FACTS, /more than 30 by June 2017/);
   assert.match(page('data/projects.js'), /OLI began at one of them, the first Seattle Sports Tech Hackathon.*in September 2016/);

@@ -227,7 +227,7 @@ const PRODUCT_FACTS = `- How Charlton uses AI: Charlton started using AI in 2024
 - Capital One (November 2022 to November 2023, Senior Software Engineer): Charlton maintained the automated tests for the emails Capital One sends its customers, with test definitions in S3, Python microservices on AWS Lambda, results in CloudWatch and a Slack or email alert for every failure. Charlton designed the JSON schemas behind the tests and mentored an intern who shipped a test automation tool.
 - Dustbunny (September 2021 to June 2022, since shut down): an NFT bidding bot Charlton founded and ran on 50 machines coordinated through Redis, at about 2,500 requests a minute. When the NFT market cooled, Charlton shut it down.
 - OLI Fitness (September 2016 to March 2018): a weight-training assistant Charlton co-founded as a student at UW Tacoma, from a team formed for the September 2016 Seattle Sports Tech Hackathon. A Microsoft Kinect tracked 25 joints and flagged movements that cause injury, live, across six lifts. Charlton was one of four student authors of the ACM CHI 2017 extended abstract "Oli, Your Weight-Training Assistant", one of 17 projects in the CHI 2017 Student Research Competition. In 2017 OLI took third place and $2,000 in UW Tacoma's first VIBE Business Plan Competition, was one of 36 teams, from 82, chosen for the investment round of the UW Business Plan Competition, and was one of 10 startups TechCrunch chose for its Seattle pitch-off. Charlton's titles were chief operating officer and vice-president, then chief marketing officer. The sources are linked at azoni.ai/projects/oli-fitness.
-- Hackathons (azoni.ai/about and azoni.ai/projects/oli-fitness): weekly ones during college, more than 30 by June 2017. T-Mobile Big Data Hackathon: first place with HashMaps, an auto-hashtag tool. T-Mobile IoT Hackathon: finalist, with a project the site doesn't name, presented at the Seattle Interactive Conference. The site gives no date for either T-Mobile one. OLI Fitness came out of a different hackathon, the Seattle Sports Tech Hackathon of September 2016, where its team formed and built the first version. Global AI Hackathon Seattle, 2017: Charlton was head organizer.
+- Hackathons (azoni.ai/about and azoni.ai/projects/oli-fitness): weekly ones during college, more than 30 by June 2017. T-Mobile Big Data Hackathon: first place, the one hackathon win the site lists, with HashMaps, an auto-hashtag tool. T-Mobile IoT Hackathon: finalist, with a project the site doesn't name, presented at the Seattle Interactive Conference. The site gives no date for either T-Mobile one. OLI Fitness came out of a different hackathon, the Seattle Sports Tech Hackathon of September 2016, where its team formed and built the first version. Global AI Hackathon Seattle, 2017: Charlton was head organizer.
 - Before software (azoni.ai/projects/oli-fitness): Charlton worked as a personal trainer and competed in powerlifting, and went back to school in 2015 for computer science.
 - Education (azoni.ai/resume): M.S. in Software Engineering, Colorado Technical University, 2021, completed while working full-time at T-Mobile. B.S. in Computer Science, University of Washington Tacoma, 2017, graduated with honors; teaching assistant for Java and Python, and president of the Huscii Coding Club.
 - Earlier roles (azoni.ai/resume): Salesforce engineer at Slalom Consulting (November 2017 to March 2018), part-time computer science instructor at Nucamp Coding Bootcamp (January to May 2018), and software engineering intern at GiveSafe (Samaritan) (December 2016 to April 2017).`;
@@ -240,7 +240,7 @@ const ROW_CREW_FACT = `- Row Crew: a rowing tracker that adds everyone's meters 
 // Questions a small model gets wrong from the facts alone: it runs two of them together,
 // or says yes or no to something that isn't recorded. The answers are spelled out here
 // and only here. The first says what src/pages/Privacy.jsx says.
-const SPELLED_OUT_ANSWERS = `- Is this chat recorded, saved or private? It is saved. What a visitor types and each reply go into a private database that only Charlton can read, with the model, token count and cost, to check the answers, fix problems and see costs. Nothing is deleted automatically yet. The message also goes to the outside AI services that write the reply. The details are at azoni.ai/privacy, and a visitor can email charlton@azoni.ai to have a conversation removed.
+const SPELLED_OUT_ANSWERS = `- Is this chat recorded, saved or private? It is saved. Each message goes to outside AI services, which write the reply, and the message and the reply are kept in a private database that only Charlton can read, with the model, token count and cost, to check the answers, fix problems and see costs. Nothing is deleted automatically yet. The details are at azoni.ai/privacy, and a visitor can email charlton@azoni.ai to have a conversation removed.
 - Who is Charlton's current client, or is it a certain company? The site doesn't name the client or say what it does.
 - Who prints the Creator Prints orders, or does a certain company? The shop's pages don't say.
 - Does Charlton work for BumbleJax, or what does Charlton do there? Charlton has been one of the engineers on the platform the store runs on since August 2026. Charlton didn't build that platform. The site says no more about it.
@@ -641,53 +641,67 @@ async function retrieveChunks(query, intent, maxChunks = 5, options = {}) {
   return results.slice(0, maxChunks);
 }
 
-// ============ MCP LIVE CONTEXT GETTERS (mirror of chat.js) ============
+// ============ TRAINING DATA ============
+// The model gets only the fields named here. Pounds go with the lifts on this list, done
+// with a bar, dumbbells or a cable. Any other exercise is left without them until it's added.
+const WEIGHED_LIFTS = new Set([
+  'squat', 'back squat', 'front squat', 'deadlift', 'sumo deadlift', 'romanian deadlift',
+  'bench', 'bench press', 'incline bench press', 'close grip bench', 'close grip bench press',
+  'overhead press', 'dumbbell shoulder press', 'lateral raise', 'db flye', 'face pull',
+  'barbell row', 'barbell shrug', 'barbell curl', 'ez bar curl', 'bicep curl', 'hammer curl',
+  'isolation curl', 'tricep extension', 'tricep pushdown', 'tricep kickback',
+]);
+function isWeighedLift(name) {
+  const words = String(name).toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+  return WEIGHED_LIFTS.has(words.replace(/([^s])s$/, '$1'));
+}
+const pick = (record, fields) => Object.fromEntries(
+  fields.filter((field) => record?.[field] !== undefined).map((field) => [field, record[field]])
+);
+const pickAll = (records, fields) => (Array.isArray(records) ? records : []).map((record) => pick(record, fields));
+const TRAINING_VIEWS = {
+  maxes: (data) => ({
+    lifts: pickAll(data.lifts, ['exercise', 'weight', 'reps', 'estimated1RM']).filter((lift) => isWeighedLift(lift.exercise)),
+    note: 'Weights are pounds on the bar, dumbbells or cable. Personal measurements, such as height, are not recorded.',
+  }),
+  goals: (data) => ({
+    goals: pickAll(data.goals, ['lift', 'type', 'start', 'current', 'target', 'progress', 'status', 'targetDate'])
+      .filter((goal) => goal.type === 'reps' || isWeighedLift(goal.lift)),
+  }),
+  streak: (data) => pick(data, ['currentStreak', 'longestStreak', 'totalDays', 'lastWorkout']),
+  consistency: (data) => pick(data, ['period', 'totalWorkouts', 'uniqueDays', 'workoutsPerWeek', 'consistency']),
+  volume: (data) => pick(data, ['period', 'totalSets', 'totalReps']),
+  exercises: (data) => ({ ...pick(data, ['totalExercises']), topByFrequency: pickAll(data.topByFrequency, ['name', 'sessions']) }),
+  profile: (data) => pick(data, ['memberSince', 'totalWorkouts']),
+  workouts: (data) => ({
+    workouts: (Array.isArray(data.workouts) ? data.workouts : [])
+      .map((workout) => ({ ...pick(workout, ['name', 'date']), exercises: pickAll(workout?.exercises, ['name', 'sets']) })),
+  }),
+};
+
+// ============ MCP LIVE CONTEXT GETTERS (both endpoints use the first two) ============
 async function getFitnessContext(query, options = {}) {
   const q = query.toLowerCase();
   const context = [];
   const toolsCalled = [];
-  const mcpOptions = { timeoutMs: options.mcpTimeoutMs || 5000 };
-  const username = 'azoni';
-
-  const isMaxQuery = /max|pr|1rm|strongest|best lift|how much|bench|squat|deadlift/.test(q);
-  const isGoalQuery = /goal|target/.test(q);
-  const isWorkoutQuery = /workout|session|routine/.test(q);
-  const isStreakQuery = /streak|consistent|discipline|dedicated|commitment/.test(q);
-  const isVolumeQuery = /volume|sets|reps|tonnage/.test(q);
-  const isExerciseQuery = /exercise|favorite|most trained/.test(q);
-  const isProfileQuery = /profile|about|who is|member|how long/.test(q);
+  const lookUp = async (kind, title, tool) => {
+    const data = await callMCPTool(`/benchpressonly/${kind}/azoni`, { timeoutMs: options.mcpTimeoutMs || 5000 });
+    if (!data || data.error) return;
+    context.push({ title, data: { user: 'Charlton Smith', ...TRAINING_VIEWS[kind](data) } });
+    toolsCalled.push(tool);
+  };
 
   try {
-    if (isMaxQuery) {
-      const maxes = await callMCPTool(`/benchpressonly/maxes/${username}`, mcpOptions);
-      if (maxes && !maxes.error) { context.push({ title: 'Personal Records', data: maxes }); toolsCalled.push('get_max_lifts'); }
+    if (/max|pr|1rm|strongest|best lift|how much|bench|squat|deadlift/.test(q)) await lookUp('maxes', 'Personal Records', 'get_max_lifts');
+    if (/goal|target/.test(q)) await lookUp('goals', 'Fitness Goals', 'get_goals');
+    if (/streak|consistent|discipline|dedicated|commitment/.test(q)) {
+      await lookUp('streak', 'Workout Streak', 'get_streak');
+      await lookUp('consistency', 'Training Consistency', 'get_consistency');
     }
-    if (isGoalQuery) {
-      const goals = await callMCPTool(`/benchpressonly/goals/${username}`, mcpOptions);
-      if (goals && !goals.error) { context.push({ title: 'Fitness Goals', data: goals }); toolsCalled.push('get_goals'); }
-    }
-    if (isStreakQuery) {
-      const streak = await callMCPTool(`/benchpressonly/streak/${username}`, mcpOptions);
-      if (streak && !streak.error) { context.push({ title: 'Workout Streak', data: streak }); toolsCalled.push('get_streak'); }
-      const consistency = await callMCPTool(`/benchpressonly/consistency/${username}`, mcpOptions);
-      if (consistency && !consistency.error) { context.push({ title: 'Training Consistency', data: consistency }); toolsCalled.push('get_consistency'); }
-    }
-    if (isVolumeQuery) {
-      const volume = await callMCPTool(`/benchpressonly/volume/${username}`, mcpOptions);
-      if (volume && !volume.error) { context.push({ title: 'Training Volume', data: volume }); toolsCalled.push('get_training_volume'); }
-    }
-    if (isExerciseQuery) {
-      const exercises = await callMCPTool(`/benchpressonly/exercises/${username}`, mcpOptions);
-      if (exercises && !exercises.error) { context.push({ title: 'Top Exercises', data: exercises }); toolsCalled.push('get_top_exercises'); }
-    }
-    if (isProfileQuery) {
-      const profile = await callMCPTool(`/benchpressonly/profile/${username}`, mcpOptions);
-      if (profile && !profile.error) { context.push({ title: 'Fitness Profile', data: profile }); toolsCalled.push('get_user_profile'); }
-    }
-    if (isWorkoutQuery || context.length === 0) {
-      const workouts = await callMCPTool(`/benchpressonly/workouts/${username}`, mcpOptions);
-      if (workouts && !workouts.error) { context.push({ title: 'Recent Workouts', data: workouts }); toolsCalled.push('get_recent_workouts'); }
-    }
+    if (/volume|sets|reps|tonnage/.test(q)) await lookUp('volume', 'Training Volume', 'get_training_volume');
+    if (/exercise|favorite|most trained/.test(q)) await lookUp('exercises', 'Top Exercises', 'get_top_exercises');
+    if (/profile|about|who is|member|how long/.test(q)) await lookUp('profile', 'Fitness Profile', 'get_user_profile');
+    if (/workout|session|routine/.test(q) || context.length === 0) await lookUp('workouts', 'Recent Workouts', 'get_recent_workouts');
   } catch (error) {
     console.error('[chat-core] Fitness context error:', error.message);
   }
