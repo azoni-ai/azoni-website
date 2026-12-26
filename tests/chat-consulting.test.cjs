@@ -75,6 +75,21 @@ test('non-streaming fitness lookup never requests coach or athlete data', async 
   for (const p of paths) assert.doesNotMatch(p, /coach|athlete/i);
 });
 
+// A closed list, so a lookup added to either endpoint has to be added here too.
+test('fitness lookups ask for training data only', async () => {
+  const query = 'Show his body stats, profile, goals, bench max, streak, volume and favorite exercise.';
+  const own = await mcpPathsRequested(async () => {
+    await core.getFitnessContext(query);
+    await core.executeToolCall('get_fitness_data', { query });
+  });
+  const body = JSON.stringify({ messages: [{ role: 'user', content: query }] });
+  const fallback = await mcpPathsRequested(() => handler({ httpMethod: 'POST', headers: {}, body }));
+  for (const paths of [own, fallback]) {
+    assert.ok(paths.length > 5, paths.join(', '));
+    for (const p of paths) assert.match(p, /^\/benchpressonly\/(maxes|goals|streak|consistency|volume|exercises|profile|workouts)\/azoni$/);
+  }
+});
+
 test('only manually curated knowledge is accepted as evidence', () => {
   assert.equal(core.isTrustedKnowledgeChunk({ content: 'A manually written source.' }), true);
   assert.equal(core.isTrustedKnowledgeChunk({ content: 'A manually written source.', metadata: { generatedBy: 'manual' } }), true);
@@ -251,6 +266,14 @@ test('the prompt covers every product on the home page and agrees with its figur
   for (const stated of [`on ${run.RUN_DATE}`, `${run.agents.length} agents`, `${run.wrote} wrote code and ${run.checked} only checked it`]) {
     assert.ok(aiLine.includes(stated), `the site states "${stated}" but the facts about how Charlton uses AI do not`);
   }
+  // The home page dates the FaB Stats assistant the same way.
+  const home = fs.readFileSync(path.join(__dirname, '../src/pages/Home.jsx'), 'utf8');
+  assert.match(home, /in June and opened the beta to players at the end of August/);
+  assert.match(fabLine, /built that assistant in June 2026 and opened the beta to players on August 31, 2026/);
+  // Schools and earlier employers, from the resume.
+  const { resume } = await import('../src/data/resume.js');
+  for (const { school, year } of resume.education) assert.ok(core.PRODUCT_FACTS.includes(`${school}, ${year}`), school);
+  for (const { org } of resume.experience.filter((role) => role.org !== 'Self-Employed')) assert.ok(core.PRODUCT_FACTS.includes(org), org);
   const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
   assert.ok(prompt.includes(`As of ${checked}`));
   assert.match(prompt, /Do not say or guess whether it is the unnamed client/);
@@ -291,10 +314,14 @@ test('the Moltbook and activity lookups are off: never offered, routed to or cal
   for (const p of paths) assert.doesNotMatch(p, /moltbook|home-summary/i);
 });
 
-test('Moltbook records stay out of answers while the lookup is off', () => {
+test('only the listed records are used, and none about Moltbook while its lookup is off', () => {
   assert.equal(core.isRetrievableChunk({ id: 'moltbook-agent', category: 'agents', content: 'x' }), false);
   assert.equal(core.isRetrievableChunk({ id: 'social', category: 'moltbook', content: 'x' }), false);
-  assert.equal(core.isRetrievableChunk({ id: 'proj-fabstats', category: 'projects', content: 'x' }), true);
+  for (const title of core.CURRENT_RECORDS) {
+    assert.equal(core.isRetrievableChunk({ id: 'any', title, content: 'x' }), true, title);
+    assert.equal(core.isRetrievableChunk({ id: 'any', title, category: 'moltbook', content: 'x' }), false, title);
+  }
+  for (const title of ['A record nobody listed', '', undefined]) assert.equal(core.isRetrievableChunk({ id: 'any', title, content: 'x' }), false);
 });
 
 test('without live activity figures the assistant says so and points to azoni.ai/live', () => {

@@ -4,27 +4,8 @@
 // Shared identity, routing, and grounding for streaming and fallback responses.
 const core = require('./chat-core');
 
-// ============ MODEL CONFIGURATION ============
-// Prices are USD per 1K tokens (input / output). Verified against the OpenRouter
-// catalog — keep these in sync with AVAILABLE_MODELS in src/hooks/useChat.js.
-const MODEL_PRICING = {
-  'openai/gpt-5-mini': { input: 0.00025, output: 0.002, name: 'GPT-5 Mini', provider: 'OpenAI' },
-  'openai/gpt-5-nano': { input: 0.00005, output: 0.0004, name: 'GPT-5 Nano', provider: 'OpenAI' },
-  'openai/gpt-4o-mini': { input: 0.00015, output: 0.0006, name: 'GPT-4o Mini', provider: 'OpenAI' },
-  'anthropic/claude-haiku-4.5': { input: 0.001, output: 0.005, name: 'Claude Haiku 4.5', provider: 'Anthropic' },
-  'google/gemini-2.5-flash': { input: 0.0003, output: 0.0025, name: 'Gemini 2.5 Flash', provider: 'Google' },
-  'google/gemini-2.5-flash-lite': { input: 0.0001, output: 0.0004, name: 'Gemini 2.5 Flash Lite', provider: 'Google' },
-  'meta-llama/llama-4-scout': { input: 0.0001, output: 0.0003, name: 'Llama 4 Scout', provider: 'Meta' },
-  'deepseek/deepseek-v3.2': { input: 0.000229, output: 0.000343, name: 'DeepSeek V3.2', provider: 'DeepSeek' },
-  'mistralai/mistral-small-3.2-24b-instruct': { input: 0.000075, output: 0.0002, name: 'Mistral Small 3.2', provider: 'Mistral' },
-};
-
-const DEFAULT_MODEL = 'openai/gpt-5-mini';
-
-// GPT-5 family only accepts the default temperature (1); sending a custom value errors.
-function supportsCustomTemperature(model) {
-  return !/^openai\/gpt-5/.test(model);
-}
+// The model list and what each model accepts live in chat-core.
+const { MODEL_PRICING, DEFAULT_MODEL, supportsCustomTemperature, reasoningOptions } = core;
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
   const controller = new AbortController();
@@ -411,8 +392,8 @@ async function retrieveChunks(query, intent, maxChunks = 5, options = {}) {
   } catch (err) {
     console.error('[chat] RAG chunk load failed:', err.message);
   }
-  // Records about a switched-off lookup stay out (see chat-core). filter()
-  // returns a copy, so the fallback chunks pushed below stay out of the cache.
+  // Only current records are used (see chat-core). filter() returns a copy, so
+  // the fallback chunks pushed below stay out of the cache.
   chunks = (chunks || []).filter(core.isRetrievableChunk);
 
   if (!chunks || chunks.length === 0) {
@@ -532,10 +513,6 @@ async function getFitnessContext(query, options = {}) {
   // Exercise queries
   const isExerciseQuery = q.includes('exercise') || q.includes('favorite') || q.includes('most trained');
   
-  // Body/profile queries
-  const isBodyQuery = q.includes('weigh') || q.includes('weight') || q.includes('tall') || q.includes('height') || 
-                      q.includes('bmi') || q.includes('body');
-  
   // Profile queries
   const isProfileQuery = q.includes('profile') || q.includes('about') || q.includes('who is') || 
                          q.includes('member') || q.includes('how long');
@@ -584,14 +561,6 @@ async function getFitnessContext(query, options = {}) {
       if (exercises && !exercises.error) {
         context.push({ title: 'Top Exercises', data: exercises });
         toolsCalled.push('get_top_exercises');
-      }
-    }
-    
-    if (isBodyQuery) {
-      const body = await callMCPTool(`/benchpressonly/body/${username}`, mcpOptions);
-      if (body && !body.error) {
-        context.push({ title: 'Body Stats', data: body });
-        toolsCalled.push('get_body_stats');
       }
     }
     
@@ -949,7 +918,7 @@ exports.handler = async (event, context) => {
           // being exhausted before any answer (finish_reason:'length', truncated/blank). Give headroom
           // and cap reasoning effort so the budget goes to the visible answer.
           max_tokens: isFastRequest ? 600 : 1400,
-          ...(/gpt-5|o1|o3|o4/i.test(model) ? { reasoning: { effort: 'low' } } : {}),
+          ...reasoningOptions(model),
           ...(supportsCustomTemperature(model)
             ? { temperature: mode === 'funny' ? 0.85 : 0.45 }
             : {})

@@ -202,7 +202,7 @@ export default async (req) => {
                 tools: core.TOOL_DEFINITIONS,
                 tool_choice: 'auto',
                 max_tokens: 1200,
-                ...(/gpt-5|o1|o3|o4/i.test(model) ? { reasoning: { effort: 'low' } } : {}),
+                ...core.reasoningOptions(model),
                 ...temperatureField,
               }),
             }, 6000);
@@ -256,7 +256,7 @@ export default async (req) => {
             // Reasoning tokens count against max_tokens on gpt-5-mini; give headroom + cap effort so
             // the answer isn't truncated (finish_reason:'length') before any text streams.
             max_tokens: isFastRequest ? 600 : 1400,
-            ...(/gpt-5|o1|o3|o4/i.test(model) ? { reasoning: { effort: 'low' } } : {}),
+            ...core.reasoningOptions(model),
             ...temperatureField,
           }),
         }, 12000);

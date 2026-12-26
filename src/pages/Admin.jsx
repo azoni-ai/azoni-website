@@ -272,6 +272,7 @@ const AVAILABLE_MODELS = [
   { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI', cost: '~$0.0006' },
   { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI', cost: '~$0.0002' },
   { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI', cost: '~$0.0003' },
+  { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic', cost: '~$0.0003' },
   { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Anthropic', cost: '~$0.003' },
   { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'Google', cost: '~$0.0009' },
   { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Google', cost: '~$0.0002' },
