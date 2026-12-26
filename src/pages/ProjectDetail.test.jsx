@@ -48,7 +48,7 @@ const headings = () => Array.from(container.querySelectorAll('.project-detail-bl
 test('a featured page shows its case study openly, with facts, dated numbers and a closing ask', () => {
   render('fab-stats');
   expect(container.querySelector('details')).toBeNull();
-  expect(headings()).toEqual(expect.arrayContaining(['The problem', 'Approach and key decisions', 'The Discord bot', 'Outcomes', 'Built with Claude Code', 'What I’d do differently']));
+  expect(headings()).toEqual(expect.arrayContaining(['The problem', 'Approach and key decisions', 'The AI assistant', 'The Discord bot', 'Outcomes', 'Built with Claude Code', 'What I’d do differently']));
   const facts = Array.from(container.querySelectorAll('.project-facts dt')).map((node) => node.textContent);
   expect(facts).toEqual(['Dates', 'Role', 'Status', 'Stack', 'Links']);
   expect(container.querySelectorAll('.project-facts-stack li').length).toBeGreaterThan(1);
@@ -57,6 +57,8 @@ test('a featured page shows its case study openly, with facts, dated numbers and
   expect(container.querySelector('.project-proof').textContent).toContain('3,976');
   expect(container.querySelector('.project-proof').textContent).toContain('1,671,711');
   expect(container.textContent).toContain('Claude co-authored 1,327 of its 1,415 commits, counted December 10, 2026 without merges');
+  // The assistant section says what the public README says, and links to it and the code.
+  ['https://github.com/azoni/fab-stats/tree/main/netlify/functions/lib/agent', 'https://github.com/azoni/fab-stats#how-ai-is-used'].forEach((href) => expect(container.querySelector(`a[href="${href}"]`)).not.toBeNull());
   // A screenshot of the FaB Stats home page, cropped above the panels that list players.
   expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-fabstats.jpg');
   expect(container.querySelector('img[src="/images/work-fabstats.jpg"]')).toBeNull();
