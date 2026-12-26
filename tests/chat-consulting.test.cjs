@@ -364,7 +364,7 @@ test('a guess at who Charlton works for gets its own last rule, and no other que
   for (const question of guesses) {
     assert.equal(core.guessesTheClient(question), true, question);
     const last = prompt(question).split('\n\n').at(-1);
-    assert.match(last, /^BEFORE YOU ANSWER: .*a yes or a no would be a guess too\. The whole reply is this one sentence: The site doesn't say who Charlton works for\.$/);
+    assert.match(last, /^BEFORE YOU ANSWER: .*a yes or a no would be a guess too\. Reply with exactly this sentence, with nothing before or after it, .*: The site doesn't say who Charlton works for\.$/);
     assert.equal(prompt(question).replace(last, ''), usual.replace(usual.split('\n\n').at(-1), ''));
   }
   for (const question of others) {

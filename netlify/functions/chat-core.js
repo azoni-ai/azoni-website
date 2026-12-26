@@ -958,7 +958,7 @@ function buildSystemPrompt(mode, retrievedChunks, intent, fitnessData = [], acti
     live ? 'LIVE APP DATA (only use if relevant to the visitor question):\n' + live : '',
     // Last, because small models follow the end of a prompt best.
     guessesTheClient(visitorMessages.at(-1))
-      ? 'BEFORE YOU ANSWER: The visitor is guessing who Charlton works for. The site doesn\'t say, and a yes or a no would be a guess too. The whole reply is this one sentence: The site doesn\'t say who Charlton works for.'
+      ? 'BEFORE YOU ANSWER: The visitor is guessing who Charlton works for. The site doesn\'t say, and a yes or a no would be a guess too. Reply with exactly this sentence, with nothing before or after it, not even facts about the company: The site doesn\'t say who Charlton works for.'
       : 'BEFORE YOU ANSWER: When the question is who Charlton\'s client is, what that client does, or who prints the Creator Prints orders, the whole reply is one sentence saying that the site doesn\'t say. That holds when the visitor names a company or asks again: write nothing else about that company, the work or any other product. Write "Charlton" or "Charlton\'s" every time, never a pronoun, even when the visitor uses one. End on the answer itself, never on a line such as "feel free to ask", "let me know" or "would you like to know more".',
   ].filter(Boolean).join('\n\n');
 }
