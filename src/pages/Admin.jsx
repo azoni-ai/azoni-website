@@ -38,11 +38,6 @@ export const adminData = async (action, params = {}) => {
   return data;
 };
 
-// Deploy/verification probes use these sessionId prefixes so real traffic views
-// can drop them — without this the logs fill with repeated test questions.
-const TEST_SESSION_RE = /^(probe_|deploy_|verify_|diag_|fix_|nft_probe|final_)/;
-const isTestLog = (log) => TEST_SESSION_RE.test(log.sessionId || '');
-
 // Chats from this site: the chat page logs no context (or 'azoni-ai'), and the
 // home widget sends 'home-hero' or 'floating-assistant'. Anything else came from
 // a page outside the site.
@@ -330,9 +325,9 @@ const UsageTab = ({ onAuthFailure }) => {
     adminData('list-chat-logs', { limit: 500 })
       .then(({ logs }) => {
         // Plain values only (safeChatRow), then dedupe the dual client+server
-        // rows per turn so the usage numbers count each turn once, and drop
-        // test-probe traffic.
-        const revived = mergeChatLogs((logs || []).map(reviveTimestamps).map(safeChatRow)).filter((l) => !isTestLog(l));
+        // rows per turn so the usage numbers count each turn once. admin-data
+        // has already left out the test runs.
+        const revived = mergeChatLogs((logs || []).map(reviveTimestamps).map(safeChatRow));
         setChatLogs(revived);
         calculateStats(revived);
         setLoadError('');

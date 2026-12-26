@@ -776,7 +776,8 @@ exports.handler = async (event, context) => {
       isFastRequest,
       requestContext,
       messages,
-      userFormatInstruction: getUserFormatInstruction(latestUserMessage)
+      userFormatInstruction: getUserFormatInstruction(latestUserMessage),
+      model: pricing
     });
 
     // OPENROUTER_API_KEY is the name to use. The old REACT_APP_ name is still read here,

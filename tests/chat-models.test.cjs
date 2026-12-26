@@ -50,6 +50,20 @@ test('Claude Haiku 5.5 is asked for low effort and gets no temperature, which it
   }
 });
 
+// The page names the model under each answer, so the assistant can say it too.
+test('each model is told which one it is', async () => {
+  for (const [id, line] of [['openai/gpt-4o-mini', 'GPT-4o Mini, a model from OpenAI, writes'], ['anthropic/claude-haiku-5.5', 'Claude Haiku 5.5, a model from Anthropic, writes']]) {
+    for (const request of await modelRequests(id)) {
+      const lines = request.messages[0].content.split('\n').filter((l) => l.startsWith('- Which AI model is this'));
+      assert.equal(lines.length, 1);
+      assert.ok(lines[0].includes(line), lines[0]);
+      assert.match(lines[0], /The chat page shows it under each answer, in "Sources and details"\.$/);
+    }
+  }
+  const details = fs.readFileSync(path.join(__dirname, '../src/pages/Chat.jsx'), 'utf8');
+  assert.match(details, /Sources and details/);
+});
+
 // The Work page leaves Row Crew off, so an answer about the work does too.
 test('Row Crew is in the prompt only once a visitor brings rowing up', async () => {
   const mentioned = async (...turns) => {
