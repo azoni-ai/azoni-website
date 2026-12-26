@@ -139,7 +139,7 @@ test('training lookups give the model the listed fields only, on both endpoints'
   for (const text of given) {
     assert.doesNotMatch(text, /777\d\d/);
     for (const kept of [
-      '{"exercise":"Back Squat","bestSet":"301 lb x 1","estimatedMax":"311 lb, worked out from that set, not lifted"}', '{"exercise":"EZ Bar Curls","bestSet":"81 lb x 10"',
+      '"bestSets":["Back Squat: 301 lb x 1 (estimated one-rep max 311 lb)","EZ Bar Curls: 81 lb x 10 (estimated one-rep max 108 lb)"]',
       '{"lift":"Bench Press","start":302,"current":312,"target":322,"progress":"50%","status":"active","targetDate":null,"unit":"lb"}',
       '{"lift":"Pull-ups","start":11,"current":12,"target":13,"progress":"50%","status":"active","targetDate":null,"unit":"reps"}',
       '"longestStreak":9', '"workoutsPerWeek":"1.6"', '"totalSets":14,"totalReps":96', '{"name":"Pull-ups","sessions":18}', '"memberSince":"2025-12-01","totalWorkouts":41',

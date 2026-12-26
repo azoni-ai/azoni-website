@@ -660,9 +660,10 @@ const pick = (record, fields) => Object.fromEntries(
 );
 const pickAll = (records, fields) => (Array.isArray(records) ? records : []).map((record) => pick(record, fields));
 const TRAINING_VIEWS = {
+  // One line per lift, because a small model reads a separate estimate as a weight that was lifted.
   maxes: (data) => ({
-    lifts: pickAll(data.lifts, ['exercise', 'weight', 'reps', 'estimated1RM']).filter((lift) => isWeighedLift(lift.exercise))
-      .map((lift) => ({ exercise: lift.exercise, bestSet: `${lift.weight} lb x ${lift.reps}`, estimatedMax: `${lift.estimated1RM} lb, worked out from that set, not lifted` })),
+    bestSets: (Array.isArray(data.lifts) ? data.lifts : []).filter((lift) => isWeighedLift(lift?.exercise))
+      .map((lift) => `${lift.exercise}: ${lift.weight} lb x ${lift.reps} (estimated one-rep max ${lift.estimated1RM} lb)`),
     note: 'Weights are pounds on the bar, dumbbells or cable. Personal measurements, such as height, are not recorded.',
   }),
   goals: (data) => ({
