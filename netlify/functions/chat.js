@@ -392,9 +392,8 @@ async function retrieveChunks(query, intent, maxChunks = 5, options = {}) {
   } catch (err) {
     console.error('[chat] RAG chunk load failed:', err.message);
   }
-  // Only current records are used (see chat-core). filter() returns a copy, so
-  // the fallback chunks pushed below stay out of the cache.
-  chunks = (chunks || []).filter(core.isRetrievableChunk);
+  // Only current records are used, with their text from chat-core.
+  chunks = core.currentRecords(chunks);
 
   if (!chunks || chunks.length === 0) {
     console.warn('No chunks available, using fallback');

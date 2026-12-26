@@ -280,6 +280,30 @@ test('the prompt covers every product on the home page and agrees with its figur
   assert.match(prompt, /do not describe a typical or plausible workflow as Charlton's/);
 });
 
+// A small model ran facts together or guessed on these, so the prompt spells the answers
+// out. Each one has to match the page it comes from.
+test('the prompt spells out the answers a small model gets wrong, as the site states them', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = (file) => fs.readFileSync(path.join(__dirname, '../src', file), 'utf8');
+  assert.ok(core.buildSystemPrompt('professional', [], { intent: 'general' }).includes(core.SPELLED_OUT_ANSWERS));
+  const answer = (question) => core.SPELLED_OUT_ANSWERS.split('\n').find((line) => line.startsWith(`- ${question}`)) || '';
+
+  assert.match(page('pages/Privacy.jsx'), /Your messages and the assistant&rsquo;s replies are saved in a private Firebase database/);
+  assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
+  assert.match(answer('Is this chat recorded'), /It is recorded\. What a visitor types and each reply are saved in a private database.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
+
+  assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say, so answer neither yes nor no\..*nothing goes live without Charlton's yes/);
+  assert.match(answer('What AI work did Charlton do before 2024?'), /No work with language models or AI coding tools is recorded before 2024.*first AI apps date from December 2024/);
+  assert.match(answer('When did Charlton start with RAG'), /only date recorded is January 2026/);
+  assert.match(core.PRODUCT_FACTS, /used retrieval with embeddings since January 2026/);
+
+  const resume = page('data/resume.js');
+  assert.match(resume, /MCP servers.*completing Anthropic Claude Code coursework/);
+  assert.match(answer('What is MCP'), /resume lists MCP servers among Charlton's AI tools, and no start date is recorded/);
+  assert.match(answer('What is Charlton learning'), /March 2026 resume says Charlton was completing Anthropic's Claude Code coursework/);
+});
+
 // The Work page lists FaB Stats, Old Ways Today, EmbedRoute and Bench Only and
 // leaves Row Crew, Spell Brigade and the Moltbook agent off; the fallbacks agree.
 test('fallback answers and records name the work the site lists', () => {
@@ -317,7 +341,7 @@ test('the Moltbook and activity lookups are off: never offered, routed to or cal
 test('only the listed records are used, and none about Moltbook while its lookup is off', () => {
   assert.equal(core.isRetrievableChunk({ id: 'moltbook-agent', category: 'agents', content: 'x' }), false);
   assert.equal(core.isRetrievableChunk({ id: 'social', category: 'moltbook', content: 'x' }), false);
-  for (const title of core.CURRENT_RECORDS) {
+  for (const title of core.CURRENT_RECORDS.keys()) {
     assert.equal(core.isRetrievableChunk({ id: 'any', title, content: 'x' }), true, title);
     assert.equal(core.isRetrievableChunk({ id: 'any', title, category: 'moltbook', content: 'x' }), false, title);
   }
