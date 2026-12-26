@@ -144,6 +144,7 @@ export default async (req) => {
   const systemPrompt = core.buildSystemPrompt(mode, retrievedChunks, intent, fitnessData, activityData, [], false, {
     isFastRequest,
     requestContext,
+    messages,
     userFormatInstruction: core.getUserFormatInstruction(latestUserMessage),
   });
 

@@ -22,7 +22,7 @@ test('the chat page and /admin offer the models the chat endpoints accept', () =
 });
 
 // Sends one question to both endpoints and returns what each asked the model for.
-async function modelRequests(model) {
+async function modelRequests(model, messages = [{ role: 'user', content: 'What is EmbedRoute?' }]) {
   const requests = [];
   process.env.OPENROUTER_API_KEY = 'unit-test-only';
   global.fetch = async (url, options) => {
@@ -33,7 +33,7 @@ async function modelRequests(model) {
       ? new Response('data: {"choices":[{"delta":{"content":"Hello."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n', { status: 200 })
       : new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'Hello.' } }] }), { status: 200 });
   };
-  const body = JSON.stringify({ messages: [{ role: 'user', content: 'What is EmbedRoute?' }], model, fast: true });
+  const body = JSON.stringify({ messages, model, fast: true });
   await handler({ httpMethod: 'POST', headers: {}, body });
   const { default: streamHandler } = await import('../netlify/functions/chat-stream.mjs');
   const streamed = await streamHandler(new Request('https://example.test/chat-stream', { method: 'POST', body }));
@@ -48,6 +48,19 @@ test('Claude Haiku 5.5 is asked for low effort and gets no temperature, which it
     assert.deepEqual(request.reasoning, { effort: 'low' });
     assert.ok(!('temperature' in request));
   }
+});
+
+// The Work page leaves Row Crew off, so an answer about the work does too.
+test('Row Crew is in the prompt only once a visitor brings rowing up', async () => {
+  const mentioned = async (...turns) => {
+    const messages = turns.map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content }));
+    return (await modelRequests('openai/gpt-4o-mini', messages)).map((request) => /Row Crew/.test(request.messages[0].content));
+  };
+  assert.deepEqual(await mentioned('What has Charlton built?'), [false, false]);
+  assert.deepEqual(await mentioned('What is growing fastest in AI?'), [false, false]);
+  assert.deepEqual(await mentioned('What is Row Crew?'), [true, true]);
+  assert.deepEqual(await mentioned('Is there an app for rowers?', 'Yes, Row Crew.', 'Does it use AI?'), [true, true]);
+  assert.equal(core.detectIntent('What is growing fastest in AI?').intent, 'general');
 });
 
 test('models that take a temperature still get one, and no effort setting', async () => {

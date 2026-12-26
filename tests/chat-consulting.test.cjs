@@ -250,7 +250,7 @@ test('the prompt covers every product on the home page and agrees with its figur
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'fabstats' });
   const running = [...timeline.matchAll(/name: '([^']+)'.*start: \[[^\]]+\],$/gm)].map(([, name]) => name);
   assert.deepEqual(running, ['FaB Stats', 'Old Ways Today', 'Creator Prints', 'BumbleJax', 'azoni.ai']);
-  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Row Crew', 'Bench Only', 'EmbedRoute', 'T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness']) {
+  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Bench Only', 'EmbedRoute', 'T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness']) {
     assert.ok(core.PRODUCT_FACTS.includes(`- ${name} (`) || core.PRODUCT_FACTS.includes(`- ${name}:`), `the assistant has no facts about ${name}`);
   }
   assert.ok(prompt.includes(core.PRODUCT_FACTS));
@@ -282,12 +282,11 @@ test('the prompt covers every product on the home page and agrees with its figur
 // Some models copy the facts into an answer word for word, so an instruction among them
 // would be shown to visitors. Instructions live in the rules of buildSystemPrompt.
 test('the facts hold facts only, and the rules say what to do with them', () => {
-  for (const facts of [core.CONSULTING_FACTS, core.PRODUCT_FACTS]) {
+  for (const facts of [core.CONSULTING_FACTS, core.PRODUCT_FACTS, core.ROW_CREW_FACT]) {
     assert.doesNotMatch(facts, /\b(do not|never) (say|guess|call|link|mention|infer|disclose|invent)\b|\bdon't (guess|call|link|mention)\b|leave it out|only (for|when) a (question|visitor)/i);
   }
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
   assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
-  assert.match(prompt, /Leave Row Crew out of any list of Charlton's work and never link to it/);
 });
 
 // A small model ran facts together or guessed on these, so the prompt spells the answers

@@ -875,6 +875,7 @@ exports.handler = async (event, context) => {
     const finalSystemPrompt = buildSystemPrompt(mode, retrievedChunks, intent, fitnessContext, activityContext, appData, !!realtimeChunk, {
       isFastRequest,
       requestContext,
+      messages,
       userFormatInstruction: getUserFormatInstruction(latestUserMessage)
     });
 
