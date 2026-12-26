@@ -6,6 +6,7 @@ import Seo from '../components/Seo';
 import { useChat } from '../hooks/useChat';
 import useVisitTracker from '../hooks/useVisitTracker';
 import { projectEmailHref } from '../data/consulting';
+import plainText from '../utils/plainText';
 import '../styles/chat-warm.css';
 
 const TOPICS = [
@@ -177,7 +178,8 @@ const Chat = () => {
             <div key={index} className={`chat-message-wrapper ${message.role}`}>
               <span className="chat-speaker">{message.role === 'user' ? 'You' : 'Azoni AI'}</span>
               <div className={`chat-message ${message.role}`}>
-                {message.streaming && !message.content ? <span className="chat-thinking">{message.status || 'Looking into that…'}</span> : message.content}
+                {message.streaming && !message.content ? <span className="chat-thinking">{message.status || 'Looking into that…'}</span>
+                  : message.role === 'assistant' ? plainText(message.content, message.streaming) : message.content}
               </div>
               {message.role === 'assistant' && <AnswerSources message={message} />}
             </div>
