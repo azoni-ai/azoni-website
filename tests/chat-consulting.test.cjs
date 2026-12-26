@@ -287,6 +287,7 @@ test('the facts hold facts only, and the rules say what to do with them', () => 
   }
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
   assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
+  assert.match(prompt.split('\n\n').at(-1), /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
 });
 
 // A small model ran facts together or guessed on these, so the prompt spells the answers
@@ -317,6 +318,8 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
   assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
   assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
+  assert.match(page('data/projects.js'), /I'm one of the engineers on the platform the store runs on, since August 2026\. I didn't build that platform\./);
+  assert.match(answer('Does Charlton work for BumbleJax'), /one of the engineers on the platform the store runs on since August 2026\. Charlton didn't build that platform\./);
 
   const resume = page('data/resume.js');
   assert.match(resume, /MCP servers.*completing Anthropic Claude Code coursework/);
