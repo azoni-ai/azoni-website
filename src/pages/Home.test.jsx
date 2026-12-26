@@ -6,6 +6,7 @@ import Home from './Home';
 import { cardArt } from '../components/home/cardArt';
 import { monthRows } from '../components/home/YearOfDots';
 import { fabStatsProof, hand, homeSections, running, smaller, timeline } from '../data/timeline';
+import { changes, checked, wrote } from '../data/agentRun';
 import { experience } from '../data/profile';
 import { GITHUB_STATS_URL } from '../utils/githubTelemetry';
 
@@ -118,6 +119,16 @@ test('the intro, the hand of cards, and the sections that are switched off', asy
   expect(container.textContent).not.toMatch(/[éÉ]/);
 });
 
+test('the day of agents sits between the intro and the hand, and its heading is the key', async () => {
+  await renderHome();
+  expect([...container.querySelector('.home-top').children].map(node => node.classList[0])).toEqual(['home-intro', 'run', 'hand']);
+  expect(container.querySelector('.run h2').textContent).toBe('Agents write most of my code. Other agents check it. I decide what goes live.');
+  expect([...container.querySelectorAll('.run h2 i')].map(node => node.className)).toEqual(['is-write', 'is-check', 'is-me']);
+  expect([changes.length, wrote]).toEqual([3, 6]);
+  expect(container.querySelector('.run-note').textContent).toBe(`December 16, 2026: 21 agents worked on three changes to this site. Six wrote code, and ${checked} only checked it. How I build with agents`);
+  expect(container.querySelector('.run-note a').getAttribute('href')).toBe('/agents');
+});
+
 test('the page ends with where it started and links to the rest of the site', async () => {
   await renderHome();
   const sections = [...container.querySelectorAll('.home > section')];
@@ -127,8 +138,9 @@ test('the page ends with where it started and links to the rest of the site', as
 
 test('every AI claim links to something a visitor can open', async () => {
   await renderHome();
-  const entries = [...container.querySelectorAll('.home-ai li')];
-  expect(entries.map(entry => entry.querySelector('h3').textContent)).toEqual(['December 2024', 'April 2025', 'January 2026', 'February 2026', 'November 2026']);
+  expect([...container.querySelectorAll('.home-ai h3')].map(year => year.textContent)).toEqual(['2024', '2025', '2026']);
+  const entries = [...container.querySelectorAll('.home-ai li li')];
+  expect(entries.map(entry => entry.querySelector('h4').textContent)).toEqual(['My first AI apps', 'An assistant for this site', 'One server for my agents’ tools', 'FaB Stats, mostly written with Claude', 'An assistant that reads your matches', 'A usage meter for Claude Code']);
   entries.forEach(entry => expect(entry.querySelector('a')).not.toBeNull());
   expect(entries[3].textContent).toContain('Claude co-authored 1,327 of its 1,415 commits');
   expect(fabStatsProof.withClaude).toBeLessThanOrEqual(fabStatsProof.commits);

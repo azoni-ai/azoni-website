@@ -38,7 +38,7 @@ export const projects = [
     longDescription: `I built FaB Stats because players of Flesh and Blood, a trading card game, argued about which decks win with no shared data.
 
 Players log matches, browse hero-level performance, compare matchup win rates, and climb leaderboards. There's a browser extension that imports a player's match history from GEM in one click, a Discord bot for community servers, and a rotating set of daily puzzle minigames (FaBdoku, Bladedash, Brutebrawl) that people play in the morning.`,
-    tech: ['Next.js', 'React', 'TypeScript', 'Firebase', 'Netlify Functions', 'Satori', 'Discord.js'],
+    tech: ['Next.js', 'React', 'TypeScript', 'Claude API', 'Firebase', 'Netlify Functions', 'Satori', 'Discord.js'],
     highlights: [
       'Browser extension imports a player\'s GEM match history in one click',
       'Companion Discord bot with slash commands',
@@ -80,6 +80,21 @@ Players log matches, browse hero-level performance, compare matchup win rates, a
         {
           heading: 'Architecture',
           body: `The site is a Next.js static export on Netlify. Aggregation and Satori share images run in Netlify Functions. Firestore holds the data, and public pages read cached summary docs so per-visitor reads stay low. The browser extension imports a player's match history from GEM. The Discord bot runs on Railway. It logs every gateway disconnect, reconnect and resume, and logs a stray error instead of crashing.`,
+        },
+        {
+          // Restates "How AI is used" in the public README (github.com/azoni/fab-stats).
+          heading: 'The AI assistant',
+          body: `Signed-in players can ask an assistant built on Claude about their own matches, site-wide hero stats and card rules. It’s in beta. Code does the math, and Claude explains the result.`,
+          decisions: [
+            'It has five read-only tools: search card text and the site’s docs by meaning, look up a card, read site-wide hero stats, read the player’s overall record, and read their record in one matchup.',
+            'The player’s ID comes from the sign-in, never from the question or from Claude, so it can open only that player’s matches.',
+            'Each player gets 10 questions a day by default, and each question gets at most five rounds of tool calls.',
+            'It’s told to state only numbers a tool returned, and to say when it has no data. That’s an instruction, not a guarantee.',
+          ],
+          sources: [
+            { label: 'The assistant’s code', href: 'https://github.com/azoni/fab-stats/tree/main/netlify/functions/lib/agent' },
+            { label: 'How AI is used, in the README', href: 'https://github.com/azoni/fab-stats#how-ai-is-used' },
+          ],
         },
         {
           heading: 'The Discord bot',
@@ -489,6 +504,7 @@ My apps and agents call one tool server for data. Its home, health and tool-list
       github: null,
       internal: [
         { to: '/chat', label: 'Try the assistant' },
+        { to: '/agents', label: 'How this site gets built' },
       ],
       code: [
         { href: 'https://github.com/azoni-ai/azoni-website', label: 'Site code' },

@@ -1,0 +1,46 @@
+/* /agents: how the work gets done. It sits on the home page's layout (home.css) and
+   shares its chart (agent-run.css), so only what differs is here. */
+.agents .home-top { padding-bottom: clamp(48px, 8vh, 76px); }
+.agents .home-top h1 { font-size: clamp(2.75rem, 5vw, 4.5rem); text-wrap: balance; }
+.agents .run { margin-top: clamp(36px, 6vh, 60px); }
+.agents :is(ol, ul) { padding: 0; list-style: none; }
+.agents section:not(.home-top) { padding-top: clamp(72px, 11vh, 112px); }
+.agents h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.22; letter-spacing: -.012em; text-wrap: balance; }
+.agents li > p:not(.agents-when) { margin-top: 8px; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+
+/* What they caught: three moments of the day, in order. */
+.agents-caught > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 3.4vw, 52px); margin: 34px 0 0; }
+.agents-when { margin-bottom: 6px; color: var(--soft); font-size: 1rem; }
+
+/* The rules, on the green of the header: the part to remember. */
+.agents section.agents-rules { margin-top: clamp(72px, 11vh, 112px); padding-block: clamp(56px, 9vh, 88px) clamp(60px, 10vh, 96px); background: var(--table); color: var(--table-ink); }
+.agents-rules > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px clamp(28px, 3.4vw, 52px); margin: 38px 0 0; }
+.agents-rules h3 { font-size: 1.75rem; font-stretch: 80%; line-height: 1.08; letter-spacing: -.015em; }
+.agents .agents-rules li > p { margin-top: 10px; color: var(--table-soft); }
+
+.agents-products > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px clamp(28px, 3.4vw, 52px); margin: 34px 0 0; }
+
+/* The chart again, as a list. */
+.agents-every > p { margin-top: 12px; color: var(--soft); }
+.agents-every > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px clamp(28px, 3.4vw, 52px); margin-top: 34px; }
+.agents-every section:not(.home-top) { padding: 0; }
+.agents-every section > p { margin-top: 2px; font-size: 1.0625rem; }
+.agents-every ol { display: grid; gap: 16px; margin: 18px 0 0; font-size: 1rem; line-height: 1.45; }
+.agents-every li { position: relative; padding-left: 22px; }
+.agents-every li::before { content: ""; position: absolute; left: 0; top: .4em; width: 11px; height: 11px; border-radius: 3px; background: var(--table); }
+.agents-every .is-check::before { background: #7fb59b; }
+.agents-every b { display: block; font-weight: 700; }
+.agents-end { padding-bottom: clamp(84px, 14vh, 140px); }
+
+@media (max-width: 900px) {
+  .agents-caught > ol, .agents-rules > ul, .agents-products > ul, .agents-every > div { grid-template-columns: 1fr; gap: 32px; }
+  .agents section :is(p, li) { max-width: 60ch; }
+  .agents-every > div { gap: 48px; }
+}
+/* On paper the band is white too, and the list keeps the colours of its marks. */
+@media print {
+  .agents section.agents-rules { margin-top: 0; padding-block: 48px 0; background: none; color: var(--ink); --table-soft: var(--soft); }
+  .agents section:not(.home-top) { padding-top: 48px; }
+  .agents-every li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .agents li { break-inside: avoid; }
+}

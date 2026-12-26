@@ -15,12 +15,16 @@
 const PAGES = {
   '/': {
     title: 'Charlton Smith · Principal AI engineer',
-    description: 'I build software people use, and I keep it running. Principal AI engineer in the Seattle area.',
+    description: 'I build software people use, and I keep it running. Agents write most of my code, and I decide what goes live. Principal AI engineer in the Seattle area.',
   },
   '/meet': {
     title: 'Book a call with Charlton Smith',
     description: 'A 30-minute call with Charlton Smith, principal AI engineer.',
     noIndex: true,
+  },
+  '/agents': {
+    title: 'How I build with agents · Charlton Smith',
+    description: 'Agents write most of my code, other agents check it, and I decide what goes live. One real day of it, agent by agent, and the rules I work by.',
   },
   '/about': {
     title: 'About · Charlton Smith',
@@ -102,7 +106,7 @@ const PAGES = {
 // Keep in step with PAGES.
 export const config = {
   path: [
-    '/', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy',
+    '/', '/agents', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy',
     '/projects/dustbunny', '/projects/oli-fitness', '/projects/fab-stats', '/projects/azoni-ai',
     '/projects/old-ways-today', '/projects/embedroute', '/projects/bench-only', '/projects/hashmaps',
     '/projects/creator-prints', '/projects/bumblejax',

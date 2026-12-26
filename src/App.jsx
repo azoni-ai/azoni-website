@@ -14,6 +14,7 @@ const Home = lazy(() => import("./pages/Home"));
 // SpellBrigade is a ~15k-line game engine; keep it out of the main bundle so the
 // consulting pages don't pay to parse it. Only /game pulls the chunk.
 const SpellBrigade = lazy(() => import("./components/SpellBrigade"));
+const Agents = lazy(() => import("./pages/Agents"));
 const Projects = lazy(() => import("./pages/Projects"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const Chat = lazy(() => import("./pages/Chat"));
@@ -61,6 +62,7 @@ const App = () => {
               <Route path="/meet" element={<Meet />} />
               <Route path="/about" element={<About />} />
               <Route path="/aboutme" element={<Navigate to="/about" replace />} />
+              <Route path="/agents" element={<Agents />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:id" element={<ProjectDetail />} />
               <Route path="/chat" element={<Chat />} />

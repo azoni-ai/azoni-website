@@ -36,11 +36,14 @@ const PROJECT_PAGE = [
 const SOURCES = {
   '/': [
     'src/pages/Home.jsx',
+    'src/components/home/AgentRun.jsx',
     'src/components/home/ProjectHand.jsx',
     'src/components/home/YearOfDots.jsx',
     'src/components/home/cardArt.jsx',
     'src/data/timeline.js',
+    'src/data/agentRun.js',
   ],
+  '/agents': ['src/pages/Agents.jsx', 'src/components/home/AgentRun.jsx', 'src/data/agentRun.js'],
   '/about': ['src/pages/About.jsx', 'src/data/profile.js'],
   '/resume': ['src/pages/Resume.jsx', 'src/data/resume.js', 'public/CharltonResume.pdf'],
   '/projects': [

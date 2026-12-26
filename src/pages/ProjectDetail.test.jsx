@@ -48,7 +48,7 @@ const headings = () => Array.from(container.querySelectorAll('.project-detail-bl
 test('a featured page shows its case study openly, with facts, dated numbers and a closing ask', () => {
   render('fab-stats');
   expect(container.querySelector('details')).toBeNull();
-  expect(headings()).toEqual(expect.arrayContaining(['The problem', 'Approach and key decisions', 'The Discord bot', 'Outcomes', 'Built with Claude Code', 'What I’d do differently']));
+  expect(headings()).toEqual(expect.arrayContaining(['The problem', 'Approach and key decisions', 'The AI assistant', 'The Discord bot', 'Outcomes', 'Built with Claude Code', 'What I’d do differently']));
   const facts = Array.from(container.querySelectorAll('.project-facts dt')).map((node) => node.textContent);
   expect(facts).toEqual(['Dates', 'Role', 'Status', 'Stack', 'Links']);
   expect(container.querySelectorAll('.project-facts-stack li').length).toBeGreaterThan(1);
@@ -57,6 +57,8 @@ test('a featured page shows its case study openly, with facts, dated numbers and
   expect(container.querySelector('.project-proof').textContent).toContain('3,976');
   expect(container.querySelector('.project-proof').textContent).toContain('1,671,711');
   expect(container.textContent).toContain('Claude co-authored 1,327 of its 1,415 commits, counted December 10, 2026 without merges');
+  // The assistant section says what the public README says, and links to it and the code.
+  ['https://github.com/azoni/fab-stats/tree/main/netlify/functions/lib/agent', 'https://github.com/azoni/fab-stats#how-ai-is-used'].forEach((href) => expect(container.querySelector(`a[href="${href}"]`)).not.toBeNull());
   // A screenshot of the FaB Stats home page, cropped above the panels that list players.
   expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-fabstats.jpg');
   expect(container.querySelector('img[src="/images/work-fabstats.jpg"]')).toBeNull();
@@ -85,11 +87,11 @@ test('prev and next stay inside the featured set', () => {
   expect(container.querySelector('.project-detail-foot-link--next')).toBeNull();
 });
 
-test('the assistant and tool server page links to the assistant and both codebases, not to /moltbook', () => {
+test('the assistant and tool server page links to the assistant, how the site is built and both codebases, not to /moltbook', () => {
   render('azoni-ai');
   expect(container.querySelector('h1').textContent).toBe('azoni.ai assistant and tool server');
   const hrefs = Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.getAttribute('href'));
-  expect(hrefs).toEqual(['/chat', 'https://github.com/azoni-ai/azoni-website', 'https://github.com/azoni/azoni-mcp']);
+  expect(hrefs).toEqual(['/chat', '/agents', 'https://github.com/azoni-ai/azoni-website', 'https://github.com/azoni/azoni-mcp']);
   expect(headings()).toEqual(['The problem', 'The assistant and its grounding', 'The tool server', 'Architecture', 'What I’d do differently']);
   // The tool server's own README: three public routes, keys for the rest, 100 a minute and 60 for writes.
   expect(container.textContent).toContain('Its home, health and tool-list routes are public, and every other route needs an access key. It allows 100 requests a minute, and 60 a minute for writes.');

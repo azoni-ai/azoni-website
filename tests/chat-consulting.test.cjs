@@ -228,7 +228,7 @@ test('streaming and non-streaming use the same consulting prompt and preserve SS
 
 // The home page sends visitors here to ask about the work, so the assistant has
 // to know every product on it, with the same figures (src/data/timeline.js).
-test('the prompt covers every product on the home page and agrees with its figures', () => {
+test('the prompt covers every product on the home page and agrees with its figures', async () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const timeline = fs.readFileSync(path.join(__dirname, '../src/data/timeline.js'), 'utf8');
@@ -244,6 +244,12 @@ test('the prompt covers every product on the home page and agrees with its figur
   const fabLine = core.PRODUCT_FACTS.split('\n').find((line) => line.startsWith('- FaB Stats ('));
   for (const stated of [`${n(players)} players`, `${n(matches)} matches`, `${n(withClaude)} of its ${n(commits)} commits`]) {
     assert.ok(fabLine.includes(stated), `the site states "${stated}" but the FaB Stats facts do not`);
+  }
+  // The day of agents on the home page and /agents.
+  const run = await import('../src/data/agentRun.js');
+  const aiLine = core.PRODUCT_FACTS.split('\n').find((line) => line.startsWith('- How Charlton uses AI:'));
+  for (const stated of [`on ${run.RUN_DATE}`, `${run.agents.length} agents`, `${run.wrote} wrote code and ${run.checked} only checked it`]) {
+    assert.ok(aiLine.includes(stated), `the site states "${stated}" but the facts about how Charlton uses AI do not`);
   }
   const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
   assert.ok(prompt.includes(`As of ${checked}`));

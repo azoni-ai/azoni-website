@@ -9,7 +9,7 @@
 .home section:not(.home-top) { padding-inline: var(--gutter); }
 
 /* The table */
-.home-top { padding-top: clamp(104px, 13vh, 132px); background: var(--table); color: var(--table-ink); overflow: hidden; }
+.home-top { padding-top: clamp(96px, 11.5vh, 124px); background: var(--table); color: var(--table-ink); overflow: hidden; }
 /* The intro, on the same two columns as the sections further down: the name and role
    on the left, a few lines about the work on the right, their first lines level. */
 .home-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; gap: 16px clamp(28px, 4vw, 56px); padding-inline: var(--gutter); }
@@ -17,10 +17,13 @@
 .home-role { margin-top: .7em; color: var(--table-soft); text-wrap: balance; }
 .home-who { max-width: 34em; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.38; text-wrap: pretty; }
 
+/* The run chart sits between the intro and the hand; its own rules are in agent-run.css. */
+.home-top .run { margin-top: clamp(28px, 4.4vh, 44px); }
+
 /* Everything inside the hand is sized in em, so it scales with the window as one piece.
    The cards turn around a point far below them; 2.5 degrees there is a step of 12.1em,
    which leaves two thirds of each card in view. Its words keep to that part. */
-.hand { position: relative; height: 35em; margin: 44px 0 0; padding: 0; list-style: none; font-size: min(0.93vw, 17px); line-height: 1.32; }
+.hand { position: relative; height: 35em; margin: 30px 0 0; padding: 0; list-style: none; font-size: min(0.93vw, 17px); line-height: 1.32; }
 .hand li { --angle: calc(var(--turn) * 2.5deg); position: absolute; left: 50%; top: .6em; width: 17.9em; margin-left: -8.95em; transform: rotate(var(--angle)); transform-origin: 50% 277em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .hand li:hover, .hand li:focus-within { z-index: 1; transform: rotate(var(--angle)) translateY(-1.6em); }
 .hand-card { display: flex; flex-direction: column; height: 29.2em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
@@ -65,11 +68,15 @@
 /* The rest of the page: a heading on the left, its content on the right. */
 .home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(28px, 4vw, 56px); }
 .home-ai, .home-running, .home-smaller, .home-before { padding-top: clamp(84px, 14vh, 140px); }
-.home-ai > div p { margin-top: 12px; max-width: 34ch; color: var(--soft); }
-.home-ai ol { display: grid; gap: 28px; margin: 6px 0 0; padding: 0; list-style: none; }
-.home-ai li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 2px 20px; }
-.home-ai h3 { font-size: inherit; font-weight: 700; line-height: inherit; }
-.home-ai li p { max-width: 56ch; }
+.home-ai h2 + p { margin-top: 12px; color: var(--soft); }
+/* A column for each year, and two for the busiest. */
+.ai-years, .ai-years ul { margin: 0; padding: 0; list-style: none; }
+.ai-years { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 48px clamp(28px, 3.4vw, 48px); margin-top: clamp(36px, 6vh, 60px); }
+.ai-years h3 { margin-left: -.03em; font-size: clamp(4rem, 8.4vw, 7.6rem); font-stretch: 75%; font-weight: 800; line-height: .8; letter-spacing: -.035em; }
+.ai-years ul { display: grid; gap: 30px clamp(28px, 3.4vw, 48px); margin-top: 30px; }
+.ai-years > li:last-child ul { grid-template-columns: 1fr 1fr; }
+.ai-years h4 { font-size: 1.1875rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+.ai-years p { margin-top: 6px; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
 .home-running ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(20px, 2.4vw, 32px); margin: 28px 0 32px; padding: 0; list-style: none; }
 .home-running img { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 481; object-fit: cover; object-position: top; margin-bottom: 12px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20, 32, 26, .14); }
 .home-running li a { font-weight: 600; }
@@ -93,7 +100,7 @@
 @media (prefers-reduced-motion: reduce) { .hand li { transition: none; } }
 /* A printed page often gets the tall chart, whose dots would print before they grow in.
    Zero time, unlike none, doesn't make the chart on screen replay its dots after printing. */
-@media print { .is-seen .dot { animation-duration: 0s; animation-delay: 0s; } }
+@media print { .is-seen .dot { animation-duration: 0s; animation-delay: 0s; } .home :is(h2, h3, h2 + p, h3 + p:not(:last-child)) { break-after: avoid; } }
 
 /* The hand opens into a row you swipe, with the words back at full width. Eight
    cards need more room than the rest of the page, so the hand opens sooner. */
@@ -119,6 +126,10 @@
 }
 @media (max-width: 900px) {
   .home { font-size: 1.0625rem; }
+  .ai-years { grid-template-columns: 1fr; }
+  .ai-years h3 { font-size: min(24vw, 6.5rem); }
+  .ai-years ul { margin-top: 22px; }
+  .ai-years p { max-width: 60ch; }
   .home-split, .home-intro { grid-template-columns: 1fr; gap: 22px; }
   .home-top h1 { font-size: min(12.4vw, 4rem); }
   .home-smaller ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -137,7 +148,7 @@
   .home-wordmark { font-size: 36vw; }
   .home-github dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 32px; }
   .home-github dd { font-size: 1.7rem; }
-  .home-ai li { grid-template-columns: 1fr; }
+  .ai-years > li:last-child ul { grid-template-columns: 1fr; }
   .home-running ul { grid-template-columns: 1fr; gap: 30px; }
   .home-smaller ul { grid-template-columns: 1fr; gap: 20px; }
   .home-smaller li a { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 16px; }

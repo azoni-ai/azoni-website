@@ -16,7 +16,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const load = (file) => import(pathToFileURL(path.join(root, file)).href);
 
 // The main pages that get their own preview; project pages are added from the data.
-const MAIN_PAGES = ['/', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy'];
+const MAIN_PAGES = ['/', '/agents', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy'];
 
 // pageTitle and the canonical from src/components/Seo.jsx.
 const seoSource = read('src/components/Seo.jsx');

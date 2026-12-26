@@ -2,12 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
+import AgentRun from '../components/home/AgentRun';
 import ProjectHand from '../components/home/ProjectHand';
 import YearOfDots from '../components/home/YearOfDots';
 import { cardArt } from '../components/home/cardArt';
 import useGithubStats from '../hooks/useGithubStats';
 import keepNamesTogether from '../utils/keepNamesTogether';
 import { commitSplitOf, getCommitAttribution, getContributionTiles, getDailyContributions, isShownCommit } from '../utils/githubTelemetry';
+import { RUN_DATE, agents, checked } from '../data/agentRun';
 import { PROOF_CHECKED, fabStatsProof, homeSections, running, smaller } from '../data/timeline';
 import { resumePath } from '../data/consulting';
 import '../styles/home.css';
@@ -28,7 +30,7 @@ export default function Home() {
   const tagged = attribution?.segments.filter(({ key }) => key === 'claude' || key === 'both').reduce((sum, { value }) => sum + value, 0);
 
   return <Layout>
-    <Seo path="/" description="I build software people use, and I keep it running. Principal AI engineer in the Seattle area." />
+    <Seo path="/" description="I build software people use, and I keep it running. Agents write most of my code, and I decide what goes live. Principal AI engineer in the Seattle area." />
     <div className="home">
       <section className="home-top">
         <div className="home-intro">
@@ -38,6 +40,9 @@ export default function Home() {
           </div>
           <p className="home-who">I build software people use, and I keep it running. Since 2024 I’ve built AI assistants, agents and developer tools, and rebuilt all my workflows around AI.</p>
         </div>
+        <AgentRun>
+          <p className="run-note">{RUN_DATE}: {agents.length} agents worked on three changes to this site. Six wrote code, and {checked} only checked it. <Link to="/agents">How I build with agents</Link></p>
+        </AgentRun>
         <ProjectHand />
       </section>
 
@@ -61,31 +66,48 @@ export default function Home() {
         <YearOfDots daily={getDailyContributions(githubStats)} loading={loading} />
       </section>
 
-      <section className="home-ai home-split" aria-labelledby="ai-heading">
-        <div>
-          <h2 id="ai-heading">AI work you can check</h2>
-          {attribution && <p>Claude Code is tagged on {count(tagged)} of {count(attribution.sampleSize)} recent commits I sampled from my public projects.</p>}
-        </div>
-        <ol>
+      <section className="home-ai" aria-labelledby="ai-heading">
+        <h2 id="ai-heading">AI work you can check</h2>
+        {attribution && <p>Claude Code is tagged on {count(tagged)} of {count(attribution.sampleSize)} recent commits I sampled from my public projects.</p>}
+        <ol className="ai-years">
           <li>
-            <h3>December 2024</h3>
-            <p>I built a GPT-4 chat app in the same weeks as crypto scripts for OpenSea, Flashbots and Solana. By March I had <Out href="https://github.com/azoni/azoniAi-discord">a Discord assistant</Out> that read my calendar, summarized files and remembered facts about people.</p>
+            <h3>2024</h3>
+            <ul>
+              <li>
+                <h4>My first AI apps</h4>
+                <p>In December I built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana. By March 2025 I had <Out href="https://github.com/azoni/azoniAi-discord">a Discord assistant</Out> that read my calendar, summarized files and remembered facts about people.</p>
+              </li>
+            </ul>
           </li>
           <li>
-            <h3>April 2025</h3>
-            <p><Link to="/chat">This site’s assistant</Link> went live. Since January 2026 it has <Out href="https://github.com/azoni-ai/azoni-website/commit/a11ce67">searched my records with embeddings</Out>. I told it to answer only from records I wrote or checked, and to say when it doesn’t know.</p>
+            <h3>2025</h3>
+            <ul>
+              <li>
+                <h4>An assistant for this site</h4>
+                <p><Link to="/chat">It went live</Link> in April. Since January 2026 it has <Out href="https://github.com/azoni-ai/azoni-website/commit/a11ce67">searched my records with embeddings</Out>. I told it to answer only from records I wrote or checked, and to say when it doesn’t know.</p>
+              </li>
+            </ul>
           </li>
           <li>
-            <h3>January 2026</h3>
-            <p>I moved my agents’ tools onto <Out href="https://github.com/azoni/azoni-mcp">one server I wrote</Out>, so access and rate limits live in one place.</p>
-          </li>
-          <li>
-            <h3>February 2026</h3>
-            <p>FaB Stats was an empty template on the 23rd. It now tracks {count(fabStatsProof.matches)} matches, and Claude co-authored {count(fabStatsProof.withClaude)} of its {count(fabStatsProof.commits)} commits, counted {PROOF_CHECKED} without merges. <Out href="https://github.com/azoni/fab-stats/commits">Every one is public</Out>.</p>
-          </li>
-          <li>
-            <h3>November 2026</h3>
-            <p>I published <Out href="https://github.com/azoni/claude-usage-meter">a Claude Code plugin</Out> that shows how much of your Claude plan you’ve used and when it resets.</p>
+            <h3>2026</h3>
+            <ul>
+              <li>
+                <h4>One server for my agents’ tools</h4>
+                <p>In January I moved them onto <Out href="https://github.com/azoni/azoni-mcp">a server I wrote</Out>, so access and rate limits live in one place.</p>
+              </li>
+              <li>
+                <h4>FaB Stats, mostly written with Claude</h4>
+                <p>It was an empty template on February 23. It now tracks {count(fabStatsProof.matches)} matches, and Claude co-authored {count(fabStatsProof.withClaude)} of its {count(fabStatsProof.commits)} commits, counted {PROOF_CHECKED} without merges. <Out href="https://github.com/azoni/fab-stats/commits">Every one is public</Out>.</p>
+              </li>
+              <li>
+                <h4>An assistant that reads your matches</h4>
+                <p><Out href="https://github.com/azoni/fab-stats/tree/main/netlify/functions/lib/agent">I built it into FaB Stats</Out> in June and opened the beta to players at the end of August. Code does the math, and Claude explains the result.</p>
+              </li>
+              <li>
+                <h4>A usage meter for Claude Code</h4>
+                <p>In November I published <Out href="https://github.com/azoni/claude-usage-meter">a plugin</Out> that shows how much of your Claude plan you’ve used and when it resets.</p>
+              </li>
+            </ul>
           </li>
         </ol>
       </section>
