@@ -54,6 +54,33 @@ function bearerToken(event) {
 // reads as no time instead of throwing and failing the whole list.
 const tsToIso = (t) => (typeof t?.toDate === 'function' ? t.toDate().toISOString() : null);
 
+// Test runs name their sessions like this, and the list of conversations leaves them out.
+const TEST_SESSION = /^(probe_|deploy_|verify_|diag_|fix_|nft_probe|final_)/;
+// How visitors' sessions are named: the chat page, the home page's old chat box, and a request without a name.
+const VISITOR_SESSIONS = ['session_', 'home_', 'server_'];
+
+// The newest conversations. One test run can fill the newest rows, so visitors' sessions are also
+// looked up by name. When such a lookup fails, the list still shows what the newest rows hold.
+async function listChatLogs(count) {
+  const rows = db.collection('chatLogs');
+  const [newest, ...byName] = await Promise.allSettled([
+    rows.orderBy('timestamp', 'desc').limit(count).get(),
+    ...VISITOR_SESSIONS.map((name) => rows.where('sessionId', '>=', name).where('sessionId', '<', `${name}\uf8ff`)
+      .orderBy('sessionId', 'desc').limit(count).get()),
+  ]);
+  if (newest.status === 'rejected') throw newest.reason;
+  const found = new Map();
+  for (const lookup of [newest, ...byName]) {
+    if (lookup.status === 'rejected') console.warn('[admin-data] a chat log lookup by session name failed:', lookup.reason?.message);
+    else for (const doc of lookup.value.docs) found.set(doc.id, { id: doc.id, ...doc.data() });
+  }
+  return [...found.values()]
+    .filter((row) => !TEST_SESSION.test(row.sessionId || ''))
+    .map((row) => ({ ...row, timestamp: tsToIso(row.timestamp) }))
+    .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''))
+    .slice(0, count);
+}
+
 exports.handler = async (event) => {
   const headers = {
     'Access-Control-Allow-Origin': '*',
@@ -87,14 +114,9 @@ exports.handler = async (event) => {
 
   try {
     switch (action) {
-      // Chat usage tab: bounded read of visitor conversations.
+      // Chat activity tab: bounded read of visitor conversations.
       case 'list-chat-logs': {
-        const count = Math.min(payload.limit || 300, 500);
-        const snap = await db.collection('chatLogs').orderBy('timestamp', 'desc').limit(count).get();
-        const logs = snap.docs.map((d) => {
-          const row = { id: d.id, ...d.data() };
-          return { ...row, timestamp: tsToIso(row.timestamp) };
-        });
+        const logs = await listChatLogs(Math.min(payload.limit || 300, 500));
         return { statusCode: 200, headers, body: JSON.stringify({ logs }) };
       }
 

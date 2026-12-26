@@ -33,6 +33,27 @@ function promiseWithTimeout(promise, timeoutMs, label) {
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const EMBEDDING_MODEL = 'text-embedding-3-small';
 
+// When OpenRouter refuses, for example because its credit has run out, GPT-4o Mini answers straight
+// from OpenAI, with the key the note search above already uses. The chat page tries chat-stream first
+// and comes here when that fails, so this one place covers both.
+const BACKUP_MODEL = 'openai/gpt-4o-mini';
+async function askBackup(request) {
+  if (!OPENAI_API_KEY) return null;
+  try {
+    const response = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
+      body: JSON.stringify({ ...request, model: 'gpt-4o-mini' })
+    }, 11000);
+    const data = await readJsonResponse(response, 'OpenAI chat completion');
+    if (response.ok) return data;
+    console.error('[chat] OpenAI refused the backup request:', { status: response.status, message: data.error?.message });
+  } catch (err) {
+    console.error('[chat] OpenAI backup request failed:', err.message);
+  }
+  return null;
+}
+
 function cosineSimilarity(a, b) {
   if (!a || !b || a.length !== b.length) return 0;
   let dotProduct = 0, normA = 0, normB = 0;
@@ -666,8 +687,8 @@ exports.handler = async (event, context) => {
     const journeyId = typeof rawJourneyId === 'string' ? rawJourneyId.slice(0, 60) : null;
     const turnId = typeof rawTurnId === 'string' ? rawTurnId.slice(0, 60) : null;
     
-    const model = MODEL_PRICING[requestedModel] ? requestedModel : DEFAULT_MODEL;
-    const pricing = MODEL_PRICING[model];
+    let model = MODEL_PRICING[requestedModel] ? requestedModel : DEFAULT_MODEL;
+    let pricing = MODEL_PRICING[model];
     const messages = sanitizeChatMessages(rawMessages);
     currentRequestMeta = { sessionId: requestSessionId || '', requestContext, mode, journeyId, turnId };
 
@@ -771,12 +792,29 @@ exports.handler = async (event, context) => {
       appData = result?.context || [];
     }
 
-    // Build system prompt with context
-    const finalSystemPrompt = buildSystemPrompt(mode, retrievedChunks, intent, fitnessContext, activityContext, appData, !!realtimeChunk, {
-      isFastRequest,
-      requestContext,
-      messages,
-      userFormatInstruction: getUserFormatInstruction(latestUserMessage)
+    // Build the request, with the system prompt that names the model answering
+    const requestFor = (answeringModel) => ({
+      messages: [
+        {
+          role: 'system',
+          content: buildSystemPrompt(mode, retrievedChunks, intent, fitnessContext, activityContext, appData, !!realtimeChunk, {
+            isFastRequest,
+            requestContext,
+            messages,
+            userFormatInstruction: getUserFormatInstruction(latestUserMessage),
+            model: MODEL_PRICING[answeringModel]
+          })
+        },
+        ...modelMessages
+      ],
+      // gpt-5-mini is a reasoning model: reasoning tokens count against max_tokens, so 750 was
+      // being exhausted before any answer (finish_reason:'length', truncated/blank). Give headroom
+      // and cap reasoning effort so the budget goes to the visible answer.
+      max_tokens: isFastRequest ? 600 : 1400,
+      ...reasoningOptions(answeringModel),
+      ...(supportsCustomTemperature(answeringModel)
+        ? { temperature: mode === 'funny' ? 0.85 : 0.45 }
+        : {})
     });
 
     // OPENROUTER_API_KEY is the name to use. The old REACT_APP_ name is still read here,
@@ -808,21 +846,7 @@ exports.handler = async (event, context) => {
           'HTTP-Referer': 'https://azoni.ai',
           'X-Title': 'Charlton Smith Consulting Assistant'
         },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: 'system', content: finalSystemPrompt },
-            ...modelMessages
-          ],
-          // gpt-5-mini is a reasoning model: reasoning tokens count against max_tokens, so 750 was
-          // being exhausted before any answer (finish_reason:'length', truncated/blank). Give headroom
-          // and cap reasoning effort so the budget goes to the visible answer.
-          max_tokens: isFastRequest ? 600 : 1400,
-          ...reasoningOptions(model),
-          ...(supportsCustomTemperature(model)
-            ? { temperature: mode === 'funny' ? 0.85 : 0.45 }
-            : {})
-        })
+        body: JSON.stringify({ model, ...requestFor(model) })
       }, isFastRequest ? 4500 : 11000);
     } catch (err) {
       console.error('[chat] OpenRouter fetch failed, using local fallback:', err.message);
@@ -863,19 +887,26 @@ exports.handler = async (event, context) => {
     if (!response.ok) {
       const upstreamMessage = data.error?.message || data.message || 'API error';
       console.error('OpenRouter error:', { status: response.status, message: upstreamMessage });
-      const fallback = buildFallbackChatResponse({
-        query: latestUserMessage,
-        intent,
-        retrievedChunks,
-        model,
-        pricing,
-        reason: `OpenRouter error ${response.status}: ${upstreamMessage}`
-      });
-      return {
-        statusCode: 200,
-        headers,
-        body: JSON.stringify(fallback)
-      };
+      const backup = await askBackup(requestFor(BACKUP_MODEL));
+      if (!backup) {
+        const fallback = buildFallbackChatResponse({
+          query: latestUserMessage,
+          intent,
+          retrievedChunks,
+          model,
+          pricing,
+          reason: `OpenRouter error ${response.status}: ${upstreamMessage}`
+        });
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify(fallback)
+        };
+      }
+      // The name shows on the page and in the admin list, so a refusal stays visible.
+      data = backup;
+      model = BACKUP_MODEL;
+      pricing = { ...MODEL_PRICING[BACKUP_MODEL], name: `${MODEL_PRICING[BACKUP_MODEL].name} (backup)` };
     }
 
     // Guard: a reasoning model can spend its whole budget on reasoning and return an empty

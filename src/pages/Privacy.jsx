@@ -7,7 +7,7 @@ import { profile } from '../data/profile';
 // Each section describes what the code does today (netlify/functions/meet.js,
 // chat-core.js, client-error.js, log-visit.js and the Spell Brigade client).
 // Update this page and LAST_UPDATED when one of those flows changes.
-const LAST_UPDATED = '2026-11-02';
+const LAST_UPDATED = '2026-12-26';
 const LAST_UPDATED_LABEL = new Date(`${LAST_UPDATED}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 const Privacy = () => (
@@ -42,7 +42,7 @@ const Privacy = () => (
 
         <section className="privacy-section">
           <h2>AI and hosting services</h2>
-          <p>To answer you, the assistant sends your message to OpenRouter, which passes it to the model provider that writes the reply. Your message may also be sent to OpenAI to create an embedding, a numeric summary used to find the relevant parts of my notes. Netlify hosts the site and its server functions. Avoid sharing confidential client information, credentials, or sensitive personal information in the assistant. Email is the better starting point for discussing a project.</p>
+          <p>To answer you, the assistant sends your message to OpenRouter, which passes it to the model provider that writes the reply. If OpenRouter turns it down, your message goes straight to OpenAI, which writes the reply instead. Your message may also be sent to OpenAI to create an embedding, a numeric summary used to find the relevant parts of my notes. Netlify hosts the site and its server functions. Avoid sharing confidential client information, credentials, or sensitive personal information in the assistant. Email is the better starting point for discussing a project.</p>
         </section>
 
         <section className="privacy-section">

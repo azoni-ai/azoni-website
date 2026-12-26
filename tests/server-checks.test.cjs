@@ -20,14 +20,19 @@ function freshOwnerAuth(env = {}) {
   return mod.exports;
 }
 
-// A Firestore stand-in that records writes and answers the reads these
-// functions make with empty results.
-function fakeAdmin() {
+// A Firestore stand-in that records writes and answers the reads these functions make from
+// `stored` ({ collection: [row, ...] }), or with empty results.
+function fakeAdmin(stored = {}) {
   const writes = [];
-  const query = { orderBy: () => query, limit: () => query, get: async () => ({ docs: [] }) };
+  const query = (rows) => ({
+    where: (field, op, value) => query(rows.filter((row) => typeof row[field] === typeof value && (op === '>=' ? row[field] >= value : row[field] < value))),
+    orderBy: (field, direction) => query([...rows].sort((a, b) => (a[field] < b[field] ? -1 : 1) * (direction === 'desc' ? -1 : 1))),
+    limit: (count) => query(rows.slice(0, count)),
+    get: async () => ({ docs: rows.map((row) => ({ id: row.id, data: () => row })) }),
+  });
   const firestore = () => ({
     collection: (name) => ({
-      ...query,
+      ...query(stored[name] || []),
       add: async (doc) => { writes.push({ collection: name, doc }); return { id: `doc-${writes.length}` }; },
       doc: () => ({ get: async () => ({ exists: false }) }),
     }),
@@ -37,8 +42,8 @@ function fakeAdmin() {
   return { writes, admin: { apps: [{}], firestore, initializeApp() {}, credential: { cert: () => ({}) } } };
 }
 
-function load(file, { env = {}, extra = {}, fetch } = {}) {
-  const { writes, admin } = fakeAdmin();
+function load(file, { env = {}, extra = {}, fetch, stored } = {}) {
+  const { writes, admin } = fakeAdmin(stored);
   const fetches = [];
   const warnings = [];
   const mod = { exports: {} };
@@ -162,6 +167,27 @@ test('admin-data limits guesses on every action, not only sign-in', async () => 
   assert.equal((await handler(post({ action: 'auth', password: 'nope' }, { ip: '192.0.2.32' }))).statusCode, 401);
   assert.equal((await handler(post({ action: 'auth', password: 'owner-key' }, { ip: '192.0.2.31' }))).statusCode, 429,
     'sign-in shares the limit with the other actions');
+});
+
+test('the chat list shows visitors\' conversations even when a test run fills the newest rows', async () => {
+  const env = { RAG_ADMIN_KEY: 'owner-key', FIREBASE_PROJECT_ID: 'p', FIREBASE_CLIENT_EMAIL: 'e', FIREBASE_PRIVATE_KEY: 'k' };
+  const at = (minute) => ({ valueOf: () => minute, toDate: () => new Date(Date.UTC(2026, 11, 1, 0, minute)) });
+  const row = (id, sessionId, minute) => ({ id, sessionId, timestamp: at(minute), userMessage: id });
+  const visitors = [row('home-page', 'home_1764547200000_a', 1), row('chat-page', 'session_1764547260000_b', 2), row('unnamed', 'server_1764547320000', 3)];
+  const tests = Array.from({ length: 600 }, (_, i) => row(`test-${i}`, `probe_run_${i}`, 10 + i));
+  const list = async (rows, limit) => {
+    const { handler, warnings } = load('admin-data.js', { env, stored: { chatLogs: rows } });
+    const res = await handler(post({ action: 'list-chat-logs', limit }, { headers: { authorization: 'Bearer owner-key' } }));
+    assert.equal(res.statusCode, 200);
+    return { ids: JSON.parse(res.body).logs.map((log) => log.id), logs: JSON.parse(res.body).logs, warnings };
+  };
+
+  const filled = await list([...visitors, ...tests], 500);
+  assert.deepEqual(filled.ids, ['unnamed', 'chat-page', 'home-page'], 'newest first, without the test runs');
+  assert.equal(filled.logs[0].timestamp, '2026-12-01T00:03:00.000Z');
+  // A session named some other way still shows while it is among the newest, and nothing shows twice.
+  assert.deepEqual((await list([...visitors, row('other', 'old-widget', 4)], 500)).ids, ['other', 'unnamed', 'chat-page', 'home-page']);
+  assert.deepEqual((await list(visitors, 2)).ids, ['unnamed', 'chat-page']);
 });
 
 // Each function maps checkOwner's result itself, so drive every one of them:

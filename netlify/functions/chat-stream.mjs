@@ -146,6 +146,7 @@ export default async (req) => {
     requestContext,
     messages,
     userFormatInstruction: core.getUserFormatInstruction(latestUserMessage),
+    model: pricing,
   });
 
   const maxScore = Math.max(...retrievedChunks.map((c) => c.score), 1);

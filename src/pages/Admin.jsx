@@ -38,11 +38,6 @@ export const adminData = async (action, params = {}) => {
   return data;
 };
 
-// Deploy/verification probes use these sessionId prefixes so real traffic views
-// can drop them — without this the logs fill with repeated test questions.
-const TEST_SESSION_RE = /^(probe_|deploy_|verify_|diag_|fix_|nft_probe|final_)/;
-const isTestLog = (log) => TEST_SESSION_RE.test(log.sessionId || '');
-
 // Chats from this site: the chat page logs no context (or 'azoni-ai'), and the
 // home widget sends 'home-hero' or 'floating-assistant'. Anything else came from
 // a page outside the site.
@@ -330,9 +325,9 @@ const UsageTab = ({ onAuthFailure }) => {
     adminData('list-chat-logs', { limit: 500 })
       .then(({ logs }) => {
         // Plain values only (safeChatRow), then dedupe the dual client+server
-        // rows per turn so the usage numbers count each turn once, and drop
-        // test-probe traffic.
-        const revived = mergeChatLogs((logs || []).map(reviveTimestamps).map(safeChatRow)).filter((l) => !isTestLog(l));
+        // rows per turn so the usage numbers count each turn once. admin-data
+        // has already left out the test runs.
+        const revived = mergeChatLogs((logs || []).map(reviveTimestamps).map(safeChatRow));
         setChatLogs(revived);
         calculateStats(revived);
         setLoadError('');
@@ -467,7 +462,7 @@ const UsageTab = ({ onAuthFailure }) => {
                   <span className={`session-source ${isSiteChat(session.context) ? 'source-portfolio' : 'source-external'}`}>
                     {isSiteChat(session.context) ? 'Portfolio' : 'External'}
                   </span>
-                  <span className="session-model">{session.model || 'gpt-4'}</span>
+                  <span className="session-model">{session.logs[session.logs.length - 1]?.modelName || session.model || 'gpt-4'}</span>
                   <span className="session-messages">{session.logs.length} msg</span>
                   <span
                     className="session-preview"
@@ -504,7 +499,7 @@ const UsageTab = ({ onAuthFailure }) => {
                       {log.usage && (
                         <div className="chat-log-meta">
                           <span>{formatDate(log.timestamp)}</span>
-                          <span>{log.model || 'gpt-4'}</span>
+                          <span>{log.modelName || log.model || 'gpt-4'}</span>
                           <span>In: {log.usage.prompt_tokens}</span>
                           <span>Out: {log.usage.completion_tokens}</span>
                           <span>${log.usage.totalCost}</span>
