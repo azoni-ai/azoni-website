@@ -370,6 +370,8 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
     assert.match(core.PRODUCT_FACTS, stated);
   }
   assert.match(answer('What AI work did Charlton do before 2024?'), /No work with language models or AI coding tools is recorded before 2024.*first AI apps date from December 2024/);
+  assert.match(page('data/projects.js'), /I'm one of the engineers on the platform the store runs on, since August 2026\. I didn't build that platform\./);
+  assert.match(answer('Does Charlton work for BumbleJax'), /one of the engineers on the platform the store runs on since August 2026\. Charlton didn't build that platform\./);
   assert.match(answer('When did Charlton start with RAG'), /only date recorded is January 2026/);
   assert.match(core.PRODUCT_FACTS, /used retrieval with embeddings since January 2026/);
 
@@ -377,8 +379,6 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
   assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
   assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
-  assert.match(page('data/projects.js'), /I'm one of the engineers on the platform the store runs on, since August 2026\. I didn't build that platform\./);
-  assert.match(answer('Does Charlton work for BumbleJax'), /one of the engineers on the platform the store runs on since August 2026\. Charlton didn't build that platform\./);
 
   const resume = page('data/resume.js');
   assert.match(resume, /MCP servers.*completing Anthropic Claude Code coursework/);
