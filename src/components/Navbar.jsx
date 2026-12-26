@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { bookingCta, meetLive, resumePath } from '../data/consulting';
-const links = [{ path: '/projects', label: 'Work' }, { path: '/about', label: 'About' }, { path: resumePath, label: 'Resume' }, { path: '/services', label: 'Consulting' }];
+const links = [{ path: '/projects', label: 'Work' }, { path: '/agents', label: 'AI' }, { path: '/about', label: 'About' }, { path: resumePath, label: 'Resume' }, { path: '/services', label: 'Consulting' }];
 const isCurrent = (pathname, path) => (pathname === path || pathname.startsWith(`${path}/`) ? 'page' : undefined);
 export default function Navbar() {
   const { pathname } = useLocation();

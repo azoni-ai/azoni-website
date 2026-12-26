@@ -66,6 +66,7 @@ test('/index.html goes to the home page inside the app and has no rule in _redir
 
 test('the nav labels typed as addresses go to their pages', () => {
   assert.deepEqual(ruleFor('/work'), { from: '/work', to: '/projects', status: '301' });
+  assert.deepEqual(ruleFor('/ai'), { from: '/ai', to: '/agents', status: '301' });
   assert.deepEqual(ruleFor('/consulting'), { from: '/consulting', to: '/services', status: '301' });
 });
 

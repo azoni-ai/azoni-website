@@ -85,11 +85,11 @@ test('prev and next stay inside the featured set', () => {
   expect(container.querySelector('.project-detail-foot-link--next')).toBeNull();
 });
 
-test('the assistant and tool server page links to the assistant and both codebases, not to /moltbook', () => {
+test('the assistant and tool server page links to the assistant, how the site is built and both codebases, not to /moltbook', () => {
   render('azoni-ai');
   expect(container.querySelector('h1').textContent).toBe('azoni.ai assistant and tool server');
   const hrefs = Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.getAttribute('href'));
-  expect(hrefs).toEqual(['/chat', 'https://github.com/azoni-ai/azoni-website', 'https://github.com/azoni/azoni-mcp']);
+  expect(hrefs).toEqual(['/chat', '/agents', 'https://github.com/azoni-ai/azoni-website', 'https://github.com/azoni/azoni-mcp']);
   expect(headings()).toEqual(['The problem', 'The assistant and its grounding', 'The tool server', 'Architecture', 'What I’d do differently']);
   // The tool server's own README: three public routes, keys for the rest, 100 a minute and 60 for writes.
   expect(container.textContent).toContain('Its home, health and tool-list routes are public, and every other route needs an access key. It allows 100 requests a minute, and 60 a minute for writes.');

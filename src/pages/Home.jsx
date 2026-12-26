@@ -2,12 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Seo from '../components/Seo';
+import AgentRun from '../components/home/AgentRun';
 import ProjectHand from '../components/home/ProjectHand';
 import YearOfDots from '../components/home/YearOfDots';
 import { cardArt } from '../components/home/cardArt';
 import useGithubStats from '../hooks/useGithubStats';
 import keepNamesTogether from '../utils/keepNamesTogether';
 import { commitSplitOf, getCommitAttribution, getContributionTiles, getDailyContributions, isShownCommit } from '../utils/githubTelemetry';
+import { RUN_DATE, agents, checked } from '../data/agentRun';
 import { PROOF_CHECKED, fabStatsProof, homeSections, running, smaller } from '../data/timeline';
 import { resumePath } from '../data/consulting';
 import '../styles/home.css';
@@ -28,7 +30,7 @@ export default function Home() {
   const tagged = attribution?.segments.filter(({ key }) => key === 'claude' || key === 'both').reduce((sum, { value }) => sum + value, 0);
 
   return <Layout>
-    <Seo path="/" description="I build software people use, and I keep it running. Principal AI engineer in the Seattle area." />
+    <Seo path="/" description="I build software people use, and I keep it running. Agents write most of my code, and I decide what goes live. Principal AI engineer in the Seattle area." />
     <div className="home">
       <section className="home-top">
         <div className="home-intro">
@@ -38,6 +40,9 @@ export default function Home() {
           </div>
           <p className="home-who">I build software people use, and I keep it running. Since 2024 I’ve built AI assistants, agents and developer tools, and rebuilt all my workflows around AI.</p>
         </div>
+        <AgentRun>
+          <p className="run-note">{RUN_DATE}: {agents.length} agents worked on three changes to this site. Six wrote code, and {checked} only checked it. <Link to="/agents">How I build with agents</Link></p>
+        </AgentRun>
         <ProjectHand />
       </section>
 

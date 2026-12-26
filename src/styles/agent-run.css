@@ -1,0 +1,63 @@
+/* The run chart (components/home/AgentRun.jsx), on the green table of the home page and
+   /agents. Cream bars wrote code, green bars only checked it, and the coral dot is
+   Charlton, as in "azoni.". Tokens come from site-light.css. */
+.run { --write: var(--table-ink); --check: #7fb59b; position: relative; padding-inline: var(--gutter); }
+.run .run-key { display: flex; flex-wrap: wrap; gap: .3em 1.15em; font-size: clamp(1.4rem, 2.5vw, 2.3rem); line-height: 1.12; }
+.run-key span { display: inline-flex; align-items: center; gap: .36em; }
+.run-key i { flex: none; width: .95em; height: .5em; border-radius: .14em; background: var(--write); }
+.run-key .is-check { background: var(--check); }
+.run-key .is-me { width: .52em; height: .52em; border-radius: 50%; background: var(--dot); }
+
+.run-chart { position: relative; margin-top: clamp(20px, 3vh, 30px); }
+.run-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.run-catch { fill: none; pointer-events: all; }
+.run-lines path { fill: none; stroke: var(--table-soft); stroke-opacity: .5; stroke-width: 1.5; }
+.run-lines .run-quiet { stroke-dasharray: 0 7; stroke-linecap: round; stroke-width: 2; }
+.run-chart text { font: 500 16px var(--font-body); fill: var(--table-ink); }
+.run-agent rect { fill: var(--write); }
+.run-agent.is-check rect { fill: var(--check); }
+.run-chart .run-agent text { font-size: 14.5px; font-stretch: 88%; font-weight: 600; fill: var(--table); }
+.run-chart .run-hour { font-size: 14.5px; font-weight: 400; fill: var(--table-soft); }
+.run-me circle { fill: var(--dot); }
+.run-chart :is(.run-me, .run-callout) text { font-weight: 600; }
+.run-chart .run-callout text { font-size: 15px; paint-order: stroke; stroke: var(--table); stroke-width: 8px; stroke-linejoin: round; }
+.run-tick { fill: var(--write); }
+.run-ring { fill: none; stroke: var(--table-ink); stroke-width: 2; pointer-events: none; }
+.run-read { position: absolute; left: var(--x); z-index: 3; width: max-content; max-width: min(24rem, 74vw); padding: 9px 14px 11px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 1rem; line-height: 1.35; text-wrap: pretty; pointer-events: none; box-shadow: 0 0 0 1px rgba(244, 239, 224, .28); translate: -50% 12px; }
+.run-read b { display: block; font-weight: 700; }
+.run-read.is-start { translate: -20px 12px; }
+.run-read.is-end { translate: calc(-100% + 20px) 12px; }
+.run-small { display: none; }
+.run-note { max-width: 64rem; margin-top: 16px; color: var(--table-soft); font-size: 1.0625rem; line-height: 1.45; text-wrap: balance; }
+.run-note a { white-space: nowrap; color: var(--table-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.run-note a:hover { text-decoration-color: var(--dot); text-decoration-thickness: 3px; }
+
+/* The day plays through once, left to right. */
+@media (prefers-reduced-motion: no-preference) {
+  .run-agent rect { transform-box: fill-box; transform-origin: left; animation: run-grow .45s calc(var(--at) * 1.5s + .15s) cubic-bezier(.2, .8, .3, 1) backwards; }
+  .run-agent text { animation: run-show .25s calc(var(--at) * 1.5s + .4s) backwards; }
+  .run-callout { animation: run-show .4s 1.5s backwards; }
+  @keyframes run-grow { from { transform: scaleX(0); } }
+  @keyframes run-show { from { opacity: 0; } }
+}
+/* Paper gets the finished chart (zero time, so nothing replays on screen afterwards) on
+   white: dark bars wrote code, light ones checked it. */
+@media print {
+  .run { --table: #fff; --table-ink: var(--ink); --table-soft: var(--soft); --write: #0d3b2e; break-inside: avoid; }
+  .run-key i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .run-chart .is-check text { fill: var(--ink); }
+  .run-agent rect, .run-agent text, .run-callout { animation-duration: 0s; animation-delay: 0s; }
+  .run-read, .run-ring { display: none; }
+}
+
+@media (max-width: 1100px) { .run-chart text, .run-chart .run-hour { font-size: 20px; font-stretch: 78%; } .run-chart .run-agent text { display: none; } .run-chart .run-callout text { font-size: 19px; } }
+/* Tablets and phones get the narrow chart, with bigger type and bigger bars to tap. */
+@media (max-width: 900px) {
+  .run .run-key { flex-direction: column; font-size: min(6.3vw, 2rem); }
+  .run-key .is-me { margin-inline: .215em; }
+  .run-wide { display: none; }
+  .run-small { display: block; max-width: 520px; }
+  .run-small :is(text, .run-hour) { font-size: 12.5px; font-stretch: 100%; }
+  .run-small .run-hour { font-size: 12px; }
+  .run-small .run-read { inset-inline: 0; width: auto; max-width: none; translate: 0 12px; }
+}

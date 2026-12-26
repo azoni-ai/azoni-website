@@ -49,11 +49,12 @@ html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 .site-header nav { display: flex; gap: clamp(13px, 2vw, 28px); }
 .site-header nav a { padding-block: 8px; }
 .site-header nav a:hover, .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 2px; text-decoration-color: var(--coral); }
-.consulting-site:has(.home) .site-wordmark-caption { display: none; }
+.consulting-site:has(.home:not(.agents)) .site-wordmark-caption { display: none; }
 @media (max-width: 620px) { .site-header { font-size: .9375rem; } .site-header .site-wordmark-caption { display: none; } }
-@media (max-width: 400px) { .site-header { gap: 12px; font-size: .875rem; } .site-header nav { gap: 11px; } .site-header .site-wordmark { font-size: 24px; } }
+@media (max-width: 440px) { .site-header { gap: 12px; font-size: .875rem; } .site-header nav { gap: 11px; } .site-header .site-wordmark { font-size: 24px; } }
 /* The smallest phones: a narrower gutter and tighter links keep the header on one line. */
 @media (max-width: 360px) { .consulting-site { --gutter: 16px; } .site-header { gap: 8px; font-size: .8125rem; } .site-header nav { gap: 8px; } .site-header .site-wordmark { font-size: 22px; } }
+@media (max-width: 340px) { .site-header { gap: 6px; } .site-header nav { gap: 6px; } }
 
 .site-footer { padding: 44px var(--gutter) 96px; background: var(--table); color: var(--table-ink); }
 .site-footer-reach { max-width: 34em; font-size: clamp(1.35rem, 2.1vw, 1.8rem); line-height: 1.35; letter-spacing: -.015em; }

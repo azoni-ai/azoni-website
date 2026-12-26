@@ -43,7 +43,7 @@ export default function Projects() {
         <div className="projects-page-inner">
           <header className="projects-page-header">
             <h1 className="projects-heading">What I’ve built</h1>
-            <p className="projects-tagline">My work at <span className="projects-nowrap">T-Mobile</span> and Capital One, two ventures I started, and the products I build and run today.</p>
+            <p className="projects-tagline">My work at <span className="projects-nowrap">T-Mobile</span> and Capital One, two ventures I started, and the products I build and run today. Agents write most of my code now, and <Link to="/agents">here’s how that works</Link>.</p>
           </header>
 
           <section className="projects-selected" aria-labelledby="projects-selected-heading">

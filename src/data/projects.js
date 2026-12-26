@@ -504,6 +504,7 @@ My apps and agents call one tool server for data. Its home, health and tool-list
       sections: [
         {
           heading: 'The problem',
+        { to: '/agents', label: 'How this site gets built' },
           body: `Once I had several products and a few agents, each one called Firestore and outside APIs on its own, with the code for access, rate limits and logging copied into each. And an assistant that answers questions about me can't be allowed to make things up.`,
         },
         {

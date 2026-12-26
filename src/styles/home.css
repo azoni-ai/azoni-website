@@ -9,7 +9,7 @@
 .home section:not(.home-top) { padding-inline: var(--gutter); }
 
 /* The table */
-.home-top { padding-top: clamp(104px, 13vh, 132px); background: var(--table); color: var(--table-ink); overflow: hidden; }
+.home-top { padding-top: clamp(96px, 11.5vh, 124px); background: var(--table); color: var(--table-ink); overflow: hidden; }
 /* The intro, on the same two columns as the sections further down: the name and role
    on the left, a few lines about the work on the right, their first lines level. */
 .home-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; gap: 16px clamp(28px, 4vw, 56px); padding-inline: var(--gutter); }
@@ -17,10 +17,13 @@
 .home-role { margin-top: .7em; color: var(--table-soft); text-wrap: balance; }
 .home-who { max-width: 34em; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.38; text-wrap: pretty; }
 
+/* The run chart sits between the intro and the hand; its own rules are in agent-run.css. */
+.home-top .run { margin-top: clamp(28px, 4.4vh, 44px); }
+
 /* Everything inside the hand is sized in em, so it scales with the window as one piece.
    The cards turn around a point far below them; 2.5 degrees there is a step of 12.1em,
    which leaves two thirds of each card in view. Its words keep to that part. */
-.hand { position: relative; height: 35em; margin: 44px 0 0; padding: 0; list-style: none; font-size: min(0.93vw, 17px); line-height: 1.32; }
+.hand { position: relative; height: 35em; margin: 30px 0 0; padding: 0; list-style: none; font-size: min(0.93vw, 17px); line-height: 1.32; }
 .hand li { --angle: calc(var(--turn) * 2.5deg); position: absolute; left: 50%; top: .6em; width: 17.9em; margin-left: -8.95em; transform: rotate(var(--angle)); transform-origin: 50% 277em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .hand li:hover, .hand li:focus-within { z-index: 1; transform: rotate(var(--angle)) translateY(-1.6em); }
 .hand-card { display: flex; flex-direction: column; height: 29.2em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }

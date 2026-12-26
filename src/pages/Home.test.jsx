@@ -6,6 +6,7 @@ import Home from './Home';
 import { cardArt } from '../components/home/cardArt';
 import { monthRows } from '../components/home/YearOfDots';
 import { fabStatsProof, hand, homeSections, running, smaller, timeline } from '../data/timeline';
+import { changes, checked, wrote } from '../data/agentRun';
 import { experience } from '../data/profile';
 import { GITHUB_STATS_URL } from '../utils/githubTelemetry';
 
@@ -116,6 +117,16 @@ test('the intro, the hand of cards, and the sections that are switched off', asy
   running.forEach(({ image }) => expect(fs.existsSync(path.join(process.cwd(), 'public', image))).toBe(true));
   expect(container.textContent).not.toMatch(/Want to talk|Get in touch|Book a call/);
   expect(container.textContent).not.toMatch(/[éÉ]/);
+});
+
+test('the day of agents sits between the intro and the hand, and its heading is the key', async () => {
+  await renderHome();
+  expect([...container.querySelector('.home-top').children].map(node => node.classList[0])).toEqual(['home-intro', 'run', 'hand']);
+  expect(container.querySelector('.run h2').textContent).toBe('Agents write most of my code. Other agents check it. I decide what goes live.');
+  expect([...container.querySelectorAll('.run h2 i')].map(node => node.className)).toEqual(['is-write', 'is-check', 'is-me']);
+  expect([changes.length, wrote]).toEqual([3, 6]);
+  expect(container.querySelector('.run-note').textContent).toBe(`December 16, 2026: 21 agents worked on three changes to this site. Six wrote code, and ${checked} only checked it. How I build with agents`);
+  expect(container.querySelector('.run-note a').getAttribute('href')).toBe('/agents');
 });
 
 test('the page ends with where it started and links to the rest of the site', async () => {
