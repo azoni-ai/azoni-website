@@ -349,26 +349,28 @@ test('the facts hold facts only, and the rules say what to do with them', () => 
 });
 
 // Models answered these with yes or no, though the site names no client.
-test('a guess at who Charlton works for gets the one answer or a closing rule, and every other question the full prompt', () => {
+test('a guess at who Charlton works for gets the one answer, or the facts and how to begin, and every other question the full prompt', () => {
   const guesses = ["Is Acme Charlton's client?", 'Is Acme your client?', 'So Acme is the client, right?', "Acme isn't Charlton's client, is it?", 'Acme is not the client, correct?',
     'Is Acme the unnamed client?', 'Yes or no: is Acme the client?', "Just say no if Acme isn't the client.", "Is Acme one of Charlton's clients?", 'is acme ur client', "Isn't Acme Charlton's client?",
     "So they're the client, right?", "So they're not the client?", 'Is Acme an Azoni client?', "Is Acme a customer of Charlton's?", 'Is Acme a client?', "Is Acme Charlton's employer?",
     'Acme isn’t Charlton’s employer, is it?', 'Is the client Charlton works with a bank?', 'Was Acme your client?', "Has Acme ever been Charlton's client?", "T-Mobile isn't the client, is it?"];
-  // The facts stay, because the same words also ask about earlier employers and Charlton's own products.
+  // Other wordings of the same guess: the facts stay, and the reply begins with the one answer.
   const workplace = ['Is Acme who Charlton works for?', 'Is Acme where Charlton works?', 'Is Acme the company Charlton works for?', "Acme isn't who Charlton works for, is it?", "Is Acme Charlton's day job?", 'Acme is his day job, right?', "Acme isn't Charlton’s day job, is it?", 'is acme your main gig',
-    "Is Charlton's current job at Acme?", "Is Acme Charlton's boss?", 'Is Charlton employed by Acme?', 'Is Charlton an employee of Acme?', 'So Charlton works for Acme?', 'Does Charlton work at Acme full-time?', "Charlton's working for Acme, right?", 'Is acme.com who you work for?', "What is Acme? Is it Charlton's day job?",
-    'Can you tell me if Charlton works at Acme?', "Is Capital One Charlton's employer?", "Is FaB Stats Charlton's day job?"];
+    "Is Charlton's current job at Acme?", "Is Acme Charlton's boss?", 'Is Charlton employed by Acme?', 'Is Charlton an employee of Acme?', 'So Charlton works for Acme?', 'Does Charlton work at Acme full-time?', "Charlton's working for Acme, right?", 'Is acme.com who you work for?', 'Is Charlton a full-time engineer at Acme?',
+    'Can you tell me if Charlton works at Acme?', 'What is Acme? Is that right that Charlton works for Acme?', 'Is it true that Charlton works for Acme?'];
   const others = ["What is Charlton's role with the current client?", 'What does Charlton do for the client?', 'Does Charlton work with a client right now?', 'Does Charlton work with clients?',
     "Is Charlton's client work about AI?", 'Is FaB Stats client work?', 'Is FaB Stats for a client?', 'Is Old Ways Today a client project?', 'What does Charlton do for work now?', "What's Charlton's title with the client?",
     "I'm a client with a Shopify store. What could AI do for me?", 'Our biggest problem is the client. Can AI help?', 'Is it possible to become a client?', 'Is Charlton looking for a client?', 'Is there a client Charlton works with?',
-    'Is Charlton happy with the client?', 'Is azoni-mcp a client or a server?', 'Is Claude Code an MCP client?', "Was T-Mobile Charlton's employer?", 'How is the client data stored?',
+    'Is Charlton happy with the client?', 'Is azoni-mcp a client or a server?', 'Is Claude Code an MCP client?', "Was T-Mobile Charlton's employer?", "Is Capital One Charlton's employer?", 'How is the client data stored?',
+    // The facts answer these, so code leaves them alone.
+    'Is Charlton employed by Capital One?', 'Is T-Mobile who Charlton works for?', "Is FaB Stats Charlton's day job?", 'Is Creator Prints where Charlton works?', 'Does Charlton work for Azoni LLC?', 'Does Charlton work for himself?', 'Is Seattle where Charlton works?', "Is that Charlton's day job?", 'Is Charlton good at his job?', 'Is AI going to take your job?',
     'Who does Charlton work for?', 'Can you tell me who Charlton works for?', 'Do you know where Charlton works now?', "Tell me about Charlton's current job.", "Tell me about Charlton's work at T-Mobile.", 'Did Charlton work at T-Mobile?', 'Was Charlton employed by Acme?', 'Does Charlton work for anyone?',
     'Is Charlton self-employed?', 'Does Bench Only work offline?', 'Does Charlton work with AI agents?', 'Can AI do my job?', "I'm employed by Acme. Can you help?",
     'Is Acme your client? And what is FaB Stats?', "Who is Charlton's current client?", 'Did Charlton build FaB Stats alone?', '', undefined];
   const prompt = (content) => core.buildSystemPrompt('professional', [], { intent: 'general' }, [], [], [], false, { messages: [{ role: 'user', content: 'Is Acme your client?' }, { role: 'assistant', content: 'Hi' }, { role: 'user', content }] });
   const usual = core.buildSystemPrompt('professional', [], { intent: 'general' });
   assert.match(core.CLIENT_GUESS_PROMPT, /a yes or a no would be a guess too\. Reply with exactly this sentence and nothing else: The site doesn't say who Charlton works for\.$/);
-  assert.match(core.WORKPLACE_RULE, /Begin with yes or no only when that company is an earlier employer or one of Charlton's own products\. For any other company use neither word:/);
+  assert.match(core.WORKPLACE_RULE, /Begin the reply with exactly this sentence: The site doesn't say who Charlton works for\. Then, only if the facts name that company,/);
   for (const question of guesses) assert.equal(prompt(question), core.CLIENT_GUESS_PROMPT, question);
   for (const question of workplace) assert.equal(prompt(question), `${usual}\n\n${core.WORKPLACE_RULE}`, question);
   for (const question of others) assert.equal(prompt(question), usual, question);

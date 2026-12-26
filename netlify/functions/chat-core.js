@@ -273,20 +273,24 @@ function guessesTheClient(question) {
 
 // "So Charlton works for X?", "Is X where Charlton works?": the same guess, in more wordings than code
 // can tell from questions the facts do answer. So these keep the facts, and only for them the prompt
-// ends with how to answer. Without that, a small model says no because the client has no name.
-const WORKPLACE_RULE = "THIS QUESTION may be about whether Charlton works for a certain company. Begin with yes or no only when that company is an earlier employer or one of Charlton's own products. For any other company use neither word: say what the facts state about Charlton and that company, then that the site says no more about it. When the facts state nothing about it, say only that the site doesn't say who Charlton works for.";
+// ends with how to begin. Without that, a small model says no because the client has no name.
+const WORKPLACE_RULE = "THIS QUESTION asks whether Charlton works for a certain company, and the site doesn't say. Begin the reply with exactly this sentence: The site doesn't say who Charlton works for. Then, only if the facts name that company, add one or two sentences with what they state about Charlton and that company, and stop there.";
+// The facts do answer a question about these, as they do for the earlier employers above.
+const OWN_PRODUCTS = /fab ?stats|old ?ways|creator ?prints|embed ?route|bench ?(only|press)|row ?crew|dust ?bunny|\boli\b|azoni (llc|mcp)|azoni\.ai/;
+const NAMES_X = "(?<!\\b(this|that|it|there|he) ?)(\\b(is|are)(n'?t)?|'s) ((?!(this|that|it|they|there|he|charlton|azoni) ).{1,50} )?";
 const WORKPLACE = [
   // Charlton works for X, is employed by X, is an employee of X
-  /\b(charlton|azoni|he|you)\b(?!'s (\S+ )?work\b).{0,30}\b(work(s|ing)?( \S+)? (for|at)|employed (by|at)|employee (of|at)) (?!(now|right|today|anyone|someone|an?|free|clients?)\b)\S/,
+  /\b(charlton|azoni|he|you)\b(?!'s (\S+ )?work\b).{0,30}\b(work(s|ing)?( \S+)? (for|at)|employed (by|at)|(employee|engineer|developer|contractor) (of|at|for)) (?!(now|right|today|anyone|someone|himself|an?|free|home|night|clients?)\b)\S/,
   // X is who, where or the company Charlton works for
-  /(\b(is|are)(n'?t)?|'s)\b.{0,50}\b(who|where|company|business|firm|place|one) (charlton|azoni|he|you)\b.{0,15}\bwork(s|ing)?\b/,
+  new RegExp(`${NAMES_X}(who|where|the (company|business|firm|place|one)( that| who| where)?) (charlton|azoni|he|you)\\b.{0,15}\\bwork(s|ing)?\\b(?! on\\b)`),
   // X is Charlton's workplace, or Charlton's workplace is X
-  /(\b(is|are)(n'?t)?|'s) (.{0,50} )?(charlton'?s|azoni'?s|his|your) (\S+ ){0,2}(job|gig|workplace|boss|employer)\b/,
+  new RegExp(`${NAMES_X}(?<!\\b(of|at|with|take|\\w+ing) )(charlton'?s|azoni'?s|his|your) (\\S+ ){0,2}(job|gig|workplace|boss|employer)\\b`),
 ];
 function asksAboutTheWorkplace(question) {
-  // Open questions, a visitor's own work and earlier work have their answers in the facts.
+  // Open questions, a visitor's own work, earlier work and Seattle have their answers in the facts.
   return inPlainLetters(question).split(/[.?!] /).some((q) => !/^((so|and|but|ok|okay),? )?(who|what|which|how|why|when|where)\b/.test(q)
-    && !/\b(my|our|we|did|was|were|been|worked)\b/.test(q) && WORKPLACE.some((wording) => wording.test(q)));
+    && !/\b(my|our|we|did|was|were|been|worked|seattle)\b/.test(q) && !PAST_EMPLOYERS.test(q) && !OWN_PRODUCTS.test(q)
+    && WORKPLACE.some((wording) => wording.test(q)));
 }
 
 function isTrustedKnowledgeChunk(chunk) {
