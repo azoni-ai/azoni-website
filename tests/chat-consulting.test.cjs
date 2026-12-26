@@ -75,6 +75,79 @@ test('non-streaming fitness lookup never requests coach or athlete data', async 
   for (const p of paths) assert.doesNotMatch(p, /coach|athlete/i);
 });
 
+// A closed list, so a lookup added to either endpoint has to be added here too.
+test('fitness lookups ask for training data only', async () => {
+  const query = "Show Charlton's body stats, profile, goals, bench max, streak, volume and favorite exercise.";
+  const own = await mcpPathsRequested(async () => {
+    await core.getFitnessContext(query);
+    await core.executeToolCall('get_fitness_data', { query });
+  });
+  const body = JSON.stringify({ messages: [{ role: 'user', content: query }] });
+  const fallback = await mcpPathsRequested(() => handler({ httpMethod: 'POST', headers: {}, body }));
+  for (const paths of [own, fallback]) {
+    assert.ok(paths.length > 5, paths.join(', '));
+    for (const p of paths) assert.match(p, /^\/benchpressonly\/(maxes|goals|streak|consistency|volume|exercises|profile|workouts)\/azoni$/);
+  }
+});
+
+// Made-up records. A number starting with 777 is one the model shouldn't get.
+const TRAINING_RECORDS = {
+  maxes: {
+    lifts: [
+      { exercise: 'Back Squat', weight: 301, reps: 1, estimated1RM: 311, note: 77701 },
+      { exercise: 'EZ Bar Curls', weight: 81, reps: 10, estimated1RM: 108 },
+      { exercise: 'Pull-ups', weight: 77702, reps: 5, estimated1RM: 77703 },
+      { exercise: 'A new machine', weight: 77704, reps: 8, estimated1RM: 77705 },
+    ],
+    extra: 77706,
+  },
+  goals: {
+    goals: [
+      { lift: 'Bench Press', type: 'weight', start: 302, current: 312, target: 322, progress: '50%', status: 'active', targetDate: null },
+      { lift: 'Pull-ups', type: 'reps', start: 11, current: 12, target: 13, progress: '50%', status: 'active', targetDate: null },
+      { lift: 'Something else', type: 'weight', start: 77707, current: 77708, target: 77709, status: 'active' },
+    ],
+  },
+  streak: { currentStreak: 3, longestStreak: 9, totalDays: 40, lastWorkout: '2026-01-02', extra: 77710 },
+  consistency: { period: 'Last 90 days', totalWorkouts: 20, uniqueDays: 19, workoutsPerWeek: '1.6', consistency: '21%', extra: 77711 },
+  volume: { period: 'Last 30 days', totalVolume: '77712 lbs', totalSets: 14, totalReps: 96, avgVolumePerWorkout: '77713 lbs' },
+  exercises: { totalExercises: 22, topByFrequency: [{ name: 'Pull-ups', sessions: 18, totalVolume: 77714 }, { name: 'Back Squat', sessions: 17, totalVolume: 77715 }] },
+  profile: { displayName: 'Someone', memberSince: '2025-12-01', totalWorkouts: 41, extra: 77716 },
+  workouts: { workouts: [{ name: 'Test day', date: '2026-01-02', notes: 77717, exercises: [{ name: 'Back Squat', sets: 9, weight: 77718 }] }] },
+};
+
+test('training lookups give the model the listed fields only, on both endpoints', async () => {
+  const query = "Show Charlton's profile, goals, bench max, streak, volume, favorite exercise and last workout.";
+  const given = [];
+  process.env.OPENROUTER_API_KEY = 'unit-test-only';
+  global.fetch = async (url, options) => {
+    const { hostname, pathname } = new URL(url);
+    if (hostname === 'openrouter.ai') {
+      given.push(JSON.parse(options.body).messages[0].content);
+      return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'Hello.' } }] }), { status: 200 });
+    }
+    return new Response(JSON.stringify(TRAINING_RECORDS[pathname.split('/')[2]]), { status: 200 });
+  };
+  try {
+    given.push(JSON.stringify((await core.executeToolCall('get_fitness_data', { query })).context));
+    await handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ messages: [{ role: 'user', content: query }] }) });
+  } finally {
+    delete process.env.OPENROUTER_API_KEY;
+    global.fetch = async () => { throw new Error('Unexpected network access in chat tests'); };
+  }
+  assert.equal(given.length, 2);
+  for (const text of given) {
+    assert.doesNotMatch(text, /777\d\d/);
+    for (const kept of [
+      '"bestSets":["Back Squat: 301 lb x 1 (estimated one-rep max 311 lb)","EZ Bar Curls: 81 lb x 10 (estimated one-rep max 108 lb)"]',
+      '{"lift":"Bench Press","start":302,"current":312,"target":322,"progress":"50%","status":"active","targetDate":null,"unit":"lb"}',
+      '{"lift":"Pull-ups","start":11,"current":12,"target":13,"progress":"50%","status":"active","targetDate":null,"unit":"reps"}',
+      '"longestStreak":9', '"workoutsPerWeek":"1.6"', '"totalSets":14,"totalReps":96', '{"name":"Pull-ups","sessions":18}', '"memberSince":"2025-12-01","totalWorkouts":41',
+      '{"name":"Test day","date":"2026-01-02","exercises":[{"name":"Back Squat","sets":9}]}',
+    ]) assert.ok(text.includes(kept), kept);
+  }
+});
+
 test('only manually curated knowledge is accepted as evidence', () => {
   assert.equal(core.isTrustedKnowledgeChunk({ content: 'A manually written source.' }), true);
   assert.equal(core.isTrustedKnowledgeChunk({ content: 'A manually written source.', metadata: { generatedBy: 'manual' } }), true);
@@ -235,7 +308,7 @@ test('the prompt covers every product on the home page and agrees with its figur
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'fabstats' });
   const running = [...timeline.matchAll(/name: '([^']+)'.*start: \[[^\]]+\],$/gm)].map(([, name]) => name);
   assert.deepEqual(running, ['FaB Stats', 'Old Ways Today', 'Creator Prints', 'BumbleJax', 'azoni.ai']);
-  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Row Crew', 'Bench Only', 'EmbedRoute', 'T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness']) {
+  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Bench Only', 'EmbedRoute', 'T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness']) {
     assert.ok(core.PRODUCT_FACTS.includes(`- ${name} (`) || core.PRODUCT_FACTS.includes(`- ${name}:`), `the assistant has no facts about ${name}`);
   }
   assert.ok(prompt.includes(core.PRODUCT_FACTS));
@@ -251,10 +324,76 @@ test('the prompt covers every product on the home page and agrees with its figur
   for (const stated of [`on ${run.RUN_DATE}`, `${run.agents.length} agents`, `${run.wrote} wrote code and ${run.checked} only checked it`]) {
     assert.ok(aiLine.includes(stated), `the site states "${stated}" but the facts about how Charlton uses AI do not`);
   }
+  // The home page dates the FaB Stats assistant the same way.
+  const home = fs.readFileSync(path.join(__dirname, '../src/pages/Home.jsx'), 'utf8');
+  assert.match(home, /in June and opened the beta to players at the end of August/);
+  assert.match(fabLine, /built that assistant in June 2026 and opened the beta to players on August 31, 2026/);
+  // Schools and earlier employers, from the resume.
+  const { resume } = await import('../src/data/resume.js');
+  for (const { school, year } of resume.education) assert.ok(core.PRODUCT_FACTS.includes(`${school}, ${year}`), school);
+  for (const { org } of resume.experience.filter((role) => role.org !== 'Self-Employed')) assert.ok(core.PRODUCT_FACTS.includes(org), org);
   const [, checked] = timeline.match(/PROOF_CHECKED = '([^']+)'/);
   assert.ok(prompt.includes(`As of ${checked}`));
-  assert.match(prompt, /Do not say or guess whether it is the unnamed client/);
   assert.match(prompt, /do not describe a typical or plausible workflow as Charlton's/);
+});
+
+// Some models copy the facts into an answer word for word, so an instruction among them
+// would be shown to visitors. Instructions live in the rules of buildSystemPrompt.
+test('the facts hold facts only, and the rules say what to do with them', () => {
+  for (const facts of [core.CONSULTING_FACTS, core.PRODUCT_FACTS, core.ROW_CREW_FACT]) {
+    assert.doesNotMatch(facts, /\b(do not|never) (say|guess|call|link|mention|infer|disclose|invent)\b|\bdon't (guess|call|link|mention)\b|leave it out|only (for|when) a (question|visitor)/i);
+  }
+  const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
+  assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
+  assert.match(prompt.split('\n\n').at(-1), /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
+});
+
+// A small model ran facts together or guessed on these, so the prompt spells the answers
+// out. Each one has to match the page it comes from.
+test('the prompt spells out the answers a small model gets wrong, as the site states them', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = (file) => fs.readFileSync(path.join(__dirname, '../src', file), 'utf8');
+  assert.ok(core.buildSystemPrompt('professional', [], { intent: 'general' }).includes(core.SPELLED_OUT_ANSWERS));
+  const answer = (question) => core.SPELLED_OUT_ANSWERS.split('\n').find((line) => line.startsWith(`- ${question}`)) || '';
+
+  assert.match(page('pages/Privacy.jsx'), /Your messages and the assistant&rsquo;s replies are saved in a private Firebase database.*Only I can read them/);
+  assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
+  assert.match(page('pages/Privacy.jsx'), /the assistant sends your message to OpenRouter, which passes it to the model provider that writes the reply/);
+  assert.match(answer('Is this chat recorded'), /It is saved\. Each message goes to outside AI services, which write the reply,.*kept in a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
+
+  assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say whether Charlton reads the code, so answer neither yes nor no, even when asked again\..*Charlton looks at the preview and decides whether it goes live/);
+  assert.match(page('pages/Agents.jsx'), /Agents stop at a preview\. I look at it and decide\./);
+  assert.match(core.PRODUCT_FACTS, /They stop at a preview, and Charlton looks at it and decides\./);
+  for (const [said, stated] of [[/five read-only tools/, /five read-only tools/], [/A player gets 10 questions a day by default/, /a player gets 10 questions a day by default/], [/Each one is a git worktree/, /its own git worktree/]]) {
+    assert.match(page('pages/Agents.jsx'), said);
+    assert.match(core.PRODUCT_FACTS, stated);
+  }
+  assert.match(answer('What AI work did Charlton do before 2024?'), /No work with language models or AI coding tools is recorded before 2024.*first AI apps date from December 2024/);
+  assert.match(page('data/projects.js'), /I'm one of the engineers on the platform the store runs on, since August 2026\. I didn't build that platform\./);
+  assert.match(answer('Does Charlton work for BumbleJax'), /one of the engineers on the platform the store runs on since August 2026\. Charlton didn't build that platform\./);
+  assert.match(answer('When did Charlton start with RAG'), /only date recorded is January 2026/);
+  assert.match(core.PRODUCT_FACTS, /used retrieval with embeddings since January 2026/);
+
+  assert.match(page('pages/Home.jsx'), /In December I built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
+  assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
+  assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
+  assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
+
+  const resume = page('data/resume.js');
+  assert.match(resume, /MCP servers.*completing Anthropic Claude Code coursework/);
+  assert.match(answer('What is MCP'), /resume lists MCP servers among Charlton's AI tools, and no start date is recorded/);
+  assert.match(answer('What is Charlton learning'), /March 2026 resume says Charlton was completing Anthropic's Claude Code coursework/);
+  assert.match(answer("What are Charlton's strengths?"), /FaB Stats alone.*about 80%/);
+  // The site gives the T-Mobile IoT place without naming the project.
+  assert.match(page('data/profile.js'), /title: "Finalist", event: "T-Mobile IoT Hackathon", description: "Presented at Seattle Interactive Conference"/);
+  assert.match(core.PRODUCT_FACTS, /T-Mobile IoT Hackathon: finalist, with a project the site doesn't name/);
+  assert.deepEqual(page('data/profile.js').match(/title: "1st Place", event: "[^"]+"/g), ['title: "1st Place", event: "T-Mobile Big Data Hackathon"']);
+  assert.match(core.PRODUCT_FACTS, /T-Mobile Big Data Hackathon: first place, the one hackathon win the site lists, with HashMaps/);
+  assert.match(page('data/projects.js'), /Before computer science, I worked as a personal trainer and competed in powerlifting\. In 2015 I went back to school.*more than 30 by June 2017/);
+  assert.match(core.PRODUCT_FACTS, /more than 30 by June 2017/);
+  assert.match(page('data/projects.js'), /OLI began at one of them, the first Seattle Sports Tech Hackathon.*in September 2016/);
+  assert.match(core.PRODUCT_FACTS, /OLI Fitness came out of a different hackathon, the Seattle Sports Tech Hackathon of September 2016/);
 });
 
 // The Work page lists FaB Stats, Old Ways Today, EmbedRoute and Bench Only and
@@ -291,10 +430,14 @@ test('the Moltbook and activity lookups are off: never offered, routed to or cal
   for (const p of paths) assert.doesNotMatch(p, /moltbook|home-summary/i);
 });
 
-test('Moltbook records stay out of answers while the lookup is off', () => {
+test('only the listed records are used, and none about Moltbook while its lookup is off', () => {
   assert.equal(core.isRetrievableChunk({ id: 'moltbook-agent', category: 'agents', content: 'x' }), false);
   assert.equal(core.isRetrievableChunk({ id: 'social', category: 'moltbook', content: 'x' }), false);
-  assert.equal(core.isRetrievableChunk({ id: 'proj-fabstats', category: 'projects', content: 'x' }), true);
+  for (const title of core.CURRENT_RECORDS.keys()) {
+    assert.equal(core.isRetrievableChunk({ id: 'any', title, content: 'x' }), true, title);
+    assert.equal(core.isRetrievableChunk({ id: 'any', title, category: 'moltbook', content: 'x' }), false, title);
+  }
+  for (const title of ['A record nobody listed', '', undefined]) assert.equal(core.isRetrievableChunk({ id: 'any', title, content: 'x' }), false);
 });
 
 test('without live activity figures the assistant says so and points to azoni.ai/live', () => {

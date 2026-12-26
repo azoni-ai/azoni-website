@@ -140,6 +140,15 @@ test('keeps source information available with technical details collapsed', () =
   expect(container.querySelectorAll('.chat-suggestion')).toHaveLength(2);
 });
 
+test('answers show without Markdown marks, and the visitor’s own text stays as typed', () => {
+  chat.messages.push({ role: 'user', content: 'What does **kwargs do?' }, {
+    role: 'assistant', content: '- **One endpoint**: call `one` address.', rag: null,
+  });
+  render();
+  const shown = Array.from(container.querySelectorAll('.chat-message'), item => item.textContent);
+  expect(shown.slice(-2)).toEqual(['What does **kwargs do?', '- One endpoint: call one address.']);
+});
+
 test('a shared ?q= link fills the input box once and never sends on load', () => {
   mockLocation = { pathname: '/chat', search: '?q=What%20services%3F', state: null };
   chat.modelReady = false;

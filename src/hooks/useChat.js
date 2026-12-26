@@ -4,13 +4,13 @@ import { doc, getDoc } from 'firebase/firestore';
 import { getJourneyId, getChatSessionId } from '../utils/chatSession';
 
 // Available models for frontend selection.
-// Keep in sync with MODEL_PRICING in netlify/functions/chat.js.
+// Keep in sync with MODEL_PRICING in netlify/functions/chat-core.js.
 export const AVAILABLE_MODELS = [
   { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI' },
   { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI' },
   { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI' },
+  { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic' },
   { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Anthropic' },
-  { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'Google' },
   { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Google' },
   { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout', provider: 'Meta' },
   { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2', provider: 'DeepSeek' },
