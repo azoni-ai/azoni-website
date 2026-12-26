@@ -293,7 +293,13 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
   assert.match(answer('Is this chat recorded'), /It is saved\. What a visitor types and each reply go into a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
 
-  assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say, so answer neither yes nor no\..*nothing goes live without Charlton's yes/);
+  assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say whether Charlton reads the code, so answer neither yes nor no\..*Charlton looks at the preview and decides whether it goes live/);
+  assert.match(page('pages/Agents.jsx'), /Agents stop at a preview\. I look at it and decide\./);
+  assert.match(core.PRODUCT_FACTS, /They stop at a preview, and Charlton looks at it and decides\./);
+  for (const [said, stated] of [[/five read-only tools/, /five read-only tools/], [/A player gets 10 questions a day by default/, /a player gets 10 questions a day by default/], [/Each one is a git worktree/, /its own git worktree/]]) {
+    assert.match(page('pages/Agents.jsx'), said);
+    assert.match(core.PRODUCT_FACTS, stated);
+  }
   assert.match(answer('What AI work did Charlton do before 2024?'), /No work with language models or AI coding tools is recorded before 2024.*first AI apps date from December 2024/);
   assert.match(answer('When did Charlton start with RAG'), /only date recorded is January 2026/);
   assert.match(core.PRODUCT_FACTS, /used retrieval with embeddings since January 2026/);
@@ -307,6 +313,12 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(resume, /MCP servers.*completing Anthropic Claude Code coursework/);
   assert.match(answer('What is MCP'), /resume lists MCP servers among Charlton's AI tools, and no start date is recorded/);
   assert.match(answer('What is Charlton learning'), /March 2026 resume says Charlton was completing Anthropic's Claude Code coursework/);
+  assert.match(answer("What are Charlton's strengths?"), /FaB Stats alone.*about 80%/);
+  // The site gives the T-Mobile IoT place without naming the project.
+  assert.match(page('data/profile.js'), /title: "Finalist", event: "T-Mobile IoT Hackathon", description: "Presented at Seattle Interactive Conference"/);
+  assert.match(core.PRODUCT_FACTS, /T-Mobile IoT Hackathon: finalist, with a project the site doesn't name/);
+  assert.match(page('data/projects.js'), /Before computer science, I worked as a personal trainer and competed in powerlifting\. In 2015 I went back to school.*more than 30 by June 2017/);
+  assert.match(core.PRODUCT_FACTS, /more than 30 by June 2017/);
 });
 
 // The Work page lists FaB Stats, Old Ways Today, EmbedRoute and Bench Only and
