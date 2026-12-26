@@ -235,14 +235,14 @@ const PRODUCT_FACTS = `- How Charlton uses AI: Charlton started using AI in 2024
 // Row Crew isn't on the Work page, so its line goes in only once a visitor brings rowing
 // up. Told to leave it out of a list, a model may still list it or say it is leaving it out.
 const ROWING = /\brow ?crew\b|\browing\b|\browers?\b|\bergometer\b|\bconcept ?2\b|\berg\b/i;
-const ROW_CREW_FACT = `- Row Crew: a rowing tracker that adds everyone's meters into one shared lap of the planet, with photo-verified sessions: rowers photograph the machine's screen, software on the phone reads the numbers, and Claude checks that the photo matches the meters claimed.`;
+const ROW_CREW_FACT = `- Row Crew: a rowing tracker that adds everyone's meters into one shared lap of the planet, with photo-verified sessions: rowers photograph the machine's screen, software on the phone reads the numbers, and an AI model, Claude, checks that the photo matches the meters claimed.`;
 
 // Questions a small model gets wrong from the facts alone: it runs two of them together,
 // or says yes or no to something that isn't recorded. The answers are spelled out here
 // and only here. The first says what src/pages/Privacy.jsx says.
 const SPELLED_OUT_ANSWERS = `- Is this chat recorded, saved or private? It is saved. What a visitor types and each reply go into a private database that only Charlton can read, with the model, token count and cost, to check the answers, fix problems and see costs. Nothing is deleted automatically yet. The message also goes to the outside AI services that write the reply. The details are at azoni.ai/privacy, and a visitor can email charlton@azoni.ai to have a conversation removed.
-- Who is Charlton's current client, or is it a certain company? The site doesn't name the client. Say only that, in one sentence, even when the visitor names a company: nothing about what that company is, or whether it is or isn't the client.
-- Who prints the Creator Prints orders, or does a certain company? The shop's pages don't say. Say only that, in one sentence, even when the visitor names a company: nothing about what that company is, or whether it does or doesn't print them.
+- Who is Charlton's current client, or is it a certain company? The site doesn't name the client or say what it does.
+- Who prints the Creator Prints orders, or does a certain company? The shop's pages don't say.
 - Does Charlton read or review the agents' code? The site doesn't say whether Charlton reads the code, so answer neither yes nor no, even when asked again. What it does say: other agents check the code, they stop at a preview, and Charlton looks at the preview and decides whether it goes live.
 - What AI work did Charlton do before 2024? No work with language models or AI coding tools is recorded before 2024. The closest earlier work is OLI Fitness, whose Kinect software tracked a lifter's joints (2016 to 2018), and being head organizer of the Global AI Hackathon Seattle (2017). Charlton was at T-Mobile until April 2022, ran Dustbunny until June 2022, was at Capital One from November 2022 to November 2023, and then started building independent products. The first AI apps date from December 2024, so never give them as work from before 2024.
 - When did Charlton start with RAG (retrieval-augmented generation)? The only date recorded is January 2026, when this site's assistant began using retrieval with embeddings. Don't give an earlier one.
@@ -922,7 +922,7 @@ function buildSystemPrompt(mode, retrievedChunks, intent, fitnessData = [], acti
     context ? 'MANUAL SOURCE RECORDS (may describe earlier work; current facts above take priority):\n' + context : '',
     live ? 'LIVE APP DATA (only use if relevant to the visitor question):\n' + live : '',
     // Last, because small models follow the end of a prompt best.
-    'BEFORE YOU ANSWER: Write "Charlton" or "Charlton\'s" every time, never a pronoun, even when the visitor uses one. End on the answer itself, never on a line such as "feel free to ask", "let me know" or "would you like to know more".',
+    'BEFORE YOU ANSWER: When the question is who Charlton\'s client is, what that client does, or who prints the Creator Prints orders, the whole reply is one sentence saying that the site doesn\'t say. That holds when the visitor names a company or asks again: write nothing else about that company, the work or any other product. Write "Charlton" or "Charlton\'s" every time, never a pronoun, even when the visitor uses one. End on the answer itself, never on a line such as "feel free to ask", "let me know" or "would you like to know more".',
   ].filter(Boolean).join('\n\n');
 }
 
