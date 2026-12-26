@@ -345,7 +345,10 @@ test('the facts hold facts only, and the rules say what to do with them', () => 
   }
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
   assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
-  assert.match(prompt.split('\n\n').at(-1), /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
+  const lastRule = prompt.split('\n\n').at(-1);
+  assert.match(lastRule, /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
+  // Asked "X isn't the client, is it?", a small model agrees with "No", which the site doesn't say.
+  assert.match(lastRule, /whether a certain company is or isn't the client.*never starts with yes or no/);
 });
 
 // A small model ran facts together or guessed on these, so the prompt spells the answers
@@ -377,7 +380,7 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
 
   assert.match(page('pages/Home.jsx'), /In December I built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
   assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
-  assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
+  assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client.*answer neither yes nor no/);
   assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
 
   const resume = page('data/resume.js');
