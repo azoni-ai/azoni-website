@@ -289,14 +289,19 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.ok(core.buildSystemPrompt('professional', [], { intent: 'general' }).includes(core.SPELLED_OUT_ANSWERS));
   const answer = (question) => core.SPELLED_OUT_ANSWERS.split('\n').find((line) => line.startsWith(`- ${question}`)) || '';
 
-  assert.match(page('pages/Privacy.jsx'), /Your messages and the assistant&rsquo;s replies are saved in a private Firebase database/);
+  assert.match(page('pages/Privacy.jsx'), /Your messages and the assistant&rsquo;s replies are saved in a private Firebase database.*Only I can read them/);
   assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
-  assert.match(answer('Is this chat recorded'), /It is recorded\. What a visitor types and each reply are saved in a private database.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
+  assert.match(answer('Is this chat recorded'), /It is saved\. What a visitor types and each reply go into a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
 
   assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say, so answer neither yes nor no\..*nothing goes live without Charlton's yes/);
   assert.match(answer('What AI work did Charlton do before 2024?'), /No work with language models or AI coding tools is recorded before 2024.*first AI apps date from December 2024/);
   assert.match(answer('When did Charlton start with RAG'), /only date recorded is January 2026/);
   assert.match(core.PRODUCT_FACTS, /used retrieval with embeddings since January 2026/);
+
+  assert.match(page('pages/Home.jsx'), /In December I built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
+  assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
+  assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
+  assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
 
   const resume = page('data/resume.js');
   assert.match(resume, /MCP servers.*completing Anthropic Claude Code coursework/);
