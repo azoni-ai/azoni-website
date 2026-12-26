@@ -347,8 +347,13 @@ test('the facts hold facts only, and the rules say what to do with them', () => 
   assert.match(prompt, /Current client identity,.* must never be guessed or hinted at/);
   const lastRule = prompt.split('\n\n').at(-1);
   assert.match(lastRule, /^BEFORE YOU ANSWER: .*the whole reply is one sentence saying that the site doesn't say\./);
-  // Asked "X isn't the client, is it?", a small model agrees with "No", which the site doesn't say.
-  assert.match(lastRule, /whether a certain company is or isn't the client.*never starts with yes or no/);
+  // Asked "X isn't the client, is it?" or "Is X one of Charlton's clients?", a model may say "No", which the site doesn't.
+  assert.match(lastRule, /"Is <company> a client\?" and "<company> isn't the client, is it\?" get that same sentence, never a yes or a no\./);
+  // Told only that, a small model also stops giving the role, which the site does state.
+  const role = 'Charlton works with a client as a principal software engineer with a strong focus on AI.';
+  assert.ok(core.CONSULTING_FACTS.includes(role));
+  assert.ok(lastRule.includes(role));
+  assert.ok(core.SPELLED_OUT_ANSWERS.includes(`does Charlton have a client now? ${role}`));
 });
 
 // A small model ran facts together or guessed on these, so the prompt spells the answers
@@ -380,7 +385,8 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
 
   assert.match(page('pages/Home.jsx'), /In December I built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
   assert.match(core.PRODUCT_FACTS, /in December 2024 Charlton built a GPT-4 chat app, in the same weeks as crypto scripts for OpenSea, Flashbots and Solana/);
-  assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client.*answer neither yes nor no/);
+  assert.match(answer("Who is Charlton's current client"), /The site doesn't name the client/);
+  assert.match(answer("Is a certain company one of Charlton's clients"), /The site names no client, so answer neither yes nor no/);
   assert.match(answer('Who prints the Creator Prints orders'), /The shop's pages don't say/);
 
   const resume = page('data/resume.js');
