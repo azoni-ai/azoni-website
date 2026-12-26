@@ -253,6 +253,23 @@ const SPELLED_OUT_ANSWERS = `- Is this chat recorded, saved or private? It is sa
 - What are Charlton's weaknesses or preferences? They aren't recorded. Say that in one sentence, without guessing or giving general examples.
 - What is Charlton learning? The March 2026 resume says Charlton was completing Anthropic's Claude Code coursework. Nothing else is recorded.`;
 
+// "Is X your client?" or "X isn't Charlton's employer, is it?": a guess at who Charlton works for.
+// The site names no client, yet with the facts at hand a model often answers yes or no. So code
+// spots the guess, and the model gets the one answer and no facts. A rule about it in every prompt
+// made small models leave out Charlton's role too, which the site does state.
+const CLIENT_GUESS_PROMPT = "You are Azoni AI, the assistant on azoni.ai, Charlton Smith's website. The visitor is guessing who Charlton works for. The site doesn't say, and a yes or a no would be a guess too. Reply with exactly this sentence and nothing else: The site doesn't say who Charlton works for.";
+const PAST_EMPLOYERS = /t-?mobile|capital one|slalom|nucamp|givesafe|samaritan/;
+function guessesTheClient(question) {
+  const q = String(question || '').toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+  // Long texts, several questions at once, visitors describing their own business, and MCP clients are something else.
+  if (q.length > 200 || /\?.*\?/.test(q) || /\b(my|our|i'm|i am|i have|we're|we are|we have|mcp|api|server)\b/.test(q)) return false;
+  if (/^((so|and|but|ok|okay),? )?(who|what|how|why|when|where)\b/.test(q)) return false;
+  const guess = q.match(/(\b(is|are|was|were|been)(n'?t| not)?|'(s|re)( not)?|\bnot) ([^.?!]{0,40} )?(?<!\b(with|for|to|by|from|about|of|at|as|there|become|\w+ing) )(the|a|your|ur|his|their|charlton'?s|azoni'?s|an azoni|one of [^.?!]{2,20}) ((current|unnamed|only|main) )?(?<who>client|customer|employer)s?(?=$|[?.!,;:]| (or|right|now|correct|then|that|today|currently|charlton|he|they|you)\b| of (charlton|azoni|his|yours?)\b)/);
+  if (!guess) return false;
+  // Earlier employers are in the facts above, so those questions have an answer.
+  return guess.groups.who !== 'employer' || !(PAST_EMPLOYERS.test(q) || /\b(was|were|been)\b/.test(q));
+}
+
 function isTrustedKnowledgeChunk(chunk) {
   if (!chunk || typeof chunk.content !== 'string' || !chunk.content.trim()) return false;
   const metadata = chunk.metadata || {};
@@ -917,7 +934,9 @@ function buildSystemPrompt(mode, retrievedChunks, intent, fitnessData = [], acti
     funny: 'Light wit is welcome, but never exaggerate claims or trivialize a business question.'
   };
   const trustedChunks = (retrievedChunks || []).filter(isTrustedKnowledgeChunk);
-  const visitorText = (options.messages || []).filter((m) => m.role === 'user').map((m) => m.content).join('\n');
+  const visitorMessages = (options.messages || []).filter((m) => m.role === 'user').map((m) => m.content);
+  if (guessesTheClient(visitorMessages.at(-1))) return CLIENT_GUESS_PROMPT;
+  const visitorText = visitorMessages.join('\n');
   const productFacts = ROWING.test(visitorText) ? `${PRODUCT_FACTS}\n${ROW_CREW_FACT}` : PRODUCT_FACTS;
   const context = trustedChunks.map(c => '--- ' + c.title + ' ---\n' + c.content).join('\n\n');
   const live = [...fitnessData, ...activityData, ...appData]
@@ -1058,6 +1077,8 @@ module.exports = {
   CONSULTING_FACTS,
   PRODUCT_FACTS,
   ROW_CREW_FACT,
+  CLIENT_GUESS_PROMPT,
+  guessesTheClient,
   SPELLED_OUT_ANSWERS,
   MOLTBOOK_LOOKUP_ENABLED,
   ACTIVITY_LOOKUP_ENABLED,
