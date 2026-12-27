@@ -1,9 +1,18 @@
 // Short first-person summaries for the Work page and the project pages. The
 // projects are my own, not claims about client engagements.
-// What leads the Work page, in order: two entries from `experience` in
-// profile.js, which open their part of About, then the featured projects.
-export const selectedExperienceIds = ['t-mobile', 'capital-one'];
-export const selectedWorkIds = ['dustbunny', 'oli-fitness', 'fab-stats', 'azoni-ai'];
+// What leads the Work page, in time order, by when each started. The employers
+// are entries from `experience` in profile.js and open their part of About. The
+// others are the featured projects, whose prev and next links follow this order.
+export const selectedWork = [
+  { id: 'oli-fitness' },
+  { id: 't-mobile', employer: true },
+  { id: 'dustbunny' },
+  { id: 'capital-one', employer: true },
+  { id: 'azoni-ai' },
+  { id: 'fab-stats' },
+];
+export const selectedExperienceIds = selectedWork.filter(({ employer }) => employer).map(({ id }) => id);
+export const selectedWorkIds = selectedWork.filter(({ employer }) => !employer).map(({ id }) => id);
 
 export const workStories = {
   't-mobile': {

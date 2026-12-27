@@ -7,16 +7,27 @@ import ProductCard from '../components/ProductCard';
 import WorkPreview from '../components/WorkPreview';
 import { useProjects } from '../hooks/useProjects';
 import { getWorkGroups, proofLine } from '../data/projects';
-import { selectedExperienceIds, selectedWorkIds, workStories } from '../data/workStories';
+import { selectedWork, workStories } from '../data/workStories';
 import { experience } from '../data/profile';
 import { resumePath } from '../data/consulting';
 import keepNamesTogether from '../utils/keepNamesTogether';
 import '../styles/products-warm.css';
 import '../styles/projects-warm.css';
 
-const employers = selectedExperienceIds.map((id) => experience.find((entry) => entry.id === id));
+// What a leading card shows: an employer, which opens its part of About, or a project.
+function storyProps({ id, employer }, projects) {
+  if (employer) {
+    const { title, company, period, summary } = experience.find((entry) => entry.id === id);
+    return { id, to: `/about#${id}`, title: company, summary, meta: `${title} · ${period}` };
+  }
+  const project = projects.find((entry) => entry.id === id);
+  return project && {
+    id, to: `/projects/${id}`, title: project.title, summary: workStories[id].summary, proof: proofLine(project.proof),
+    meta: [project.facts?.role || 'Solo', project.facts?.years].filter(Boolean).join(' · '),
+    live: /^https:\/\/azoni\.ai(\/|$)/.test(project.links?.live) ? null : project.links?.live,
+  };
+}
 
-// One of the leading entries: an employer, which opens its part of About, or a project.
 function Story({ id, to, title, summary, proof, meta, live, priority }) {
   const story = workStories[id];
   return <article className="projects-story">
@@ -34,7 +45,7 @@ function Story({ id, to, title, summary, proof, meta, live, priority }) {
 export default function Projects() {
   const { allProjects } = useProjects('all');
   const groups = getWorkGroups(allProjects);
-  const featured = selectedWorkIds.map((id) => groups.featured.find((project) => project.id === id)).filter(Boolean);
+  const stories = selectedWork.map((entry) => storyProps(entry, groups.featured)).filter(Boolean);
 
   return (
     <Layout>
@@ -49,13 +60,7 @@ export default function Projects() {
           <section className="projects-selected" aria-labelledby="projects-selected-heading">
             <h2 id="projects-selected-heading" className="projects-section-title">Selected work</h2>
             <div className="projects-selected-grid">
-              {employers.map(({ id, title, company, period, summary }) => <Story key={id} id={id} to={`/about#${id}`} title={company} summary={summary} meta={`${title} · ${period}`} priority />)}
-              {featured.map((project) => <Story
-                key={project.id} id={project.id} to={`/projects/${project.id}`} title={project.title}
-                summary={workStories[project.id].summary} proof={proofLine(project.proof)}
-                meta={[project.facts?.role || 'Solo', project.facts?.years].filter(Boolean).join(' · ')}
-                live={/^https:\/\/azoni\.ai(\/|$)/.test(project.links?.live) ? null : project.links?.live}
-              />)}
+              {stories.map((story, i) => <Story key={story.id} {...story} priority={i < 2} />)}
             </div>
           </section>
 

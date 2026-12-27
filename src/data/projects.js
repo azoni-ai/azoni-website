@@ -19,7 +19,7 @@ export const projects = [
   {
     id: 'fab-stats',
     visibility: 'featured',
-    displayOrder: 3,
+    displayOrder: 4,
     metric: { value: count(fabStatsProof.players), label: 'players' },
     // The same dated figures as the home page (src/data/timeline.js).
     proof: {
@@ -484,7 +484,7 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
   {
     id: 'azoni-ai',
     visibility: 'featured',
-    displayOrder: 4,
+    displayOrder: 3,
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
     title: 'azoni.ai assistant and tool server',
     tagline: 'The assistant on this site, and the tool server my apps and agents call.',
@@ -964,7 +964,7 @@ The output is plain Scryfall syntax. Drop the result into Scryfall's URL bar and
   {
     id: 'dustbunny',
     visibility: 'featured',
-    displayOrder: 1,
+    displayOrder: 2,
     archived: true,
     closing: false,
     facts: { years: 'Sep 2021 – Jun 2022', role: 'Founder', status: 'Shut down' },
@@ -1013,7 +1013,7 @@ It handled about 2,500 requests a minute. When other bots changed their patterns
   {
     id: 'oli-fitness',
     visibility: 'featured',
-    displayOrder: 2,
+    displayOrder: 1,
     archived: true,
     closing: false,
     // Every fact on this page links to a public source; checked 2026-12-14.
