@@ -40,15 +40,16 @@ export const timeline = [
   },
 ];
 
-// The hand of cards at the top of the home page, left to right: T-Mobile and
-// Capital One, two ventures, then what is running now. `art` picks the picture in
-// cardArt.jsx; `table` and `ink` are the card's colours. The first four restate
-// the resume (src/data/resume.js) and the About page, and the first two open it.
+// The hand of cards at the top of the home page, left to right in time order, by
+// the year each started. `art` picks the picture in cardArt.jsx; `table` and `ink`
+// are the card's colours. The first four restate the resume (src/data/resume.js)
+// and the About page, which T-Mobile and Capital One open. BumbleJax has the most
+// text, so it needs the last card: the next card covers part of every other one.
 export const hand = [
-  { art: 't-mobile', name: 'T-Mobile', years: '2018 – 2022', line: 'Merged four or five network operations tools into one.', fact: 'About 80% less manual work', to: '/about#t-mobile', table: '#e20074', ink: '#ffffff' },
-  { art: 'capital-one', name: 'Capital One', years: '2022 – 2023', line: 'Automated tests for the emails it sends customers.', fact: 'Python on AWS Lambda', to: '/about#capital-one', table: '#0b4a7d', ink: '#ffffff' },
-  { art: 'dustbunny', name: 'Dustbunny', years: '2021 – 2022', line: 'An NFT bidding bot that ran on 50 machines at once.', fact: 'About 2,500 requests a minute', to: '/projects/dustbunny', table: '#bba6ff', ink: '#1c1238' },
   { art: 'oli-fitness', name: 'OLI Fitness', years: '2016 – 2018', line: 'A Kinect watched you lift and flagged risky form live.', fact: 'ACM CHI 2017 extended abstract', to: '/projects/oli-fitness', table: '#0c7680', ink: '#ffffff' },
+  { art: 't-mobile', name: 'T-Mobile', years: '2018 – 2022', line: 'Merged four or five network operations tools into one.', fact: 'About 80% less manual work', to: '/about#t-mobile', table: '#e20074', ink: '#ffffff' },
+  { art: 'dustbunny', name: 'Dustbunny', years: '2021 – 2022', line: 'An NFT bidding bot that ran on 50 machines at once.', fact: 'About 2,500 requests a minute', to: '/projects/dustbunny', table: '#bba6ff', ink: '#1c1238' },
+  { art: 'capital-one', name: 'Capital One', years: '2022 – 2023', line: 'Automated tests for the emails it sends customers.', fact: 'Python on AWS Lambda', to: '/about#capital-one', table: '#0b4a7d', ink: '#ffffff' },
   { art: 'old-ways-today', name: 'Old Ways Today', years: 'Since 2025', line: 'A guide to non-toxic household goods, with an AI assistant.', fact: 'Code adds the product links', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
   { art: 'fab-stats', name: 'FaB Stats', years: 'Since 2026', line: 'Match tracking for the card game Flesh and Blood.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
   { art: 'creator-prints', name: 'Creator Prints', years: 'Since 2026', line: 'Wall art by invited artists, printed and finished to order.', fact: 'Each size checked for sharpness', to: '/projects/creator-prints', table: '#2c2924', ink: '#f6f3ed' },
