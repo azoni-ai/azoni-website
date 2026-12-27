@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { getJourneyId, getHeroSessionId } from '../../utils/chatSession';
+import { useChat } from '../../hooks/useChat';
+import plainText from '../../utils/plainText';
 
 const SUGGESTIONS = [
   "What has Charlton built?",
@@ -8,95 +9,31 @@ const SUGGESTIONS = [
   "How does this chatbot work?",
 ];
 
-const SYSTEM_GREETING = null; // no pre-seeded history; keeps the one-shot clean
+// What an answer drew on, as the chat page lists it.
+const sourcesOf = (m) => [...new Set([
+  'Current profile',
+  ...(m.rag.topChunks || []).map((chunk) => chunk.title).filter(Boolean),
+  ...(m.fitness?.enabled ? ['Live app data'] : []),
+])];
 
-// Hero is the fast path (tight timeout) — use a low-latency, temperature-friendly model.
-const MODEL = 'google/gemini-2.5-flash-lite';
-
+// The small chat window behind the button (FloatingAssistant). It asks and logs through
+// the same hook as the chat page, so both give the same answers from the same model.
 const HeroChatPrompt = ({ floating = false, autoFocus = false }) => {
-  const [input, setInput] = useState('');
-  const [messages, setMessages] = useState([]); // [{ role, content, meta? }]
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
-  // Per-tab ids so this widget's turns and a later full-chat visit group into
-  // one conversation in the admin logs.
-  const sessionIdRef = useRef(getHeroSessionId());
-  const replyBoxRef = useRef(null);
-  const requestRef = useRef(null);
-  useEffect(() => () => requestRef.current?.abort(), []);
+  const { messages, input, setInput, isLoading, messagesEndRef, sendMessage } = useChat();
 
-  const send = useCallback(async (text) => {
-    const content = text.trim();
-    if (!content || isLoading || requestRef.current) return;
-    const controller = new AbortController();
-    requestRef.current = controller;
-    const timeout = setTimeout(() => controller.abort(), 30000);
-
-    setError(null);
-    const nextMessages = [...messages, { role: 'user', content }];
-    setMessages(nextMessages);
-    setInput('');
-    setIsLoading(true);
-
-    try {
-      const res = await fetch('/.netlify/functions/chat', {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: nextMessages.map(({ role, content }) => ({ role, content })),
-          mode: 'professional',
-          model: MODEL,
-          sessionId: sessionIdRef.current,
-          journeyId: getJourneyId(),
-          turnId: `t_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          context: floating ? 'floating-assistant' : 'home-hero',
-          fast: true,
-        }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || typeof data.choices?.[0]?.message?.content !== 'string') {
-        throw new Error(data.error || 'Chat failed');
-      }
-
-      const reply = data.choices[0].message.content;
-      const meta = {
-        model: data.modelName || data.usage?.model || MODEL,
-        chunks: data._rag?.chunksRetrieved,
-        intent: data._rag?.intent,
-        topChunks: data._rag?.topChunks?.slice(0, 3) || [],
-      };
-
-      setMessages((prev) => [...prev, { role: 'assistant', content: reply, meta }]);
-
-      // Scroll the transcript without moving the page underneath the widget.
-      requestAnimationFrame(() => {
-        if (replyBoxRef.current) replyBoxRef.current.scrollTop = replyBoxRef.current.scrollHeight;
-      });
-    } catch (err) {
-      console.error('hero chat error', err);
-      setError('Something went wrong. Use "Continue in full chat" below to retry.');
-    } finally {
-      clearTimeout(timeout);
-      requestRef.current = null;
-      setIsLoading(false);
-    }
-  }, [messages, isLoading, floating]);
+  // The hook opens with the chat page's greeting. This window has its own intro, so its
+  // conversation starts at the visitor's first question.
+  const firstQuestion = messages.findIndex((m) => m.role === 'user');
+  const conversation = firstQuestion === -1 ? [] : messages.slice(firstQuestion);
+  const waiting = isLoading && !conversation[conversation.length - 1]?.streaming;
 
   const onSubmit = (e) => {
     e.preventDefault();
-    send(input);
+    sendMessage(input);
   };
 
-  const onSuggestion = (text) => {
-    setInput(text);
-    send(text);
-  };
-
-  const conversation = messages.filter((m) => m.content);
   const suggestions = <div className="hero-chat-suggestions" aria-label="Suggested questions">
-    {SUGGESTIONS.map(s => <button key={s} type="button" className="hero-chat-suggestion" onClick={() => onSuggestion(s)} disabled={isLoading}>{s}</button>)}
+    {SUGGESTIONS.map(s => <button key={s} type="button" className="hero-chat-suggestion" onClick={() => sendMessage(s)} disabled={isLoading}>{s}</button>)}
   </div>;
 
   return (
@@ -107,14 +44,14 @@ const HeroChatPrompt = ({ floating = false, autoFocus = false }) => {
           Ask the Azoni assistant
         </label>
         <div className="hero-chat-inputwrap">
+          {/* Stays open for typing while an answer arrives; sending waits for it. */}
           <input
             id="hero-chat-input"
             className="hero-chat-input"
             type="text"
-            placeholder="What would you like to know?"
+            placeholder="Ask a question"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            disabled={isLoading}
             autoComplete="off"
             autoFocus={autoFocus}
             maxLength={12000}
@@ -137,7 +74,7 @@ const HeroChatPrompt = ({ floating = false, autoFocus = false }) => {
       </form>
 
       {conversation.length > 0 && (
-        <div className="hero-chat-thread" ref={replyBoxRef} role="log" aria-label="Chat conversation" aria-live="polite" aria-busy={isLoading}>
+        <div className="hero-chat-thread" role="log" aria-label="Chat conversation" aria-live="polite" aria-busy={isLoading}>
           {conversation.map((m, i) => (
             <div key={i} className={`hero-chat-msg hero-chat-msg--${m.role}`}>
               {m.role === 'user' ? (
@@ -145,73 +82,50 @@ const HeroChatPrompt = ({ floating = false, autoFocus = false }) => {
               ) : (
                 <div className="hero-chat-msg-body hero-chat-msg-body--assistant">
                   <p className="hero-chat-msg-label">Azoni AI</p>
-                  <div className="hero-chat-msg-text">
-                    {m.content.split('\n').map((line, idx) => (
-                      <p key={idx}>{line}</p>
-                    ))}
-                  </div>
-                  {m.meta && <details className="hero-chat-answer-details"><summary>Sources and details</summary>
-                  {m.meta?.topChunks?.length > 0 && (
+                  {m.streaming && !m.content ? (
+                    <p className="hero-chat-msg-text--dim">{m.status || 'Looking into that…'}</p>
+                  ) : (
+                    <div className="hero-chat-msg-text">
+                      {plainText(m.content, m.streaming).split('\n').filter((line) => line.trim()).map((line, idx) => (
+                        <p key={idx}>{line}</p>
+                      ))}
+                    </div>
+                  )}
+                  {m.rag && !m.streaming && <details className="hero-chat-answer-details"><summary>Sources and details</summary>
                     <p className="hero-chat-msg-sources">
                       <span className="hero-chat-msg-sources-label">Drew from</span>
-                      {m.meta.topChunks.map((chunk, idx) => (
-                        <span key={idx} className="hero-chat-msg-source-chip">
-                          {chunk.title || chunk.category}
-                        </span>
-                      ))}
+                      {sourcesOf(m).map((title) => <span key={title} className="hero-chat-msg-source-chip">{title}</span>)}
                     </p>
-                  )}
-                  {m.meta && (m.meta.model || m.meta.chunks != null) && (
-                    <p className="hero-chat-msg-meta">
-                      {m.meta.model && <span>{m.meta.model}</span>}
-                      {m.meta.chunks != null && (
-                        <>
-                          <span className="hero-chat-msg-sep">·</span>
-                          <span>{m.meta.chunks} RAG chunk{m.meta.chunks === 1 ? '' : 's'}</span>
-                        </>
-                      )}
-                      {m.meta.intent && (
-                        <>
-                          <span className="hero-chat-msg-sep">·</span>
-                          <span>{m.meta.intent}</span>
-                        </>
-                      )}
-                    </p>
-                  )}
+                    {m.usage?.modelName && <p className="hero-chat-msg-meta">Written by {m.usage.modelName}</p>}
                   </details>}
                 </div>
               )}
             </div>
           ))}
-          {isLoading && (
+          {waiting && (
             <div className="hero-chat-msg hero-chat-msg--assistant">
               <div className="hero-chat-msg-body hero-chat-msg-body--assistant hero-chat-msg-body--loading">
                 <p className="hero-chat-msg-label">Azoni AI</p>
-                <p className="hero-chat-msg-text hero-chat-msg-text--dim">Thinking…</p>
+                <p className="hero-chat-msg-text--dim">Looking into that…</p>
               </div>
             </div>
           )}
-          {error && <p className="hero-chat-error">{error}</p>}
           {!isLoading && <div className="hero-chat-cta-row">
-            {/* Carry the whole hero thread (and session id, as a log join key) into
-                the full chat via router state, so the conversation continues instead
-                of re-asking the question from scratch. ?q= remains the fallback for
-                direct/shared URLs with no router state. */}
+            {/* Carry the whole thread into the full chat via router state, so the
+                conversation continues instead of re-asking the question from scratch.
+                Both use this tab's session id, so the log keeps them together. */}
             <Link
               to="/chat"
-              state={{
-                heroThread: conversation.map(({ role, content }) => ({ role, content })),
-                heroSessionId: sessionIdRef.current,
-              }}
+              state={{ heroThread: conversation.map(({ role, content }) => ({ role, content })) }}
               className="hero-chat-continue"
             >
               Continue in full chat →
             </Link>
           </div>}
+          {/* Only marks this thread as the one to scroll; hidden, so it takes no room. */}
+          <span ref={messagesEndRef} hidden />
         </div>
       )}
-
-      {SYSTEM_GREETING && <p className="hero-chat-footnote">{SYSTEM_GREETING}</p>}
     </div>
   );
 };

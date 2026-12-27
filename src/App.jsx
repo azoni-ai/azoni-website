@@ -6,8 +6,7 @@ import Loading from "./components/Loading";
 import ScrollToTop from "./components/ScrollToTop";
 import AdminPageMark from "./components/AdminPageMark";
 import NotFound from "./components/NotFound";
-// The floating chat bubble (components/FloatingAssistant) isn't mounted; /chat
-// is the way into the assistant. The component and its test stay.
+import FloatingAssistant from "./components/FloatingAssistant";
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import("./pages/Home"));
@@ -94,6 +93,8 @@ const App = () => {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          {/* The chat button, on every page but the ones it lists itself */}
+          <FloatingAssistant />
         </Router>
       </AppProvider>
     </ErrorBoundary>
