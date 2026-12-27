@@ -235,8 +235,8 @@ export default async (req) => {
         const streamResp = await route.ask({
           messages: conversation,
           stream: true,
-          // Reasoning tokens count against max_tokens on gpt-5-mini; give headroom + cap effort so
-          // the answer isn't truncated (finish_reason:'length') before any text streams.
+          // Thinking counts against max_tokens on models that think first; give headroom + cap effort
+          // so the answer isn't truncated (finish_reason:'length') before any text streams.
           max_tokens: isFastRequest ? 600 : 1400,
           ...core.reasoningOptions(model),
           ...temperatureField,

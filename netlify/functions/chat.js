@@ -33,10 +33,10 @@ function promiseWithTimeout(promise, timeoutMs, label) {
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const EMBEDDING_MODEL = 'text-embedding-3-small';
 
-// When another model is refused, for example because OpenRouter's credit has run out, GPT-4o Mini
-// answers straight from OpenAI. The chat page tries chat-stream first and comes here when that fails,
-// so this one place covers both.
-const BACKUP_MODEL = 'openai/gpt-4o-mini';
+// When another model is refused, for example because OpenRouter's credit has run out, the default
+// model answers straight from OpenAI. The chat page tries chat-stream first and comes here when that
+// fails, so this one place covers both.
+const BACKUP_MODEL = DEFAULT_MODEL;
 async function askBackup(request) {
   const route = core.modelRoute(BACKUP_MODEL);
   if (route?.service !== 'OpenAI') return null;
@@ -804,8 +804,8 @@ exports.handler = async (event, context) => {
         },
         ...modelMessages
       ],
-      // gpt-5-mini is a reasoning model: reasoning tokens count against max_tokens, so 750 was
-      // being exhausted before any answer (finish_reason:'length', truncated/blank). Give headroom
+      // Some models think first, and thinking counts against max_tokens, so 750 was being
+      // exhausted before any answer (finish_reason:'length', truncated/blank). Give headroom
       // and cap reasoning effort so the budget goes to the visible answer.
       max_tokens: isFastRequest ? 600 : 1400,
       ...reasoningOptions(answeringModel),

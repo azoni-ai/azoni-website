@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { safeChatRow, mergeChatLogs, groupChatSessions } from './admin-chat-lib';
 import { db } from '../config/firebase';
+import { DEFAULT_MODEL } from '../hooks/useChat';
 import {
   collection,
   query,
@@ -263,12 +264,9 @@ const Admin = () => {
 };
 
 // ============ USAGE TAB ============
-// cost: what one reply cost on December 25, 2026, averaged over the same four questions for every model.
+// cost: what one reply cost on December 25 or 26, 2026, averaged over the same four questions for every model.
 const AVAILABLE_MODELS = [
-  { id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', cost: '~$0.0007' },
-  { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI', cost: '~$0.003' },
-  { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI', cost: '~$0.0005' },
-  { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI', cost: '~$0.001' },
+  { id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', cost: '~$0.0005' },
   { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic', cost: '~$0.001' },
   { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Anthropic', cost: '~$0.009' },
   { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Google', cost: '~$0.0007' },
@@ -282,7 +280,7 @@ const UsageTab = ({ onAuthFailure }) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [expandedSession, setExpandedSession] = useState(null);
-  const [selectedModel, setSelectedModel] = useState('openai/gpt-5-mini');
+  const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL);
   const [savingModel, setSavingModel] = useState(false);
   const [stats, setStats] = useState({
     totalChats: 0,
@@ -296,9 +294,9 @@ const UsageTab = ({ onAuthFailure }) => {
     const fetchModel = async () => {
       try {
         const settingsDoc = await getDoc(doc(db, 'settings', 'chat'));
-        if (settingsDoc.exists() && settingsDoc.data().model) {
-          setSelectedModel(settingsDoc.data().model);
-        }
+        // A saved model that isn't in the list leaves the default selected, as on the chat page.
+        const saved = settingsDoc.exists() ? settingsDoc.data().model : undefined;
+        if (AVAILABLE_MODELS.some((m) => m.id === saved)) setSelectedModel(saved);
       } catch (err) {
         console.error('Error fetching model:', err);
       }

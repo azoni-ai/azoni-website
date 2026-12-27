@@ -11,9 +11,6 @@ const { publicSummary } = require('./lib/public-summary');
 // the same models, and tests/chat-models.test.cjs fails when they differ.
 const MODEL_PRICING = {
   'openai/gpt-6-luna': { input: 0.0001, output: 0.0005, name: 'GPT-6 Luna', provider: 'OpenAI' },
-  'openai/gpt-5-mini': { input: 0.00025, output: 0.002, name: 'GPT-5 Mini', provider: 'OpenAI' },
-  'openai/gpt-5-nano': { input: 0.00005, output: 0.0004, name: 'GPT-5 Nano', provider: 'OpenAI' },
-  'openai/gpt-4o-mini': { input: 0.00015, output: 0.0006, name: 'GPT-4o Mini', provider: 'OpenAI' },
   'anthropic/claude-haiku-5.5': { input: 0.0001, output: 0.0005, name: 'Claude Haiku 5.5', provider: 'Anthropic' },
   'anthropic/claude-haiku-4.5': { input: 0.001, output: 0.005, name: 'Claude Haiku 4.5', provider: 'Anthropic' },
   'google/gemini-2.5-flash-lite': { input: 0.0001, output: 0.0004, name: 'Gemini 2.5 Flash Lite', provider: 'Google' },
@@ -22,19 +19,21 @@ const MODEL_PRICING = {
   'mistralai/mistral-small-3.2-24b-instruct': { input: 0.000075, output: 0.0002, name: 'Mistral Small 3.2', provider: 'Mistral' },
 };
 
-const DEFAULT_MODEL = 'openai/gpt-5-mini';
+// Answers when a request names a model that isn't in the list, such as a saved setting from
+// before a model was retired, and when another model is refused. src/hooks/useChat.js has the same one.
+const DEFAULT_MODEL = 'openai/gpt-6-luna';
 
-// The GPT-5 family and Claude Haiku 5.5 only accept the default temperature (1).
+// Claude Haiku 5.5 only accepts the default temperature (1).
 function supportsCustomTemperature(model) {
-  return !/^(openai\/gpt-5|anthropic\/claude-haiku-5\.5)/.test(model);
+  return model !== 'anthropic/claude-haiku-5.5';
 }
 
-// Some models think before they answer, and thinking counts against max_tokens. Low
+// Claude Haiku 5.5 thinks before it answers, and thinking counts against max_tokens. Low
 // effort leaves that budget to the answer, so it isn't cut off or empty. GPT-6 Luna can
 // answer without thinking, and OpenAI's chat endpoint gives it live lookups only then.
+const EFFORT = { 'openai/gpt-6-luna': 'none', 'anthropic/claude-haiku-5.5': 'low' };
 function reasoningOptions(model) {
-  if (model === 'openai/gpt-6-luna') return { reasoning: { effort: 'none' } };
-  return /gpt-5|o1|o3|o4|claude-haiku-5\.5/i.test(model) ? { reasoning: { effort: 'low' } } : {};
+  return EFFORT[model] ? { reasoning: { effort: EFFORT[model] } } : {};
 }
 
 // ============ WHERE A MODEL IS ASKED ============
