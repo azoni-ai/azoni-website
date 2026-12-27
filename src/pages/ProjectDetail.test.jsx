@@ -79,11 +79,11 @@ test('the Discord reach line stays off while no public page backs it, and prefer
 });
 
 test('prev and next stay inside the featured set', () => {
-  render('fab-stats');
-  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/oli-fitness');
-  expect(container.querySelector('.project-detail-foot-link--next').getAttribute('href')).toBe('/projects/azoni-ai');
   render('azoni-ai');
-  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/fab-stats');
+  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/dustbunny');
+  expect(container.querySelector('.project-detail-foot-link--next').getAttribute('href')).toBe('/projects/fab-stats');
+  render('fab-stats');
+  expect(container.querySelector('.project-detail-foot-link').getAttribute('href')).toBe('/projects/azoni-ai');
   expect(container.querySelector('.project-detail-foot-link--next')).toBeNull();
 });
 

@@ -31,20 +31,22 @@ afterEach(() => {
 
 const titles = (selector) => Array.from(container.querySelectorAll(selector)).map((node) => node.textContent);
 
-test('T-Mobile and Capital One lead, then the featured projects, in the curated order', () => {
+test('selected work runs in time order, employers and projects together', () => {
   expect(container.querySelector('h1').textContent).toBe('What I’ve built');
   const stories = Array.from(container.querySelectorAll('.projects-story'));
-  expect(stories.map((story) => story.querySelector('h3').textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'FaB Stats', 'azoni.ai assistant and tool server']);
+  expect(stories.map((story) => story.querySelector('h3').textContent)).toEqual(['OLI Fitness', 'T-Mobile', 'Dustbunny', 'Capital One', 'azoni.ai assistant and tool server', 'FaB Stats']);
   expect(stories.map((story) => story.querySelector('.projects-story-main').getAttribute('href'))).toEqual([
-    ...selectedExperienceIds.map((id) => '/about#' + id), ...selectedWorkIds.map((id) => '/projects/' + id),
+    '/projects/oli-fitness', '/about#t-mobile', '/projects/dustbunny', '/about#capital-one', '/projects/azoni-ai', '/projects/fab-stats',
   ]);
+  const started = stories.map((story) => Number(story.querySelector('.projects-story-links span').textContent.match(/\d{4}/)[0]));
+  expect(started).toEqual([...started].sort((a, b) => a - b));
   stories.forEach((story) => expect(story.querySelector('.work-preview img, .work-preview svg')).not.toBeNull());
-  expect(stories[0].textContent).toContain('Software Engineer II · Jun 2018 – Apr 2022');
+  expect(stories[1].textContent).toContain('Software Engineer II · Jun 2018 – Apr 2022');
   expect(stories[2].textContent).toContain('Founder · Sep 2021 – Jun 2022');
-  expect(stories[4].querySelector('.projects-story-proof').textContent).toBe('3,976 players · 1,671,711 matches tracked, as of December 10, 2026');
+  expect(stories[5].querySelector('.projects-story-proof').textContent).toBe('3,976 players · 1,671,711 matches tracked, as of December 10, 2026');
   // Every card shows a drawing, not a screenshot.
   stories.forEach((story) => expect(story.querySelector('.work-preview svg')).not.toBeNull());
-  expect(stories[4].textContent).not.toMatch(/helps Flesh and Blood players/);
+  expect(stories[5].textContent).not.toMatch(/helps Flesh and Blood players/);
 });
 
 test('the page has no telemetry, project count, search or filters', () => {
