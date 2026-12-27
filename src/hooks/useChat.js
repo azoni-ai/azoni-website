@@ -6,6 +6,7 @@ import { getJourneyId, getChatSessionId } from '../utils/chatSession';
 // Available models for frontend selection.
 // Keep in sync with MODEL_PRICING in netlify/functions/chat-core.js.
 export const AVAILABLE_MODELS = [
+  { id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI' },
   { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI' },
   { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI' },
   { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI' },

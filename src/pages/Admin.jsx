@@ -265,6 +265,7 @@ const Admin = () => {
 // ============ USAGE TAB ============
 // cost: what one reply cost on December 25, 2026, averaged over the same four questions for every model.
 const AVAILABLE_MODELS = [
+  { id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', cost: '~$0.0007' },
   { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI', cost: '~$0.003' },
   { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI', cost: '~$0.0005' },
   { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI', cost: '~$0.001' },
