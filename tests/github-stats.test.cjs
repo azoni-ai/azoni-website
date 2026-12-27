@@ -26,33 +26,48 @@ function aggregatePayload({ now = NOW, count = 25 } = {}) {
     }
     user[range.name] = { contributionCalendar: { weeks: [{ contributionDays }] } };
   }
+  // Like GitHub: up to the range's last UTC date, at most a year, oldest days left out.
   const dailyDays = [];
-  for (let day = Date.parse(contributions.getDailyRange(now).from); day <= Date.parse(`${statsDate}T00:00:00Z`); day += 86400000) {
+  const daily = contributions.getDailyRange(now);
+  const dailyEnd = Date.parse(`${daily.to.slice(0, 10)}T00:00:00Z`);
+  for (let day = Math.max(Date.parse(daily.from), dailyEnd - 364 * 86400000); day <= dailyEnd; day += 86400000) {
     dailyDays.push({ date: new Date(day).toISOString().slice(0, 10), contributionCount: count });
   }
   user.daily = { contributionCalendar: { weeks: [{ contributionDays: dailyDays }] } };
   return { data: { user } };
 }
 function loadHandler({ now = NOW, token = 'test-only-token', aggregate = aggregatePayload({ now }),
-  feed = { data: { repo0: repository() } }, events = [] } = {}) {
+  feed = { data: { repo0: repository() } }, events = [], slow = 0 } = {}) {
   const requests = [];
+  const timeouts = [];
+  const warnings = [];
   const module = { exports: {} };
+  // The clock stands still, except that each question to GitHub takes `slow` ms.
+  let time = now.getTime();
   class FixedDate extends Date {
-    constructor(...args) { super(...(args.length ? args : [now.getTime()])); }
-    static now() { return now.getTime(); }
+    constructor(...args) { super(...(args.length ? args : [time])); }
+    static now() { return time; }
   }
   const fetch = async (url, options = {}) => {
     const query = options.body ? JSON.parse(options.body).query : null;
     requests.push({ url, query, headers: options.headers });
     let payload;
-    if (url === 'https://api.github.com/graphql') payload = query.includes('contributionsCollection') ? aggregate : feed;
+    if (url === 'https://api.github.com/graphql') {
+      payload = query.includes('contributionsCollection') ? aggregate : feed;
+      // A list holds the answers in order; the last one repeats.
+      if (Array.isArray(payload)) payload = payload.length > 1 ? payload.shift() : payload[0];
+      if (query.includes('contributionsCollection')) time += slow;
+    }
     else if (url === 'https://api.github.com/users/azoni/events/public?per_page=100') payload = events;
     else throw new Error(`Unexpected network URL: ${url}`);
     if (payload instanceof Error) throw payload;
+    if (payload.status) return { ok: false, status: payload.status };
     return { ok: true, json: async () => payload };
   };
   const sandbox = {
-    module, exports: module.exports, fetch, Date: FixedDate, AbortSignal,
+    module, exports: module.exports, fetch, Date: FixedDate,
+    AbortSignal: { timeout: ms => { timeouts.push(ms); return AbortSignal.timeout(ms); } },
+    setTimeout: done => setImmediate(done), console: { warn: line => warnings.push(line) },
     process: { env: token ? { GITHUB_TOKEN: token } : {} },
     require: name => {
       if (name === './lib/public-github') return publicGithub;
@@ -61,7 +76,7 @@ function loadHandler({ now = NOW, token = 'test-only-token', aggregate = aggrega
     },
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../netlify/functions/github-stats.js'), 'utf8'), sandbox);
-  return { handler: module.exports.handler, requests };
+  return { handler: module.exports.handler, requests, timeouts, warnings };
 }
 
 test('full-year contribution totals remain independent from a capped public commit sample', async () => {
@@ -89,6 +104,56 @@ test('full-year contribution totals remain independent from a capped public comm
   assert.equal(result.dailyContributions.counts.length, 365);
   assert.deepEqual(Object.keys(result.dailyContributions), ['from', 'counts']);
   assert.match(response.headers['Netlify-CDN-Cache-Control'], /max-age=300/);
+});
+
+test('in the evening, when the UTC date is already tomorrow, the year of days is complete and cached', async () => {
+  const { handler } = loadHandler({ now: new Date('2026-12-27T03:42:00Z') });
+  const response = await handler({ httpMethod: 'GET' });
+  const result = JSON.parse(response.body);
+  assert.equal(result.statsDate, '2026-12-26');
+  assert.equal(result.dailyContributions?.from, '2025-12-27');
+  assert.equal(result.dailyContributions.counts.length, 365);
+  assert.match(response.headers['Netlify-CDN-Cache-Control'], /max-age=300/);
+});
+
+const askedForTotals = requests => requests.filter(({ query }) => query?.includes('contributionsCollection')).length;
+
+test('a request GitHub drops is asked once more', async () => {
+  for (const dropped of [{ status: 502 }, new Error('fetch failed'), { data: null, errors: [{ message: 'Something went wrong' }] }]) {
+    const { handler, requests, warnings } = loadHandler({ aggregate: [dropped, aggregatePayload()] });
+    const response = await handler({ httpMethod: 'GET' });
+    const result = JSON.parse(response.body);
+    assert.equal(response.statusCode, 200);
+    assert.equal(result.thisYear, 7225);
+    assert.equal(result.dailyContributions.counts.length, 365);
+    assert.equal(askedForTotals(requests), 2);
+    assert.deepEqual(warnings, []);
+  }
+});
+
+test('a refusal is not asked again, two tries are the limit, and the log says why', async () => {
+  for (const [answer, tries, reason] of [
+    [{ status: 401 }, 1, '401'], [{ status: 403 }, 1, '403'], [{ status: 429 }, 1, '429'],
+    [{ data: null, errors: [{ type: 'RATE_LIMITED', message: 'PRIVATE_DETAIL' }] }, 1, 'incomplete'],
+    [{ status: 502 }, 2, '502'],
+  ]) {
+    const { handler, requests, warnings } = loadHandler({ aggregate: answer });
+    const result = JSON.parse((await handler({ httpMethod: 'GET' })).body);
+    assert.equal(result.totalsAvailable, false);
+    assert.equal(askedForTotals(requests), tries, reason);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], new RegExp(`^github-stats, totals: .*${reason}`));
+    assert.doesNotMatch(warnings[0], /PRIVATE_DETAIL|test-only-token/);
+  }
+});
+
+test('both tries together stay within eight seconds', async () => {
+  const quick = loadHandler({ aggregate: [{ status: 502 }, aggregatePayload()], slow: 1500 });
+  assert.equal(JSON.parse((await quick.handler({ httpMethod: 'GET' })).body).totalsAvailable, true);
+  assert.deepEqual(quick.timeouts, [8000, 8000, 8000, 6200]);
+  const late = loadHandler({ aggregate: { status: 502 }, slow: 6000 });
+  await late.handler({ httpMethod: 'GET' });
+  assert.equal(askedForTotals(late.requests), 1);
 });
 
 test('missing credentials are unavailable instead of a convincing zero and make no requests', async () => {

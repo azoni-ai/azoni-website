@@ -126,6 +126,36 @@ test('the daily series is a full trailing year, oldest first, even in early Janu
   assert.equal(daily.counts[0], 3);
 });
 
+// GitHub's rule, seen on December 26, 2026: it reads the range as UTC dates,
+// sends at most one year, and leaves out the oldest days.
+function githubCalendar({ from, to }) {
+  const last = to.slice(0, 10);
+  const oldest = new Date(`${last}T00:00:00Z`);
+  oldest.setUTCFullYear(oldest.getUTCFullYear() - 1);
+  oldest.setUTCDate(oldest.getUTCDate() + 1);
+  const first = [from.slice(0, 10), oldest.toISOString().slice(0, 10)].sort().at(-1);
+  return calendar(first, last);
+}
+
+for (const [name, midnight] of [
+  ['winter', '2026-12-26T08:00:00Z'], ['summer', '2026-07-10T07:00:00Z'],
+  ['the last day of the year', '2026-12-31T08:00:00Z'], ['the leap day', '2028-02-29T08:00:00Z'],
+  ['clocks go forward', '2027-03-14T08:00:00Z'], ['clocks go back', '2027-11-07T07:00:00Z'],
+]) {
+  test(`the daily series is complete at every hour of the day in Seattle: ${name}`, () => {
+    const day = getContributionRanges(new Date(midnight)).statsDate;
+    for (let half = 0; half < 50; half += 1) {
+      const now = new Date(Date.parse(midnight) + half * 1800000);
+      const { statsDate } = getContributionRanges(now);
+      if (statsDate !== day) { assert.ok(half >= 46, 'the day ended early'); break; }
+      const range = getDailyRange(now);
+      assert.ok(Date.parse(range.to) <= now.getTime(), 'the range ends in the future');
+      const daily = buildDailyContributions(githubCalendar(range), now);
+      assert.equal(daily?.counts.length, DAILY_DAYS, now.toISOString());
+    }
+  });
+}
+
 test('a partial or invalid daily calendar is withheld, not drawn as quiet days', () => {
   assert.equal(buildDailyContributions(null, NOW), null);
   assert.equal(buildDailyContributions(calendar('2026-01-01', '2026-10-16'), NOW), null);

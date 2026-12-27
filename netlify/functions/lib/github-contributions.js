@@ -65,11 +65,19 @@ function buildContributionStats(calendars = [], now = new Date()) {
   };
 }
 
-// The home page draws one step per day over the past year, so it asks for its
+// The home page draws one dot per day over the past year, so it asks for its
 // own range: the calendar-year range above is nearly empty every January.
+// GitHub sends at most one year and leaves out the oldest days. It reads the
+// range as UTC dates, and from late afternoon in Seattle the UTC date is
+// already tomorrow's. So the range ends with the Pacific date: a day more at
+// the end would cost the first one, and with it the whole chart.
 const DAILY_DAYS = 365;
 function getDailyRange(now = new Date()) {
-  return { from: `${offsetDay(dayKey(now), 1 - DAILY_DAYS)}T00:00:00.000Z`, to: new Date(now).toISOString() };
+  const statsDate = dayKey(now);
+  return {
+    from: `${offsetDay(statsDate, 1 - DAILY_DAYS)}T00:00:00.000Z`,
+    to: new Date(Math.min(new Date(now).getTime(), Date.parse(`${statsDate}T23:59:59.999Z`))).toISOString(),
+  };
 }
 
 // Counts only, oldest first. Null unless every day is present and valid, so a
