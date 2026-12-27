@@ -58,6 +58,7 @@ test('GitHub activity is on the home page: a year of days and all four totals', 
   expect(chart.getAttribute('aria-label')).toBe('GitHub contributions per day, January 1, 2026 to December 10, 2026. The busiest day was March 21, 2026, with 90 contributions.');
   expect(container.querySelector('.home-ai').textContent).toContain('Claude Code is tagged on 2 of 3 recent commits I sampled');
   expect(container.querySelector('.home-github a[href="/live?view=commits"]')).not.toBeNull();
+  expect(container.querySelector('.home-github').textContent).not.toContain('missing');
 });
 
 test('missing numbers are never shown as zero, and the page still reads without GitHub', async () => {
@@ -72,6 +73,9 @@ test('missing numbers are never shown as zero, and the page still reads without 
   await renderHome(answers({ ...stats, dailyContributions: null }));
   expect(container.querySelector('.dots svg')).toBeNull();
   expect(container.querySelector('.home-github dd').textContent).toBe('36');
+  // Without the dots the page says so. It never leaves them out silently.
+  expect(container.querySelector('.home-github').textContent).toContain('so the dots are missing');
+  expect(container.querySelector('.home-github').textContent).not.toContain('GitHub isn’t answering');
 });
 
 test('the dots cover the last twelve calendar months, one per day', () => {

@@ -23,6 +23,7 @@ function Out({ href, children }) {
 export default function Home() {
   const { githubStats, loading } = useGithubStats();
   const tiles = getContributionTiles(githubStats);
+  const daily = getDailyContributions(githubStats);
   const unavailable = !loading && tiles.some(({ value }) => value == null);
   // Counted from the commits /live lists, so both pages give the same figure.
   const shownCommits = Array.isArray(githubStats?.recentCommits) ? githubStats.recentCommits.filter(isShownCommit) : [];
@@ -61,9 +62,10 @@ export default function Home() {
               ))}
             </dl>
             {unavailable && <p>GitHub isn’t answering right now, so some numbers are missing.</p>}
+            {!loading && !unavailable && !daily && <p>The daily numbers didn’t come through this time, so the dots are missing.</p>}
           </div>
         </div>
-        <YearOfDots daily={getDailyContributions(githubStats)} loading={loading} />
+        <YearOfDots daily={daily} loading={loading} />
       </section>
 
       <section className="home-ai" aria-labelledby="ai-heading">

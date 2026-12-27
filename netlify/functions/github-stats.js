@@ -26,15 +26,29 @@ exports.handler = async (event = {}) => {
     const [owner, name] = fullName.split('/');
     return 'repo' + index + ': repository(owner: ' + JSON.stringify(owner) + ', name: ' + JSON.stringify(name) + ') { ' + repositoryFields + ' }';
   });
-  const graph = async query => {
+  const ask = async (query, ms) => {
     const response = await fetch('https://api.github.com/graphql', {
       method: 'POST', headers: { Authorization: 'bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query }), signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({ query }), signal: AbortSignal.timeout(ms),
     });
-    if (!response.ok) throw new Error('GitHub unavailable');
+    // GitHub says no (401, 403, 429): asking again won't help.
+    if (!response.ok) throw Object.assign(new Error('GitHub answered ' + response.status), { final: response.status < 500 });
     const result = await response.json();
-    if (result.errors?.length || !result.data) throw new Error('GitHub query incomplete');
+    if (result.errors?.length || !result.data) throw Object.assign(new Error('GitHub query incomplete'), { final: result.errors?.some(({ type }) => type === 'RATE_LIMITED') });
     return result.data;
+  };
+  // Now and then GitHub drops a request. Ask once more if there is time left;
+  // both tries together stay within eight seconds.
+  const graph = async query => {
+    const until = Date.now() + 8000;
+    try {
+      return await ask(query, 8000);
+    } catch (error) {
+      const left = until - Date.now();
+      if (error.final || left < 2500) throw error;
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return ask(query, left - 300);
+    }
   };
   const getEvents = async () => {
     const response = await fetch('https://api.github.com/users/azoni/events/public?per_page=100', {
@@ -48,6 +62,10 @@ exports.handler = async (event = {}) => {
   const [aggregate, feed, events] = await Promise.allSettled([
     graph(aggregateQuery), selections.length ? graph('query { ' + selections.join('\n') + ' }') : Promise.resolve({}), getEvents(),
   ]);
+  // The function's log says why numbers are missing. The answer never does.
+  for (const [name, { reason }] of [['totals', aggregate], ['commits', feed]]) {
+    if (reason) console.warn('github-stats, ' + name + ': ' + reason.message);
+  }
   const calendars = aggregate.status === 'fulfilled'
     ? ranges.map(range => aggregate.value.user?.[range.name]?.contributionCalendar) : [];
   const totals = buildContributionStats(calendars, now);
