@@ -103,7 +103,7 @@ test('the intro, the hand of cards, and the sections that are switched off', asy
   expect(container.querySelector('.home-role').textContent).toBe('Principal AI engineer in the Seattle area');
   expect(container.querySelector('.home-who').textContent).toMatch(/^I build software people use, and I keep it running\. Since 2024 /);
   expect(container.querySelector('.home-top img')).toBeNull();
-  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(['T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness', 'Old Ways Today', 'FaB Stats', 'Creator Prints', 'BumbleJax']);
+  expect([...container.querySelectorAll('.hand .hand-name')].map(node => node.textContent)).toEqual(['OLI Fitness', 'T-Mobile', 'Dustbunny', 'Capital One', 'Old Ways Today', 'FaB Stats', 'Creator Prints', 'BumbleJax']);
   // The screenshots and the smaller projects are off; their data stays.
   expect(homeSections).toEqual({ running: false, smaller: false });
   expect(container.querySelector('.home-smaller')).toBeNull();
@@ -162,6 +162,11 @@ test('links go to listed project pages, and start years match them', async () =>
     const years = projects.find(project => project.id === entry.id)?.facts?.years;
     if (years) expect(years).toBe(`${entry.start[0]} – present`);
   });
+});
+
+test('the cards run in time order, by the year each started', () => {
+  const started = hand.map(({ years }) => Number(years.match(/\d{4}/)[0]));
+  expect(started).toEqual([...started].sort((a, b) => a - b));
 });
 
 test('the cards that open About point at an entry there, and their years match its dates', () => {
