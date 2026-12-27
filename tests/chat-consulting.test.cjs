@@ -387,7 +387,7 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
 
   assert.match(page('pages/Privacy.jsx'), /Your messages and the assistant&rsquo;s replies are saved in a private Firebase database.*Only I can read them/);
   assert.match(page('pages/Privacy.jsx'), /assistant conversations, error reports and game accounts don&rsquo;t have an automatic deletion date yet/);
-  assert.match(page('pages/Privacy.jsx'), /the assistant sends your message to OpenRouter, which passes it to the model provider that writes the reply/);
+  assert.match(page('pages/Privacy.jsx'), /the assistant sends your message to OpenAI, whose model writes the reply/);
   assert.match(answer('Is this chat recorded'), /It is saved\. Each message goes to outside AI services, which write the reply,.*kept in a private database that only Charlton can read.*Nothing is deleted automatically yet.*azoni\.ai\/privacy/);
 
   assert.match(answer("Does Charlton read or review the agents' code?"), /The site doesn't say whether Charlton reads the code, so answer neither yes nor no, even when asked again\..*Charlton looks at the preview and decides whether it goes live/);

@@ -29,8 +29,6 @@ import core from './chat-core.js';
 
 core.provideFirebaseAdmin(adminSdk);
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
@@ -102,10 +100,8 @@ export default async (req) => {
   const isFastRequest = fast === true || requestContext === 'home-hero' || requestContext === 'fast';
   const modelMessages = core.selectModelMessages(messages, isFastRequest);
 
-  // OPENROUTER_API_KEY is the name to use. The old REACT_APP_ name is still read here,
-  // server-side only: scripts/build.cjs keeps it out of the browser bundle.
-  const openRouterKey = process.env.OPENROUTER_API_KEY || process.env.REACT_APP_OPENROUTER_API_KEY;
-  if (!openRouterKey || !latestUserMessage) {
+  const route = core.modelRoute(model, 'Charlton Smith Consulting Assistant (stream)');
+  if (!route || !latestUserMessage) {
     // Signal the frontend to fall back to the non-streaming /chat endpoint.
     return new Response(JSON.stringify({ error: 'stream_unavailable' }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
   }
@@ -166,13 +162,6 @@ export default async (req) => {
     ? { temperature: mode === 'funny' ? 0.85 : 0.45 }
     : {};
 
-  const orHeaders = {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${openRouterKey}`,
-    'HTTP-Referer': 'https://azoni.ai',
-    'X-Title': 'Charlton Smith Consulting Assistant (stream)',
-  };
-
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -195,21 +184,16 @@ export default async (req) => {
           send('status', { text: 'Checking live data…' });
           for (let round = 0; round < 2; round++) {
             if (Date.now() - t0 > PRESTREAM_BUDGET_MS) break;
-            const resp = await core.fetchWithTimeout(OPENROUTER_URL, {
-              method: 'POST',
-              headers: orHeaders,
-              body: JSON.stringify({
-                model,
-                messages: conversation,
-                tools: core.TOOL_DEFINITIONS,
-                tool_choice: 'auto',
-                max_tokens: 1200,
-                ...core.reasoningOptions(model),
-                ...temperatureField,
-              }),
+            const resp = await route.ask({
+              messages: conversation,
+              tools: core.TOOL_DEFINITIONS,
+              tool_choice: 'auto',
+              max_tokens: 1200,
+              ...core.reasoningOptions(model),
+              ...temperatureField,
             }, 6000);
 
-            const data = await core.readJsonResponse(resp, 'OpenRouter tool round');
+            const data = await core.readJsonResponse(resp, `${route.service} tool round`);
             if (data.usage) {
               extraPrompt += data.usage.prompt_tokens || 0;
               extraCompletion += data.usage.completion_tokens || 0;
@@ -247,25 +231,22 @@ export default async (req) => {
         }
 
         // ---- Final streamed completion (no tools — force a text answer) ----
-        // fetchWithTimeout only bounds time-to-headers; body streaming is unaffected.
-        const streamResp = await core.fetchWithTimeout(OPENROUTER_URL, {
-          method: 'POST',
-          headers: orHeaders,
-          body: JSON.stringify({
-            model,
-            messages: conversation,
-            stream: true,
-            // Reasoning tokens count against max_tokens on gpt-5-mini; give headroom + cap effort so
-            // the answer isn't truncated (finish_reason:'length') before any text streams.
-            max_tokens: isFastRequest ? 600 : 1400,
-            ...core.reasoningOptions(model),
-            ...temperatureField,
-          }),
+        // The time limit only bounds time-to-headers; body streaming is unaffected.
+        const streamResp = await route.ask({
+          messages: conversation,
+          stream: true,
+          // Thinking counts against max_tokens on models that think first; give headroom + cap effort
+          // so the answer isn't truncated (finish_reason:'length') before any text streams.
+          max_tokens: isFastRequest ? 600 : 1400,
+          ...core.reasoningOptions(model),
+          ...temperatureField,
         }, 12000);
 
         if (!streamResp.ok || !streamResp.body) {
+          // The page gets the status only; the full message stays in the log.
           const errText = await streamResp.text().catch(() => '');
-          throw new Error(`upstream stream failed (${streamResp.status}): ${errText.slice(0, 200)}`);
+          console.error(`[chat-stream] ${route.service} error:`, { status: streamResp.status, message: errText.slice(0, 200) });
+          throw new Error(`${route.service} stream failed (${streamResp.status})`);
         }
 
         const reader = streamResp.body.getReader();

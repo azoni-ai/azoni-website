@@ -6,9 +6,7 @@ import { getJourneyId, getChatSessionId } from '../utils/chatSession';
 // Available models for frontend selection.
 // Keep in sync with MODEL_PRICING in netlify/functions/chat-core.js.
 export const AVAILABLE_MODELS = [
-  { id: 'openai/gpt-5-mini', name: 'GPT-5 Mini', provider: 'OpenAI' },
-  { id: 'openai/gpt-5-nano', name: 'GPT-5 Nano', provider: 'OpenAI' },
-  { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', provider: 'OpenAI' },
+  { id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI' },
   { id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic' },
   { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Anthropic' },
   { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Google' },
@@ -16,6 +14,10 @@ export const AVAILABLE_MODELS = [
   { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2', provider: 'DeepSeek' },
   { id: 'mistralai/mistral-small-3.2-24b-instruct', name: 'Mistral Small 3.2', provider: 'Mistral' },
 ];
+
+// Used until the saved setting loads, and when it names a model that isn't in the list.
+// The same one as in chat-core.js.
+export const DEFAULT_MODEL = 'openai/gpt-6-luna';
 
 /**
  * Custom hook for chat functionality with RAG metadata
@@ -26,7 +28,7 @@ export const useChat = (initialMode = 'professional') => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [model, setModel] = useState('openai/gpt-5-mini');
+  const [model, setModel] = useState(DEFAULT_MODEL);
   // A pending settings read must never change a visitor's selection or an
   // established conversation. The local default remains usable when offline.
   const modelLockedRef = useRef(false);

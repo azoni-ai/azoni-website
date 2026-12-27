@@ -46,33 +46,33 @@ test('an offline settings read releases seeded chat after three seconds and igno
   expect(current.modelReady).toBe(false);
   act(() => jest.advanceTimersByTime(1));
   expect(current.modelReady).toBe(true);
-  expect(current.model).toBe('openai/gpt-5-mini');
-  await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
-  expect(current.model).toBe('openai/gpt-5-mini');
+  expect(current.model).toBe('openai/gpt-6-luna');
+  await act(async () => resolveSettings(snapshot('anthropic/claude-haiku-5.5')));
+  expect(current.model).toBe('openai/gpt-6-luna');
   expect(global.fetch).not.toHaveBeenCalled();
 });
 
 test('a prompt settings result applies an allowed model and cancels the startup timer', async () => {
-  await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
-  expect(current.model).toBe('openai/gpt-5-nano');
+  await act(async () => resolveSettings(snapshot('anthropic/claude-haiku-5.5')));
+  expect(current.model).toBe('anthropic/claude-haiku-5.5');
   expect(current.modelReady).toBe(true);
   act(() => jest.runAllTicks());
   expect(jest.getTimerCount()).toBe(0);
 });
 
-test('unsupported saved models leave the local default ready to use', async () => {
-  await act(async () => resolveSettings(snapshot('unsupported/provider-model')));
-  expect(current.model).toBe('openai/gpt-5-mini');
+test('a saved model that is no longer in the list leaves the local default ready to use', async () => {
+  await act(async () => resolveSettings(snapshot('openai/gpt-4o-mini')));
+  expect(current.model).toBe('openai/gpt-6-luna');
   expect(current.modelReady).toBe(true);
 });
 
 test('a visitor model choice wins over a pending default setting', async () => {
-  act(() => current.changeModel('openai/gpt-4o-mini'));
+  act(() => current.changeModel('google/gemini-2.5-flash-lite'));
   expect(current.modelReady).toBe(true);
-  await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
-  expect(current.model).toBe('openai/gpt-4o-mini');
+  await act(async () => resolveSettings(snapshot('anthropic/claude-haiku-5.5')));
+  expect(current.model).toBe('google/gemini-2.5-flash-lite');
   act(() => current.changeModel('unsupported/provider-model'));
-  expect(current.model).toBe('openai/gpt-4o-mini');
+  expect(current.model).toBe('google/gemini-2.5-flash-lite');
 });
 
 test('a conversation started before settings resolve retains its active model', async () => {
@@ -85,8 +85,8 @@ test('a conversation started before settings resolve retains its active model', 
   await act(async () => current.sendMessage('Can you help with our project?'));
   // The stream is unavailable, so the answer comes from /chat; then the turn is logged.
   expect(global.fetch.mock.calls.map(([url]) => url.split('/').pop())).toEqual(['chat-stream', 'chat', 'chat-log']);
-  await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
-  expect(current.model).toBe('openai/gpt-5-mini');
+  await act(async () => resolveSettings(snapshot('anthropic/claude-haiku-5.5')));
+  expect(current.model).toBe('openai/gpt-6-luna');
   expect(current.messages.some(message => message.content === 'Mock response')).toBe(true);
 });
 
@@ -147,8 +147,8 @@ test('seeded conversation locks the model and scrolls only its own log', async (
   act(() => current.seedThread([{ role: 'user', content: 'Earlier project question' }], 'hero-session'));
   expect(log.scrollTop).toBe(900);
   expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
-  await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
-  expect(current.model).toBe('openai/gpt-5-mini');
+  await act(async () => resolveSettings(snapshot('anthropic/claude-haiku-5.5')));
+  expect(current.model).toBe('openai/gpt-6-luna');
 });
 
 test('unmount clears the deadline and safely ignores a later settings result', async () => {
@@ -156,7 +156,7 @@ test('unmount clears the deadline and safely ignores a later settings result', a
   act(() => root.unmount());
   root = null;
   expect(jest.getTimerCount()).toBe(0);
-  await act(async () => resolveSettings(snapshot('openai/gpt-5-nano')));
+  await act(async () => resolveSettings(snapshot('anthropic/claude-haiku-5.5')));
   expect(current.modelReady).toBe(false);
   expect(global.fetch).not.toHaveBeenCalled();
 });

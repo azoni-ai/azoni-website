@@ -493,7 +493,7 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
     longDescription: `The assistant at /chat answers questions about my work from facts I wrote or checked, and says when it doesn't know.
 
 My apps and agents call one tool server for data. Its home, health and tool-list routes are public, every other route needs an access key, and all of them are rate-limited. Its code is public.`,
-    tech: ['React', 'Firebase', 'Netlify Functions', 'OpenRouter', 'OpenAI embeddings', 'Node.js', 'Express', 'Render'],
+    tech: ['React', 'Firebase', 'Netlify Functions', 'OpenAI', 'OpenRouter', 'Node.js', 'Express', 'Render'],
     highlights: [
       'An assistant that answers from facts I wrote or checked, and says when it doesn\'t know',
       'Machine-written text kept out of the assistant\'s evidence',
@@ -549,7 +549,7 @@ My apps and agents call one tool server for data. Its home, health and tool-list
         },
         {
           heading: 'Architecture',
-          body: `The site is React with Netlify Functions, Firestore for data, OpenRouter for model calls and OpenAI for embeddings. The tool server is Express on Render, with Firebase Admin holding its data.`,
+          body: `The site is React with Netlify Functions, and Firestore holds its data. The assistant calls OpenAI directly for its answers and embeddings, and a setting can switch it to another company's model through OpenRouter. The tool server is Express on Render, with Firebase Admin holding its data.`,
         },
         {
           heading: 'What I’d do differently',
