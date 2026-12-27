@@ -100,12 +100,17 @@ test('internal 301 targets are pages that are served', () => {
   assert.deepEqual(broken, [], `redirects to unserved pages: ${broken.join(', ')}`);
 });
 
-test('the old /live view routes go to plain /live, and App.jsx mounts no chat bubble', () => {
+test('the old /live view routes go to plain /live', () => {
   const app = read('src/App.jsx');
   for (const from of ['/activity', '/commits', '/leaderboard']) {
     assert.ok(app.includes(`<Route path="${from}" element={<Navigate to="/live" replace />} />`), `${from} should redirect to /live`);
   }
-  assert.ok(!/<FloatingAssistant\b/.test(app), 'App.jsx mounts the floating chat bubble again');
+});
+
+test('the chat button is on the public pages: App.jsx mounts it once, outside the routes', () => {
+  const app = read('src/App.jsx');
+  assert.equal((app.match(/<FloatingAssistant \/>/g) || []).length, 1, 'App.jsx should mount the chat button once');
+  assert.ok(app.indexOf('<FloatingAssistant />') > app.indexOf('</Routes>'), 'the chat button should sit outside the routes, so it stays open for the next page');
 });
 
 test('every 200 rule to the app shell belongs to a route or a project page', () => {

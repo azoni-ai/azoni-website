@@ -173,7 +173,7 @@ test('ids named after built-in object properties are refused', async () => {
 });
 
 test("the ids the site's own generator makes are kept", async () => {
-  // src/utils/chatSession.js is what the chat page and the home widget use.
+  // src/utils/chatSession.js is what the chat page and the chat button's window use.
   const store = new Map();
   globalThis.sessionStorage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) };
   try {
@@ -181,7 +181,8 @@ test("the ids the site's own generator makes are kept", async () => {
     const ids = {
       sessionId: session.getChatSessionId(),
       journeyId: session.getJourneyId(),
-      linkedSessionId: session.getHeroSessionId(),
+      // The window's own ids until December 2026; tabs from before then still send them.
+      linkedSessionId: 'home_1764547200000_a1b2c3d',
     };
     const { handler, writes } = load();
     assert.equal((await handler(post(turn(ids)))).statusCode, 200);

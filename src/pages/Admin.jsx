@@ -39,9 +39,9 @@ export const adminData = async (action, params = {}) => {
   return data;
 };
 
-// Chats from this site: the chat page logs no context (or 'azoni-ai'), and the
-// home widget sends 'home-hero' or 'floating-assistant'. Anything else came from
-// a page outside the site.
+// Chats from this site: the chat page and the chat button's window log no context
+// (or 'azoni-ai'), and older rows from that window have 'home-hero' or
+// 'floating-assistant'. Anything else came from a page outside the site.
 const SITE_CHAT_CONTEXTS = new Set(['azoni-ai', 'home-hero', 'floating-assistant']);
 const isSiteChat = (context) => !context || SITE_CHAT_CONTEXTS.has(context);
 
