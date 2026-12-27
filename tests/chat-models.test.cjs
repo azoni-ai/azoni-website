@@ -21,12 +21,15 @@ test('the chat page and /admin offer the models the chat endpoints accept', () =
   }
 });
 
+const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions Bearer unit-test-only';
+const OPENAI = 'https://api.openai.com/v1/chat/completions Bearer openai-unit-test-only';
+
 // Sends one question to both endpoints and returns what each asked the model for.
-async function modelRequests(model, messages = [{ role: 'user', content: 'What is EmbedRoute?' }]) {
+async function modelRequests(model, messages = [{ role: 'user', content: 'What is EmbedRoute?' }], sentTo = OPENROUTER) {
   const requests = [];
   process.env.OPENROUTER_API_KEY = 'unit-test-only';
   global.fetch = async (url, options) => {
-    assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+    assert.equal(`${url} ${options.headers.Authorization}`, sentTo);
     const request = JSON.parse(options.body);
     requests.push(request);
     return request.stream
@@ -64,6 +67,79 @@ test('each model is told which one it is', async () => {
   assert.match(details, /Sources and details/);
 });
 
+// The site's own OpenAI key answers for OpenAI's models, which OpenAI knows by other names and settings.
+test("with the OpenAI key, OpenAI's models are asked at OpenAI and the others through OpenRouter", async () => {
+  process.env.OPENAI_API_KEY = 'openai-unit-test-only';
+  try {
+    for (const [id, settings] of [['gpt-4o-mini', { temperature: 0.45 }], ['gpt-5-mini', { reasoning_effort: 'low' }]]) {
+      const [plain, streamed] = await modelRequests(`openai/${id}`, undefined, OPENAI);
+      const common = { model: id, max_completion_tokens: 600, store: false, ...settings };
+      const { messages, ...plainRest } = plain;
+      assert.deepEqual(plainRest, common);
+      const { messages: streamedMessages, ...streamedRest } = streamed;
+      assert.deepEqual(streamedRest, { ...common, stream: true, stream_options: { include_usage: true } });
+      assert.equal(messages[0].content, streamedMessages[0].content);
+    }
+    for (const request of await modelRequests('anthropic/claude-haiku-5.5', undefined, OPENROUTER)) assert.ok(!('store' in request));
+  } finally {
+    delete process.env.OPENAI_API_KEY;
+  }
+});
+
+// For a question about live figures, the model picks a lookup, says it has enough, then writes the answer.
+test('a live lookup and the streamed answer both go to OpenAI, and the page gets the model and the full cost', async () => {
+  process.env.OPENAI_API_KEY = 'openai-unit-test-only';
+  const asked = [];
+  const call = { id: 'call_1', type: 'function', function: { name: 'get_fabstats', arguments: '{"query":"players"}' } };
+  global.fetch = async (url, options = {}) => {
+    if (!String(url).startsWith('https://api.openai.com/')) return new Response(JSON.stringify({ totalPlayers: 77 }), { status: 200 });
+    assert.equal(`${url} ${options.headers.Authorization}`, OPENAI);
+    const request = JSON.parse(options.body);
+    asked.push(request);
+    if (!request.stream) return new Response(JSON.stringify({ choices: [{ message: asked.length === 1 ? { role: 'assistant', content: null, tool_calls: [call] } : { role: 'assistant', content: 'Enough.' } }], usage: { prompt_tokens: 1000, completion_tokens: 100 } }), { status: 200 });
+    // OpenAI sends the token count last, in a part without choices.
+    return new Response(['{"choices":[{"delta":{"content":"77 "}}],"usage":null}', '{"choices":[{"delta":{"content":"players."},"finish_reason":"stop"}],"usage":null}', '{"choices":[],"usage":{"prompt_tokens":1000,"completion_tokens":100}}', '[DONE]'].map((part) => `data: ${part}\n\n`).join(''), { status: 200 });
+  };
+  try {
+    const { default: streamHandler } = await import('../netlify/functions/chat-stream.mjs');
+    const body = JSON.stringify({ messages: [{ role: 'user', content: 'How many players does FaB Stats have?' }], model: 'openai/gpt-4o-mini' });
+    const events = await (await streamHandler(new Request('https://example.test/chat-stream', { method: 'POST', body }))).text();
+    assert.equal(asked.length, 3);
+    assert.deepEqual([asked[0].tool_choice, asked[0].max_completion_tokens, asked[0].stream], ['auto', 1200, undefined]);
+    assert.ok(asked[0].tools.some((tool) => tool.function.name === 'get_fabstats'));
+    const [assistant, lookup] = asked[2].messages.slice(-2);
+    assert.deepEqual(assistant.tool_calls, [call]);
+    assert.deepEqual([lookup.role, lookup.tool_call_id], ['tool', 'call_1']);
+    const meta = JSON.parse(events.split('\n\n').find((event) => event.startsWith('event: meta')).split('\ndata: ')[1]);
+    assert.deepEqual([meta.content, meta.modelName, meta.usage.total_tokens, meta.usage.totalCost], ['77 players.', 'GPT-4o Mini', 3300, '0.000630']);
+  } finally {
+    delete process.env.OPENAI_API_KEY;
+  }
+});
+
+test('when OpenAI refuses GPT-4o Mini, the built-in text answers, and the page gets a short reason', async () => {
+  process.env.OPENAI_API_KEY = 'openai-unit-test-only';
+  let asked = 0;
+  global.fetch = async (url) => {
+    assert.ok(String(url).startsWith('https://api.openai.com/'), url);
+    asked += 1;
+    return new Response(JSON.stringify({ error: { message: 'You exceeded your current quota for ACCOUNT_NAME.', type: 'insufficient_quota', code: 'insufficient_quota' } }), { status: 429 });
+  };
+  const body = JSON.stringify({ messages: [{ role: 'user', content: 'What is EmbedRoute?' }], model: 'openai/gpt-4o-mini', fast: true });
+  try {
+    const plain = (await handler({ httpMethod: 'POST', headers: {}, body })).body;
+    assert.equal(asked, 1, 'the backup is the same model, so it is not asked again');
+    assert.equal(JSON.parse(plain).modelName, 'GPT-4o Mini unavailable');
+    assert.equal(JSON.parse(plain)._rag.reason, 'OpenAI error 429: insufficient_quota');
+    const { default: streamHandler } = await import('../netlify/functions/chat-stream.mjs');
+    const events = await (await streamHandler(new Request('https://example.test/chat-stream', { method: 'POST', body }))).text();
+    assert.match(events, /event: error\ndata: \{"message":"OpenAI stream failed \(429\)"\}/);
+    assert.doesNotMatch(plain + events, /ACCOUNT_NAME/);
+  } finally {
+    delete process.env.OPENAI_API_KEY;
+  }
+});
+
 // OpenRouter's credit can run out, which used to leave visitors with canned text only.
 test('when OpenRouter refuses, GPT-4o Mini answers straight from OpenAI, or the built-in text does without a key', async () => {
   const chatFile = require.resolve('../netlify/functions/chat');
@@ -85,7 +161,7 @@ test('when OpenRouter refuses, GPT-4o Mini answers straight from OpenAI, or the 
   const works = () => new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'From the backup.' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1000, completion_tokens: 100, total_tokens: 1100 } }), { status: 200 });
   try {
     const { sent, answer } = await ask({ key: 'openai-unit-test-only', openAi: works });
-    assert.deepEqual(sent.map(({ url, key }) => `${url} ${key}`), ['https://openrouter.ai/api/v1/chat/completions Bearer unit-test-only', 'https://api.openai.com/v1/chat/completions Bearer openai-unit-test-only']);
+    assert.deepEqual(sent.map(({ url, key }) => `${url} ${key}`), [OPENROUTER, OPENAI]);
     const { request } = sent[1];
     assert.equal(request.model, 'gpt-4o-mini');
     assert.equal(request.temperature, 0.45);
@@ -105,7 +181,7 @@ test('when OpenRouter refuses, GPT-4o Mini answers straight from OpenAI, or the 
     delete process.env.OPENAI_API_KEY;
     delete require.cache[chatFile];
   }
-  assert.match(fs.readFileSync(path.join(__dirname, '../src/pages/Privacy.jsx'), 'utf8'), /If OpenRouter turns it down, your message goes straight to OpenAI, which writes the reply instead\./);
+  assert.match(fs.readFileSync(path.join(__dirname, '../src/pages/Privacy.jsx'), 'utf8'), /If I switch the assistant to another company&rsquo;s model, OpenRouter passes your message to that company, and OpenAI writes the reply only if OpenRouter turns it down\./);
 });
 
 // The Work page leaves Row Crew off, so an answer about the work does too.

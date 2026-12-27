@@ -42,7 +42,7 @@ const Privacy = () => (
 
         <section className="privacy-section">
           <h2>AI and hosting services</h2>
-          <p>To answer you, the assistant sends your message to OpenRouter, which passes it to the model provider that writes the reply. If OpenRouter turns it down, your message goes straight to OpenAI, which writes the reply instead. Your message may also be sent to OpenAI to create an embedding, a numeric summary used to find the relevant parts of my notes. Netlify hosts the site and its server functions. Avoid sharing confidential client information, credentials, or sensitive personal information in the assistant. Email is the better starting point for discussing a project.</p>
+          <p>To answer you, the assistant sends your message to OpenAI, whose model writes the reply. OpenAI may also turn your message into an embedding, a numeric summary used to find the relevant parts of my notes. If I switch the assistant to another company&rsquo;s model, OpenRouter passes your message to that company, and OpenAI writes the reply only if OpenRouter turns it down. Netlify hosts the site and its server functions. Avoid sharing confidential client information, credentials, or sensitive personal information in the assistant. Email is the better starting point for discussing a project.</p>
         </section>
 
         <section className="privacy-section">

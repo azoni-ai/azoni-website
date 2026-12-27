@@ -33,18 +33,15 @@ function promiseWithTimeout(promise, timeoutMs, label) {
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const EMBEDDING_MODEL = 'text-embedding-3-small';
 
-// When OpenRouter refuses, for example because its credit has run out, GPT-4o Mini answers straight
-// from OpenAI, with the key the note search above already uses. The chat page tries chat-stream first
-// and comes here when that fails, so this one place covers both.
+// When another model is refused, for example because OpenRouter's credit has run out, GPT-4o Mini
+// answers straight from OpenAI. The chat page tries chat-stream first and comes here when that fails,
+// so this one place covers both.
 const BACKUP_MODEL = 'openai/gpt-4o-mini';
 async function askBackup(request) {
-  if (!OPENAI_API_KEY) return null;
+  const route = core.modelRoute(BACKUP_MODEL);
+  if (route?.service !== 'OpenAI') return null;
   try {
-    const response = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
-      body: JSON.stringify({ ...request, model: 'gpt-4o-mini' })
-    }, 11000);
+    const response = await route.ask(request, 11000);
     const data = await readJsonResponse(response, 'OpenAI chat completion');
     if (response.ok) return data;
     console.error('[chat] OpenAI refused the backup request:', { status: response.status, message: data.error?.message });
@@ -93,7 +90,7 @@ async function embedQuery(text) {
 
 // ============ RATE LIMIT (best-effort) ============
 // Per-IP throttle scoped to a warm container — Lambda scale-out resets it, so this
-// blunts bursts and casual abuse of an open OpenRouter proxy rather than
+// blunts bursts and casual abuse of an open model proxy rather than
 // guaranteeing a global cap. Keep in sync with chat-stream.mjs.
 const rateBuckets = new Map();
 function isRateLimited(ip, limit = 30, windowMs = 5 * 60 * 1000) {
@@ -817,17 +814,15 @@ exports.handler = async (event, context) => {
         : {})
     });
 
-    // OPENROUTER_API_KEY is the name to use. The old REACT_APP_ name is still read here,
-    // server-side only: scripts/build.cjs keeps it out of the browser bundle.
-    const openRouterKey = process.env.OPENROUTER_API_KEY || process.env.REACT_APP_OPENROUTER_API_KEY;
-    if (!openRouterKey) {
+    const route = core.modelRoute(model, 'Charlton Smith Consulting Assistant');
+    if (!route) {
       const fallback = buildFallbackChatResponse({
         query: latestUserMessage,
         intent,
         retrievedChunks,
         model,
         pricing,
-        reason: 'OpenRouter API key not configured'
+        reason: 'No key configured for this model'
       });
       return {
         statusCode: 200,
@@ -838,25 +833,16 @@ exports.handler = async (event, context) => {
 
     let response;
     try {
-      response = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${openRouterKey}`,
-          'HTTP-Referer': 'https://azoni.ai',
-          'X-Title': 'Charlton Smith Consulting Assistant'
-        },
-        body: JSON.stringify({ model, ...requestFor(model) })
-      }, isFastRequest ? 4500 : 11000);
+      response = await route.ask(requestFor(model), isFastRequest ? 4500 : 11000);
     } catch (err) {
-      console.error('[chat] OpenRouter fetch failed, using local fallback:', err.message);
+      console.error(`[chat] ${route.service} fetch failed, using local fallback:`, err.message);
       const fallback = buildFallbackChatResponse({
         query: latestUserMessage,
         intent,
         retrievedChunks,
         model,
         pricing,
-        reason: `OpenRouter fetch failed: ${err.message}`
+        reason: `${route.service} fetch failed: ${err.message}`
       });
       return {
         statusCode: 200,
@@ -867,7 +853,7 @@ exports.handler = async (event, context) => {
 
     let data;
     try {
-      data = await readJsonResponse(response, 'OpenRouter chat completion');
+      data = await readJsonResponse(response, `${route.service} chat completion`);
     } catch (err) {
       const fallback = buildFallbackChatResponse({
         query: latestUserMessage,
@@ -886,8 +872,8 @@ exports.handler = async (event, context) => {
 
     if (!response.ok) {
       const upstreamMessage = data.error?.message || data.message || 'API error';
-      console.error('OpenRouter error:', { status: response.status, message: upstreamMessage });
-      const backup = await askBackup(requestFor(BACKUP_MODEL));
+      console.error(`${route.service} error:`, { status: response.status, message: upstreamMessage });
+      const backup = route.service === 'OpenAI' && model === BACKUP_MODEL ? null : await askBackup(requestFor(BACKUP_MODEL));
       if (!backup) {
         const fallback = buildFallbackChatResponse({
           query: latestUserMessage,
@@ -895,7 +881,8 @@ exports.handler = async (event, context) => {
           retrievedChunks,
           model,
           pricing,
-          reason: `OpenRouter error ${response.status}: ${upstreamMessage}`
+          // The reason is part of the answer, so OpenAI's full message stays in the log above.
+          reason: `${route.service} error ${response.status}: ${route.service === 'OpenAI' ? data.error?.code || data.error?.type || 'API error' : upstreamMessage}`
         });
         return {
           statusCode: 200,

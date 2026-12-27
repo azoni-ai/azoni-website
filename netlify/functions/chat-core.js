@@ -34,6 +34,54 @@ function reasoningOptions(model) {
   return /gpt-5|o1|o3|o4|claude-haiku-5\.5/i.test(model) ? { reasoning: { effort: 'low' } } : {};
 }
 
+// ============ WHERE A MODEL IS ASKED ============
+// OpenAI's own models are asked at OpenAI, with the site's OpenAI key. Other companies' models go
+// through OpenRouter, and so does everything when that key isn't set. Returns null without a key.
+// ask() takes a request in OpenRouter's terms, without the model.
+function modelRoute(model, title) {
+  const post = (url, headers, request, timeoutMs) => fetchWithTimeout(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(request),
+  }, timeoutMs);
+
+  const openAiKey = process.env.OPENAI_API_KEY;
+  if (openAiKey && model.startsWith('openai/')) {
+    return {
+      service: 'OpenAI',
+      // OpenAI has its own names for the token limit and the effort. It counts the tokens of a
+      // streamed answer only when asked, and store: false keeps the messages out of its request logs.
+      ask: ({ max_tokens, reasoning, ...request }, timeoutMs) => post(
+        'https://api.openai.com/v1/chat/completions',
+        { Authorization: `Bearer ${openAiKey}` },
+        {
+          model: model.slice('openai/'.length),
+          ...request,
+          max_completion_tokens: max_tokens,
+          ...(reasoning ? { reasoning_effort: reasoning.effort } : {}),
+          ...(request.stream ? { stream_options: { include_usage: true } } : {}),
+          store: false,
+        },
+        timeoutMs,
+      ),
+    };
+  }
+
+  // OPENROUTER_API_KEY is the name to use. The old REACT_APP_ name is still read here,
+  // server-side only: scripts/build.cjs keeps it out of the browser bundle.
+  const openRouterKey = process.env.OPENROUTER_API_KEY || process.env.REACT_APP_OPENROUTER_API_KEY;
+  if (!openRouterKey) return null;
+  return {
+    service: 'OpenRouter',
+    ask: (request, timeoutMs) => post(
+      'https://openrouter.ai/api/v1/chat/completions',
+      { Authorization: `Bearer ${openRouterKey}`, 'HTTP-Referer': 'https://azoni.ai', 'X-Title': title },
+      { model, ...request },
+      timeoutMs,
+    ),
+  };
+}
+
 // ============ LIVE LOOKUP SWITCHES ============
 // The site no longer describes the Moltbook agent. While this is off, no chat
 // path calls the agent or reads its data, and a Moltbook question is answered
@@ -215,7 +263,7 @@ const PRODUCT_FACTS = `- How Charlton uses AI: Charlton started using AI in 2024
 - How a day with agents runs (azoni.ai/agents): Claude Code does most of the typing, with some Codex. Charlton decides what to build and sets the rules. On December 16 a lead agent, not counted in the 21, planned the day with Charlton and wrote the scripts that ran the others. Each change is built in its own git worktree, so several agents can build at once. When a checker reports a problem, another agent first tries to prove it wrong. Agents break the code on purpose to see its test fail. They stop at a preview, and Charlton looks at it and decides. That day the checkers caught tests that couldn't fail, a gap in a new link filter, and an empty GitHub chart that was older than the day's changes. No more about Charlton's methods is recorded.
 - FaB Stats (fabstats.net): match tracking for the Flesh and Blood trading card game. Players log matches, compare matchup win rates and climb leaderboards. A browser extension imports a player's match history from GEM, the game's official tournament site, in one click, and a Discord bot answers stats questions in community servers. Signed-in players can ask a beta assistant, built on Claude, about their own matches, site-wide hero stats and card rules; code does the math and Claude explains the result. It has five read-only tools, and a player gets 10 questions a day by default. Charlton built that assistant in June 2026 and opened the beta to players on August 31, 2026. Charlton designed, built and runs FaB Stats alone. It was an empty template on February 23, 2026. As of December 10, 2026 FaB Stats has 3,976 players and tracks 1,671,711 matches, and Claude co-authored 1,327 of its 1,415 commits, not counting merges. The commit history is public at github.com/azoni/fab-stats.
 - Old Ways Today (oldwaystoday.com): a guide to non-toxic household goods, started in April 2025. Its assistant answers from the site's own notes, its old-ways pages and its product list; it doesn't search the site's articles. It finds notes by pgvector similarity, using OpenAI embeddings, plus a keyword list, and picks products and old ways by topic and shared words. The model only names products. Code, not the model, makes each product card and adds its link: the catalog's own link for the site's picks, and an Amazon search for anything else.
-- azoni.ai: this site, started in January 2025, with this assistant. The assistant answers from facts Charlton wrote or checked and says when it doesn't know. For each question it gets a fixed set of those facts, plus up to five background notes that match: it compares OpenAI embeddings of the question and of the notes in a Firestore index, and gives extra weight to shared words. A filter keeps machine-written text, such as build notes, out of that evidence. For a question about live app figures it can also call the agent tool server. A language model, reached through OpenRouter, then writes the answer. Each message and reply is saved privately with the model, token count and cost. The site is React with Netlify Functions, and its code is public at github.com/azoni-ai/azoni-website.
+- azoni.ai: this site, started in January 2025, with this assistant. The assistant answers from facts Charlton wrote or checked and says when it doesn't know. For each question it gets a fixed set of those facts, plus up to five background notes that match: it compares OpenAI embeddings of the question and of the notes in a Firestore index, and gives extra weight to shared words. A filter keeps machine-written text, such as build notes, out of that evidence. For a question about live app figures it can also call the agent tool server. A language model then writes the answer. OpenAI's models are called directly, other companies' models through OpenRouter. Each message and reply is saved privately with the model, token count and cost. The site is React with Netlify Functions, and its code is public at github.com/azoni-ai/azoni-website.
 - Agent tool server (github.com/azoni/azoni-mcp): a shared server Charlton's agents and apps call for data, with access keys and rate limits. The code is public. It uses plain HTTP and JSON. Its name comes from MCP, but it doesn't speak that protocol, so it isn't an MCP server.
 - Claude usage meter (github.com/azoni/claude-usage-meter): Charlton's free plugin for Claude Code and VS Code. It shows how much of a Claude plan has been used and when it resets.
 - Bench Only (benchpressonly.com): a strength training app that writes the program from the lifter's history and works offline.
@@ -1117,6 +1165,7 @@ module.exports = {
   DEFAULT_MODEL,
   supportsCustomTemperature,
   reasoningOptions,
+  modelRoute,
   getFirebaseInitError,
   provideFirebaseAdmin,
   chatActivityDescription,
