@@ -1,4 +1,4 @@
-// npm run build: the CRA build with only the public REACT_APP_* variables, the sitemap dates, then the bundle scan.
+// npm run build: the CRA build with only the public REACT_APP_* variables, the sitemap dates, the listed pages drawn ahead of time, then the bundle scan.
 // CRA inlines every REACT_APP_* variable into the bundle when a dependency reads process.env as
 // a whole, so a server secret that carries the prefix would otherwise ship to every browser.
 const { spawnSync } = require('child_process');
@@ -27,5 +27,11 @@ try {
 } catch (error) {
   console.log(`sitemap: left build/sitemap.xml as the build copied it: ${error && error.message}`);
 }
+
+// Each page the sitemap lists, drawn into its own file. The drawing sees the public variables and
+// what Node itself needs, so nothing private can end up in a page.
+const pageEnv = Object.fromEntries(Object.entries(env).filter(([name]) => /^(REACT_APP_\w+|PATH|SYSTEMROOT|TEMP|TMP)$/i.test(name)));
+const pages = spawnSync(process.execPath, [path.join(__dirname, 'prerender.cjs')], { stdio: 'inherit', env: pageEnv });
+if (pages.status !== 0) process.exit(pages.status ?? 1);
 
 process.exitCode = checkBundle(process.argv.slice(0, 2), env);

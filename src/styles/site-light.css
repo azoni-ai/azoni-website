@@ -31,10 +31,17 @@
   --border-subtle: var(--line); --border-light: var(--line-strong);
   --success: #2c6b45; --warning: #7a5200; --error: #a3261b;
 
-  --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Bricolage Grotesque', 'Stand-in', system-ui, sans-serif;
   --font-display: var(--font-body); --font-serif: var(--font-body); --font-mono: var(--font-body);
   font-family: var(--font-body);
 }
+/* Until Bricolage Grotesque has loaded, Arial stands in for it (Roboto on Android) at the same
+   width, so lines keep their breaks and nothing jumps. The second one is for the condensed
+   headlines. Arrows aren't in Bricolage: unicode-range leaves them to the system font. */
+@font-face { font-family: 'Stand-in'; src: local('Arial'), local('Roboto'); unicode-range: U+20-2FF, U+2000-206F;
+  size-adjust: 105%; ascent-override: 88.6%; descent-override: 25.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Stand-in'; font-weight: 600 800; font-stretch: 75% 90%; src: local('Arial Bold'), local('Arial-BoldMT'); unicode-range: U+20-2FF, U+2000-206F;
+  size-adjust: 80%; ascent-override: 116.3%; descent-override: 33.8%; line-gap-override: 0%; }
 html:has(.consulting-site), body:has(.consulting-site) { background: #fff; }
 /* Headlines are condensed and heavy, as on the home page. The resume keeps its own. */
 .consulting-site.consulting-site :is(h1, h2):not(.resume-page *) { font-stretch: 80%; font-weight: 700; letter-spacing: -.02em; }

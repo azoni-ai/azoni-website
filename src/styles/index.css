@@ -82,8 +82,9 @@
   padding: 0;
 }
 
+/* No smooth scrolling here: a page opened at a #section would still be on its way when the app
+   takes over, and Safari then stops halfway. */
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
