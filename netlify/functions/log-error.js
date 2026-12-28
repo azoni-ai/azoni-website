@@ -1,22 +1,21 @@
 /**
  * Centralized Error Logger
  * 
- * Any app in the ecosystem can POST errors here.
+ * An app with a key of its own (lib/feed-senders.js) can POST its errors here.
  * The orchestrator reviews them each cycle and flags patterns.
  * 
  * POST /.netlify/functions/log-error
  * Body: {
- *   source: "benchpressonly" | "spell-brigade" | "azoni-ai" | "rowcrew" | "moltbook-agent" | "embedroute",
  *   error: "Error message",
  *   stack: "Optional stack trace",
  *   severity: "low" | "medium" | "high" | "critical",
  *   context: { function: "daily-blog", action: "publish", userId: "..." },
- *   secret: process.env.AGENT_WEBHOOK_SECRET
+ *   secret: the app's key, which also says which app it is
  * }
  */
 
 const admin = require('firebase-admin');
-const { secretMatches } = require('./owner-auth-util');
+const { senderOf, feedEntry } = require('./lib/feed-senders');
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -47,23 +46,21 @@ exports.handler = async (event) => {
 
   try {
     const body = JSON.parse(event.body || '{}');
-    const { source, error, stack, severity, context, secret } = body;
+    const { error, stack, severity, context, secret } = body;
 
-    // Auth check: constant-time, and every request is refused when
-    // AGENT_WEBHOOK_SECRET isn't set.
-    if (!secretMatches(secret, process.env.AGENT_WEBHOOK_SECRET)) {
+    const sender = senderOf(secret);
+    if (!sender?.app) {
       return { statusCode: 401, headers, body: JSON.stringify({ error: 'Unauthorized' }) };
     }
 
-    if (!source || !error) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing required fields: source, error' }) };
+    if (!error) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing required field: error' }) };
     }
 
-    const validSources = ['benchpressonly', 'spell-brigade', 'azoni-ai', 'rowcrew', 'moltbook-agent', 'embedroute', 'daily-blog', 'orchestrator', 'chat', 'rag-admin', 'old-ways-today'];
     const validSeverities = ['low', 'medium', 'high', 'critical'];
 
     const doc = {
-      source: validSources.includes(source) ? source : 'unknown',
+      source: sender.app,
       error: String(error).slice(0, 2000),
       stack: stack ? String(stack).slice(0, 5000) : null,
       severity: validSeverities.includes(severity) ? severity : 'medium',
@@ -74,30 +71,19 @@ exports.handler = async (event) => {
 
     const ref = await db.collection('error_logs').add(doc);
 
-    // For critical/high errors, also record an error_logged event in the activity
-    // feed through log-agent-activity.
-    // agent_activity is publicly readable and callers' error text and context can carry
-    // their own users' data, so only fixed fields are forwarded; details stay in error_logs.
+    // Critical and high errors also get an error_logged event in the activity
+    // feed. Pages show parts of that feed, and an error's text and context can
+    // carry an app's own users' data, so only fixed fields go there; the details
+    // stay in error_logs.
     if (doc.severity === 'critical' || doc.severity === 'high') {
-      const SITE_URL = process.env.URL || 'https://azoni.ai';
-      const fn = typeof doc.context?.function === 'string' ? doc.context.function.slice(0, 60) : null;
-      fetch(`${SITE_URL}/.netlify/functions/log-agent-activity`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'error_logged',
-          title: `${doc.severity === 'critical' ? '🚨' : '⚠️'} ${doc.severity} error in ${doc.source}`,
-          description: `${doc.severity.toUpperCase()} error in ${doc.source}${fn ? ` (${fn})` : ''}`,
-          source: doc.source,
-          metadata: {
-            errorId: ref.id,
-            severity: doc.severity,
-            function: fn
-          },
-          secret: process.env.AGENT_WEBHOOK_SECRET
-        }),
-        signal: AbortSignal.timeout(5000)
-      }).catch(err => console.log('[log-error] Event router notify failed:', err.message));
+      const entry = feedEntry(sender, {
+        type: 'error_logged',
+        title: `${doc.severity === 'critical' ? '🚨' : '⚠️'} ${doc.severity} error in ${doc.source}`,
+        metadata: { severity: doc.severity, function: doc.context.function },
+      });
+      await db.collection('agent_activity')
+        .add({ ...entry, timestamp: admin.firestore.Timestamp.now() })
+        .catch(err => console.log('[log-error] Feed entry failed:', err.message));
     }
 
     console.log(`[log-error] ${doc.severity} error from ${doc.source}: ${doc.error.slice(0, 100)}`);

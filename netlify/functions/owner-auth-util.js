@@ -2,8 +2,8 @@
 // - The owner's passwords: BOARD_ADMIN_PASSWORD covers /board and /hub
 //   (board-admin, hub-admin), and RAG_ADMIN_KEY covers the /admin panel's
 //   functions (admin-data, billing-admin, ai-tools-admin, meet-admin).
-// - Shared secrets: the webhooks (log-agent-activity, log-error, discord-bots)
-//   compare AGENT_WEBHOOK_SECRET with secretMatches.
+// - Shared secrets: lib/feed-senders.js compares AGENT_WEBHOOK_SECRET with
+//   secretMatches, for the webhooks (log-agent-activity, discord-bots).
 // - rateKey: the per-address key for the failure limit here and for the
 //   per-address caps in chat-log, log-visit and meet.
 //

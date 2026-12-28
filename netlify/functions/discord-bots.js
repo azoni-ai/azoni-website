@@ -7,10 +7,10 @@
 //        the POST beacon below. Falls back to `fallbackServers` (marked
 //        live:false) for bots that haven't beaconed yet.
 // POST → the beacon: { secret, bot, servers, members?, commandsTotal? }.
-//        Gated by AGENT_WEBHOOK_SECRET (same secret the activity webhook uses,
-//        so bot hosts only need one azoni.ai credential).
+//        Takes the same keys as the activity webhook (lib/feed-senders.js), so
+//        a bot's host only needs one azoni.ai credential.
 
-const { secretMatches } = require('./owner-auth-util');
+const { senderOf } = require('./lib/feed-senders');
 
 let admin = null;
 let db = null;
@@ -87,6 +87,20 @@ const asNumber = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
+// A report with the key that several apps share has to follow from the bot's
+// last one: for every day in between, a number may move by half, or by this
+// much if that is more. A refused bot tries again within the hour, when more is
+// allowed.
+const DAILY_STEP = { servers: 10, members: 500, commandsTotal: 500 };
+function follows(last, next) {
+  const days = (Date.now() - Date.parse(last.updatedAt)) / 86_400_000;
+  return Object.entries(DAILY_STEP).every(([name, step]) => {
+    if (next[name] === undefined) return true;
+    const before = asNumber(last[name]) ?? 0;
+    return Math.abs(next[name] - before) <= Math.max(step, before / 2) * days;
+  });
+}
+
 function fast(promise, ms = 4000, fallback = null) {
   return Promise.race([
     Promise.resolve(promise).catch(() => fallback),
@@ -138,7 +152,8 @@ exports.handler = async (event) => {
     } catch {
       return { statusCode: 400, headers: noStore, body: JSON.stringify({ error: 'Invalid JSON' }) };
     }
-    if (!secretMatches(body.secret, process.env.AGENT_WEBHOOK_SECRET)) {
+    const sender = senderOf(body.secret);
+    if (!sender || (sender.app && sender.app !== body.bot)) {
       return { statusCode: 401, headers: noStore, body: JSON.stringify({ error: 'Unauthorized' }) };
     }
     if (!BOT_KEYS.has(body.bot)) {
@@ -159,10 +174,14 @@ exports.handler = async (event) => {
     if (members != null) patch.members = members;
     const commandsTotal = asNumber(body.commandsTotal);
     if (commandsTotal != null) patch.commandsTotal = commandsTotal;
-    await db
-      .collection(STATS_DOC.collection)
-      .doc(STATS_DOC.id)
-      .set({ [body.bot]: patch }, { merge: true });
+    const doc = db.collection(STATS_DOC.collection).doc(STATS_DOC.id);
+    if (!sender.app) {
+      const last = (await doc.get()).data()?.[body.bot];
+      if (last && !follows(last, patch)) {
+        return { statusCode: 409, headers: noStore, body: JSON.stringify({ error: 'too far from the last report' }) };
+      }
+    }
+    await doc.set({ [body.bot]: patch }, { merge: true });
     CACHE = { at: 0, data: null }; // fresh numbers on the next GET
     return { statusCode: 200, headers: noStore, body: JSON.stringify({ ok: true }) };
   }
