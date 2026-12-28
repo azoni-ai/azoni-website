@@ -208,6 +208,6 @@ export const PROJECT_STORIES = [
       "A validation gate before anything is published",
       "Reads work I already did. No extra writing load.",
     ],
-    tech: ['Netlify Cron', 'GitHub GraphQL', 'GPT-4o-mini or Claude Haiku 4.5', 'SVG covers'],
+    tech: ['Netlify Cron', 'GitHub GraphQL', 'GPT-6 Luna or Claude Haiku 4.5', 'SVG covers'],
   },
 ];

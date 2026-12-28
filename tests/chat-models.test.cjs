@@ -200,6 +200,13 @@ test('a request for a model that left the list goes to the default one', async (
   for (const request of await modelRequests('openai/gpt-4o-mini')) assert.equal(request.model, 'openai/gpt-6-luna');
 });
 
+test('no function asks for a model that stops that day', () => {
+  const folder = path.join(__dirname, '../netlify/functions');
+  for (const file of fs.readdirSync(folder).filter((name) => /\.m?js$/.test(name))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(folder, file), 'utf8'), /['"/]gpt-4(o|\.1)/, file);
+  }
+});
+
 test('models that take a temperature still get one, and no effort setting', async () => {
   for (const request of await modelRequests('google/gemini-2.5-flash-lite')) {
     assert.equal(request.model, 'google/gemini-2.5-flash-lite');
