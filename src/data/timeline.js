@@ -51,6 +51,8 @@ export const hand = [
   { art: 'dustbunny', name: 'Dustbunny', years: '2021 – 2022', line: 'An NFT bidding bot that ran on 50 machines at once.', fact: 'About 2,500 requests a minute', to: '/projects/dustbunny', table: '#bba6ff', ink: '#1c1238' },
   { art: 'capital-one', name: 'Capital One', years: '2022 – 2023', line: 'Automated tests for the emails it sends customers.', fact: 'Python on AWS Lambda', to: '/about#capital-one', table: '#0b4a7d', ink: '#ffffff' },
   { art: 'old-ways-today', name: 'Old Ways Today', years: 'Since 2025', line: 'A guide to non-toxic household goods, with an AI assistant.', fact: 'Code adds the product links', to: '/projects/old-ways-today', table: '#75541b', ink: '#fff4dc' },
+  // Since 2025: its public repository starts on 2025-11-25.
+  { art: 'row-crew', name: 'Row Crew', years: 'Since 2025', line: 'Everyone’s rowing meters move one boat around the world.', fact: 'Claude reads the machine’s screen', to: '/projects/row-crew', table: '#8ccdf0', ink: '#0a2433' },
   { art: 'fab-stats', name: 'FaB Stats', years: 'Since 2026', line: 'Match tracking for the card game Flesh and Blood.', fact: null, to: '/projects/fab-stats', table: '#f2c01d', ink: '#191712' },
   { art: 'creator-prints', name: 'Creator Prints', years: 'Since 2026', line: 'Wall art by invited artists, printed and finished to order.', fact: 'Each size checked for sharpness', to: '/projects/creator-prints', table: '#2c2924', ink: '#f6f3ed' },
   // bumblejax.com: "All printing, mounting, and finishing are done locally" in Seattle.
@@ -65,7 +67,6 @@ export const homeSections = { running: false, smaller: false };
 
 // Further down the page, each with its own picture from cardArt.jsx.
 export const smaller = [
-  { art: 'row-crew', name: 'Row Crew', line: 'Everyone’s rowing meters add up to one shared lap of the planet, all 40,075 km of it.', to: '/projects/row-crew' },
   { art: 'bench-only', name: 'Bench Only', line: 'Writes your strength program from what you lifted last time, even with no signal.', to: '/projects/bench-only' },
   { art: 'tool-server', name: 'Tool server', line: 'A shared server my agents and apps call for data, with access keys and rate limits. The code is public.', href: 'https://github.com/azoni/azoni-mcp', color: '#33269f' },
   { art: 'usage-meter', name: 'Usage meter', line: 'A free plugin that shows how much of your Claude plan you’ve used, and when it resets.', href: 'https://github.com/azoni/claude-usage-meter', color: '#7a2415' },

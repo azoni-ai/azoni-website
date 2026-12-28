@@ -60,12 +60,12 @@ test('the page has no telemetry, project count, search or filters', () => {
 
 test('more projects are a short list, and unlisted or merged entries stay off the page', () => {
   expect(container.querySelector('#projects-other-heading').textContent).toBe('More projects');
-  expect(titles('#other-work .product-card-title')).toEqual(['Old Ways Today', 'EmbedRoute', 'Bench Only', 'Creator Prints', 'BumbleJax', 'HashMaps']);
+  expect(titles('#other-work .product-card-title')).toEqual(['Old Ways Today', 'Row Crew', 'EmbedRoute', 'Bench Only', 'Creator Prints', 'BumbleJax', 'HashMaps']);
   Array.from(container.querySelectorAll('#other-work .product-card')).forEach((card) => expect(card.getAttribute('href')).toMatch(/^\/projects\//));
   // Old figures with no public source are kept in the data but not shown.
-  expect(container.textContent).not.toMatch(/15 users|61 workouts|265 products|22 articles/);
+  expect(container.textContent).not.toMatch(/15 users|61 workouts|265 products|22 articles|15 rowers|814 km/);
   const text = container.textContent;
-  ['Row Crew', 'Spell Brigade', 'Launchpad', 'PyroGuard', 'TCGDoku', 'Daily', 'Crypto Tax 2025', 'Polymarket', 'Black Diamond', 'Image Pipeline', 'Scryfall AI', 'Azoni MCP Server', 'Moltbook Agent', 'MeepleMatch', 'RepMatch', 'MacroMarket', 'FaB Stats Discord Bot'].forEach((title) => {
+  ['Spell Brigade', 'Launchpad', 'PyroGuard', 'TCGDoku', 'Daily', 'Crypto Tax 2025', 'Polymarket', 'Black Diamond', 'Image Pipeline', 'Scryfall AI', 'Azoni MCP Server', 'Moltbook Agent', 'MeepleMatch', 'RepMatch', 'MacroMarket', 'FaB Stats Discord Bot'].forEach((title) => {
     expect(text).not.toContain(title);
   });
 });

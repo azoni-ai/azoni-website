@@ -121,7 +121,7 @@ Players log matches, browse hero-level performance, compare matchup win rates, a
   {
     id: 'embedroute',
     visibility: 'other',
-    displayOrder: 10,
+    displayOrder: 11,
     facts: { role: 'Solo', status: 'Live' },
     title: 'EmbedRoute',
     tagline: 'One embedding API, multiple providers, and a model-comparison lab.',
@@ -309,7 +309,7 @@ The site is Next.js on Netlify, and the backend is FastAPI with PostgreSQL on Re
   {
     id: 'creator-prints',
     visibility: 'other',
-    displayOrder: 12,
+    displayOrder: 13,
     // What it is restates creatorprints.com (December 2026); how it's built is
     // checked against its code (azoni/creatorprints, private). The shop's own
     // pages say nothing about who prints the orders, so this page doesn't either.
@@ -359,7 +359,7 @@ Every size comes from the creator's original file, and each size is checked for 
   {
     id: 'bumblejax',
     visibility: 'other',
-    displayOrder: 13,
+    displayOrder: 14,
     // Not Charlton's own product. This page says what bumblejax.com says about the
     // store (December 2026) and the same line as the home card and the assistant's
     // facts (PRODUCT_FACTS in chat-core.js): one of the engineers on its platform,
@@ -392,7 +392,7 @@ Every size comes from the creator's original file, and each size is checked for 
   {
     id: 'bench-only',
     visibility: 'other',
-    displayOrder: 11,
+    displayOrder: 12,
     facts: { role: 'Solo', status: 'Live' },
     // From the app's own database; no public page shows them. Kept, not shown.
     proofArchived: {
@@ -424,13 +424,13 @@ It generates workouts from your history and recent fatigue. It's an offline-firs
   },
   {
     id: 'row-crew',
-    // Off the Work page, with no links to the app or its code. The page still
-    // renders for links from older pages.
-    visibility: 'unlisted',
-    displayOrder: 12,
+    visibility: 'other',
+    displayOrder: 10,
+    // No links to the app or its code on this page yet.
     liveLinkHidden: true,
     codeLinkHidden: true,
-    facts: { role: 'Solo', status: 'Live' },
+    // The start is the first commit of its public repository, 2025-11-25.
+    facts: { years: '2025 – present', role: 'Solo', status: 'Live' },
     proofArchived: {
       asOf: PROOF_AS_OF,
       items: [
@@ -439,17 +439,18 @@ It generates workouts from your history and recent fatigue. It's an offline-firs
       ],
     },
     title: 'Row Crew',
-    tagline: 'Rowing tracker with photo-verified meters.',
-    description: 'A rowing tracker that adds everyone\'s erg meters into a shared lap of the planet. Tesseract OCR and a Claude check verify each erg photo.',
-    longDescription: `Rowing alone on a machine gets boring. Row Crew adds everyone's meters into a shared lap of the planet (40,075 km), passing real landmarks along the way.
+    tagline: 'A rowing log where everyone’s meters move one boat around the world.',
+    description: 'A rowing log for friends. Everyone’s meters move one boat around the world, and Claude reads the numbers from a photo of the rowing machine’s screen.',
+    // Checked against the app's code (main, October 2026) and its public map and log.
+    longDescription: `Rowing alone on a machine gets boring. In Row Crew everyone's meters move one boat along a lap of the planet, 40,075 km from Seattle back to Seattle.
 
-At the end of a session users photograph their erg screen. Tesseract reads the numbers on-device, and a Claude API call checks that the photo matches the claimed meters. It's a cheap anti-cheat check.`,
-    tech: ['React', 'Firebase', 'Tesseract.js', 'Claude API', 'Netlify'],
+You photograph the rowing machine's screen, and Claude reads the meters, the time and the calories from the photo.`,
+    tech: ['React', 'Firebase', 'Claude API', 'Tesseract.js', 'Netlify'],
     highlights: [
-      'Client-side Tesseract OCR + Claude verification',
-      'Shared world-tour progress with milestone landmarks',
-      'Real-time leaderboards via Firestore listeners',
-      'PWA — works on mobile, syncs when online'
+      'Claude reads the numbers from a photo of the machine\'s screen',
+      'One shared lap of the planet with 20 stops',
+      'Log, leaderboard and map update live',
+      'Installs on a phone like an app'
     ],
     links: {
       live: 'https://rowcrew.netlify.app',
@@ -466,11 +467,12 @@ At the end of a session users photograph their erg screen. Tesseract reads the n
         },
         {
           heading: 'Approach and key decisions',
-          body: `Row Crew adds everyone's meters into a shared lap of the planet (40,075 km), passing real landmarks along the way.`,
+          body: `Everyone's meters move one boat along a lap of the planet: 40,075 km and 20 stops, from Seattle back to Seattle.`,
           decisions: [
-            'At the end of a session you photograph the erg screen. Tesseract reads the numbers on-device, and a Claude API call checks that the photo matches the claimed meters. It\'s a cheap anti-cheat check.',
-            'Leaderboards update in real time through Firestore listeners.',
-            'It\'s a PWA, so it works on a phone at the gym and syncs when it\'s back online.',
+            'You photograph the rowing machine\'s screen. Claude reads the meters, the time and the calories, and you can correct them before you save. If Claude can\'t be reached, Tesseract reads the meters on the phone.',
+            'If the meters you save are more than 10% off what Claude read, or Claude isn\'t sure, the row waits until I\'ve looked at it, and the boat doesn\'t move. It\'s a cheap check, not proof.',
+            'The log, the leaderboard and the map update as soon as someone saves a row, through Firestore listeners.',
+            'It installs on a phone like an app.',
           ],
         },
         {

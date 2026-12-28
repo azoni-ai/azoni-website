@@ -81,6 +81,10 @@ const PAGES = {
     title: 'Old Ways Today · Charlton Smith',
     description: 'A guide to non-toxic household goods. Its assistant answers from the site’s own notes and product list; it names the products, and code adds their links.',
   },
+  '/projects/row-crew': {
+    title: 'Row Crew · Charlton Smith',
+    description: 'Rowing alone on a machine gets boring. In Row Crew everyone’s meters move one boat around the world, and Claude reads the numbers from a photo of the machine’s screen.',
+  },
   '/projects/creator-prints': {
     title: 'Creator Prints · Charlton Smith',
     description: 'A shop I founded for wall art by invited photographers, illustrators and artists, printed and finished to order from each creator’s original file. Every sale pays the artist.',
@@ -109,7 +113,7 @@ export const config = {
     '/', '/agents', '/meet', '/about', '/resume', '/services', '/contact', '/projects', '/chat', '/live', '/privacy',
     '/projects/dustbunny', '/projects/oli-fitness', '/projects/fab-stats', '/projects/azoni-ai',
     '/projects/old-ways-today', '/projects/embedroute', '/projects/bench-only', '/projects/hashmaps',
-    '/projects/creator-prints', '/projects/bumblejax',
+    '/projects/creator-prints', '/projects/bumblejax', '/projects/row-crew',
   ],
 };
 

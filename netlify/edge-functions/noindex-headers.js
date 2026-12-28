@@ -21,7 +21,6 @@ export const config = {
     '/projects/blackdiamond',
     '/projects/image-pipeline-api',
     '/projects/scryfall-ai',
-    '/projects/row-crew',
     '/projects/spell-brigade',
     '/projects/launchpad',
     '/projects/pyroguard',

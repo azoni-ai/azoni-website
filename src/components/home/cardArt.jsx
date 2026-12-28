@@ -152,18 +152,27 @@ const creatorPrints = (
   </>
 );
 
-// Row Crew: one lap of the planet, with the boat partway round.
-const lap = { fill: 'none', stroke: '#ffcf5c', strokeWidth: 5, strokeDasharray: '1 11', strokeLinecap: 'round' };
+// Row Crew: the crew's boat on one lap of the planet. The line is what they have
+// rowed and the dots are the rest. In the hand the boat stays clear of the next card.
+const lap = { fill: 'none', stroke: '#ffcf5c', strokeWidth: 5, strokeLinecap: 'round' };
+const ahead = { ...lap, strokeDasharray: '.1 12' };
+const SEATS = [-21, 1, 23];
 const rowCrew = (
   <>
-    {ground('#0b2340')}
-    <g transform="rotate(-14 120 108)"><path d="M18 108a102 36 0 0 1 204 0" {...lap} /></g>
-    <Dot x="120" y="108" r="66" fill="#1c5c86" />
-    <path d="M82 66c20-16 46-12 52 2s-18 18-14 34-28 22-42 4-10-30 4-40zM142 112c16-8 36 0 38 12s-16 34-30 30-22-34-8-42zM92 140c8-4 18 0 18 10s-10 14-16 8-8-15-2-18z" fill="#4fb08a" />
-    <g transform="rotate(-14 120 108)"><path d="M18 108a102 36 0 0 0 204 0" {...lap} /></g>
-    <g transform="translate(190 122) rotate(-34) scale(.88)">
-      <path d="M-36 0h72c-9 13-18 16-36 16s-27-3-36-16z" fill="#fff" /><Rect x="-3" y="-21" width="6" height="22" rx="3" fill="#fff" /><Dot x="0" y="-27" r="8" fill="#ff6a4a" />
-      <path d="M-3-10-26 22" stroke="#ffcf5c" strokeWidth="5" strokeLinecap="round" />
+    {ground('#0a2433')}
+    <path d="M-6.6 128.1A116 38-14 0 1 218.6 71.9" {...ahead} opacity=".5" />
+    <Dot x="106" y="100" r="80" fill="#1f7096" />
+    <path d="M48 56c14-20 40-32 64-30 10 8 2 20-10 22-8 8-2 18-12 26-6 12-18 14-22 4-10-4-22-10-20-22zM92 96c12-6 28 0 34 12 4 14-8 22-14 36-6 12-14 10-14-2-2-14-16-28-6-46zM140 42c14 6 30 20 36 36-8 8-18 2-24-6-10-4-20-18-12-30zM146 94c12-6 30 0 36 10-2 18-10 34-22 42-10-6-6-20-12-28-8-6-10-18-2-24z" fill="#5cc4a4" />
+    <path d="M80 143.7A116 38-14 0 0 218.6 71.9" {...ahead} />
+    <path d="M-6.6 128.1A116 38-14 0 0 80 143.7" {...lap} />
+    <g transform="translate(80 138.7) rotate(-7) scale(1.16)">
+      {SEATS.map((x) => <path key={x} d={`M${x - 5}-1c0-12 2-17 7-17s7 5 7 17z`} fill="#ff6a4a" />)}
+      {SEATS.map((x) => <Dot key={x} x={x + 2} y="-23" r="6" fill="#ffe1cf" />)}
+      <path d="M-54-4c24 4 84 4 108 0-10 13-30 16-54 16s-44-3-54-16z" fill="#fff" />
+      <g {...lap}>
+        {SEATS.map((x) => <path key={x} d={`M${x + 6}-9l-21 28`} strokeWidth="3.2" />)}
+        {SEATS.map((x) => <path key={x} d={`M${x - 11.5} 14.5l-6 8`} strokeWidth="7" />)}
+      </g>
     </g>
   </>
 );
