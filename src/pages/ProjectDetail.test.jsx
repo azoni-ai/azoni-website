@@ -105,13 +105,14 @@ test('sections marked hidden stay in the data but do not render', () => {
   expect(container.textContent).not.toMatch(/15 rowers|814 km/);
 });
 
-test('Row Crew is a listed page that says how a row is read, without links to the app or its code', () => {
+test('Row Crew is a listed page that says how a row is read and links to the app, not to its code', () => {
   render('row-crew');
   expect(container.querySelector('[data-robots="noindex"]')).toBeNull();
   expect(container.textContent).toContain('Claude reads the meters, the time and the calories, and you can correct them before you save.');
   expect(container.textContent).not.toMatch(/syncs when|anti-cheat/);
   expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-rowcrew.jpg');
-  expect(container.querySelector('a[href*="rowcrew"]')).toBeNull();
+  const links = Array.from(container.querySelectorAll('.project-facts-links a')).map((link) => link.getAttribute('href'));
+  expect(links).toEqual(['https://rowcrew.netlify.app']);
   expect(container.querySelector('a[href*="github.com"]')).toBeNull();
 });
 

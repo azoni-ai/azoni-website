@@ -189,6 +189,9 @@ test('Row Crew is in every prompt, and "growing" is no rowing question', async (
       assert.equal(request.messages[0].content.split('- Row Crew (').length, 2, question);
     }
   }
+  // Its page links to the app, so the assistant gives the app's address too.
+  assert.match(core.PRODUCT_FACTS, /^- Row Crew \(rowcrew\.netlify\.app\): /m);
+  assert.doesNotMatch(core.PRODUCT_FACTS, /doesn't link to it/);
   assert.equal(core.detectIntent('Is there an app for rowers?').intent, 'rowcrew');
   assert.equal(core.detectIntent('What is growing fastest in AI?').intent, 'general');
 });
