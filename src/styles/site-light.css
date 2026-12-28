@@ -35,9 +35,10 @@
   --font-display: var(--font-body); --font-serif: var(--font-body); --font-mono: var(--font-body);
   font-family: var(--font-body);
 }
-/* Until Bricolage Grotesque has loaded, Arial stands in for it (Roboto on Android) at the same
-   width, so lines keep their breaks and nothing jumps. The second one is for the condensed
-   headlines. Arrows aren't in Bricolage: unicode-range leaves them to the system font. */
+/* Until Bricolage Grotesque has loaded, Arial stands in for it (Roboto on Android) at about the
+   same width, so nearly every line keeps its breaks and the page hardly moves. The second one is
+   for the condensed headlines. Arrows aren't in Bricolage: unicode-range leaves them to the
+   system font. */
 @font-face { font-family: 'Stand-in'; src: local('Arial'), local('Roboto'); unicode-range: U+20-2FF, U+2000-206F;
   size-adjust: 105%; ascent-override: 88.6%; descent-override: 25.7%; line-gap-override: 0%; }
 @font-face { font-family: 'Stand-in'; font-weight: 600 800; font-stretch: 75% 90%; src: local('Arial Bold'), local('Arial-BoldMT'); unicode-range: U+20-2FF, U+2000-206F;
