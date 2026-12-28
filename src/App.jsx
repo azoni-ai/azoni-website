@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Loading from "./components/Loading";
@@ -32,7 +32,8 @@ const Services = lazy(() => import("./pages/Services"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Meet = lazy(() => import("./pages/Meet"));
 
-const App = () => {
+// scripts/prerender.cjs passes a Router of its own, which draws one address without a browser.
+const App = ({ Router = BrowserRouter }) => {
   useEffect(() => {
     // One visit per tab. Browsers that block site data throw on any storage
     // access, and App sits above the ErrorBoundary, so an uncaught throw here

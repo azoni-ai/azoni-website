@@ -101,6 +101,8 @@ const Chat = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const seededRef = useRef(false);
+  // The box shows before the app runs (scripts/prerender.cjs), so keep what was typed until then.
+  useEffect(() => { if (inputRef.current?.value) setInput(inputRef.current.value); }, [setInput]);
   // Continue the hero-widget thread (router state), or put a ?q= question from a
   // shared link in the input box. A hero retry waits for modelReady so the send
   // doesn't race the Firestore default-model fetch and run on the wrong model; a

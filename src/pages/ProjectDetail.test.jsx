@@ -25,7 +25,6 @@ let root;
 
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  window.scrollTo = jest.fn();
   mockId = 'fab-stats';
   mockProjects = projects;
   mockReach = null;

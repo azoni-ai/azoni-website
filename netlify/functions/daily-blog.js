@@ -176,14 +176,21 @@ Respond with ONLY a JSON object:
 {"title": "...", "excerpt": "...", "sections": [{"repo": "owner/name", "summary": "..."}], "tags": ["two to four lowercase topic tags"]}`;
 
   const useOpenAI = !!OPENAI_API_KEY;
-  const model = useOpenAI ? 'gpt-4o-mini' : 'anthropic/claude-haiku-4.5';
+  const model = useOpenAI ? 'gpt-6-luna' : 'anthropic/claude-haiku-4.5';
   try {
     const response = await fetch(
       useOpenAI ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions',
       {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${useOpenAI ? OPENAI_API_KEY : OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, max_tokens: 1200, temperature: 0.2, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          messages: [{ role: 'user', content: prompt }],
+          // OpenAI has its own name for the token limit. GPT-6 Luna only takes a temperature with
+          // thinking off, and store: false keeps the request out of OpenAI's logs.
+          ...(useOpenAI ? { max_completion_tokens: 1200, reasoning_effort: 'none', store: false } : { max_tokens: 1200 }),
+        }),
       }
     );
     const data = await response.json();
@@ -192,12 +199,12 @@ Respond with ONLY a JSON object:
     const parsed = JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim());
     if (!parsed || typeof parsed !== 'object') throw new Error('Model reply is not an object');
 
-    // gpt-4o-mini $0.15/M in, $0.60/M out; Haiku 4.5 via OpenRouter $1/M in, $5/M out.
+    // GPT-6 Luna $0.10/M in, $0.50/M out; Haiku 4.5 via OpenRouter $1/M in, $5/M out.
     const usage = data.usage || {};
     const promptTokens = usage.prompt_tokens || 0;
     const completionTokens = usage.completion_tokens || 0;
     const cost = useOpenAI
-      ? (promptTokens / 1e6) * 0.15 + (completionTokens / 1e6) * 0.60
+      ? (promptTokens / 1e6) * 0.10 + (completionTokens / 1e6) * 0.50
       : (promptTokens / 1e6) * 1 + (completionTokens / 1e6) * 5;
     return {
       draft: { title: parsed.title, excerpt: parsed.excerpt, sections: parsed.sections, tags: parsed.tags, generator: 'model' },

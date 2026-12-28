@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Layout from '../components/Layout';
@@ -87,8 +87,6 @@ const ProjectDetail = () => {
   const { getProject, allProjects = [] } = useProjects();
   const project = getProject(id);
   const liveReach = useBotReach(project?.discordBot?.key || null);
-
-  useEffect(() => { window.scrollTo(0, 0); }, [id]);
 
   if (!project) {
     return <NotFound seoTitle="Project not found" title="Project not found." message="This project may have moved. The current work is on the Work page." />;

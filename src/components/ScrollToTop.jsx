@@ -1,16 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
- * ScrollToTop - Resets scroll position on route change
+ * ScrollToTop - Resets scroll position on route change. The page a visit starts on is left
+ * alone: it can show before the app runs, so the visitor may already be reading further down,
+ * and the browser goes to its #section by itself.
  * Place this inside <Router> but outside <Routes>
  */
 const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
+  const opening = useRef(true);
 
   useEffect(() => {
+    const first = opening.current;
+    opening.current = false;
     if (!hash) {
-      window.scrollTo(0, 0);
+      if (!first) window.scrollTo(0, 0);
       return undefined;
     }
     let id;
@@ -21,7 +26,7 @@ const ScrollToTop = () => {
       section.scrollIntoView({ block: 'start', behavior: 'instant' });
       return true;
     };
-    if (scrollToSection()) return undefined;
+    if ((first && document.getElementById(id)) || scrollToSection()) return undefined;
     // Lazy route content may mount after this effect.
     const observer = new MutationObserver(() => {
       if (scrollToSection()) observer.disconnect();

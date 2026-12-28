@@ -11,7 +11,7 @@
  *   description: 'Created a 6-exercise upper body workout for azoni',
  *   reasoning: 'Why the AI made this decision (optional)',
  *   source: 'benchpressonly' | 'spell-brigade' | 'moltbook-agent' | 'rowcrew',
- *   model: 'gpt-4o-mini' | 'claude-sonnet-4' | ...,
+ *   model: 'gpt-6-luna' | 'claude-sonnet-4' | ...,
  *   tokens: { prompt: 1200, completion: 800, total: 2000 },
  *   cost: 0.0012,
  *   metadata: { workoutId, wizardName, etc },

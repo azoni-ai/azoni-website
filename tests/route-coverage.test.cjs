@@ -7,6 +7,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { listedPages, pageFile } = require('../scripts/prerender.cjs');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -24,7 +25,10 @@ const rules = read('public/_redirects')
 
 const catchAllIndex = rules.findIndex((r) => r.from === '/*');
 const beforeCatchAll = rules.slice(0, catchAllIndex);
-const appRule = (from) => beforeCatchAll.find((r) => r.from === from && r.to === '/index.html' && r.status === '200');
+// A page the sitemap lists has its own drawn file (scripts/prerender.cjs). Any other route gets the empty app shell.
+const listed = listedPages();
+const servedFrom = (page) => (listed.includes(page) ? pageFile(page) : '/index.html');
+const appRule = (from) => beforeCatchAll.find((r) => r.from === from && r.to === servedFrom(from) && r.status === '200');
 const ruleFor = (from) => beforeCatchAll.find((r) => r.from === from);
 
 test('the parsers found the routes, the project ids and the rules', () => {
@@ -46,6 +50,13 @@ test('unknown URLs get the app shell with a 404 status, and nothing follows that
 const navigateTo = Object.fromEntries([...read('src/App.jsx').matchAll(/<Route\s+path="([^"]+)"\s+element=\{<Navigate to="([^"]+)" replace \/>\}/g)].map((m) => [m[1], m[2]]));
 // Exempt: the file exists, so Netlify serves it before any rule, and a forced rule on the catch-all's target could loop.
 const SERVED_FILE = '/index.html';
+
+test('every page in the sitemap is served from its own drawn file, and / skips index.html', () => {
+  assert.ok(listed.length >= 20, `only ${listed.length} pages parsed from sitemap.xml`);
+  assert.deepEqual(listed.filter((page) => !appRule(page)), []);
+  // Without the ! Netlify would serve index.html, the empty shell, at /.
+  assert.match(read('public/_redirects'), /^\/ +\/pages\/home\.html +200!\r?$/m);
+});
 
 test('every static route in App.jsx has a 200 rule, or a 301 when it only redirects', () => {
   const statics = routes.filter((r) => r !== '*' && !r.includes(':'));
@@ -113,13 +124,14 @@ test('the chat button is on the public pages: App.jsx mounts it once, outside th
   assert.ok(app.indexOf('<FloatingAssistant />') > app.indexOf('</Routes>'), 'the chat button should sit outside the routes, so it stays open for the next page');
 });
 
-test('every 200 rule to the app shell belongs to a route or a project page', () => {
+test('every 200 rule to the app belongs to a route or a project page', () => {
+  const toApp = beforeCatchAll.filter((r) => r.status === '200' && (r.to === '/index.html' || r.to.startsWith('/pages/')));
   const known = new Set(routes.filter((r) => r !== '*' && !r.includes(':')));
   for (const route of routes.filter((r) => r.includes(':'))) known.add(`${route.slice(0, route.indexOf('/:'))}/*`);
   for (const id of projectIds) known.add(`/projects/${id}`);
-  const stale = beforeCatchAll.filter((r) => r.to === '/index.html' && r.status === '200' && !known.has(r.from)).map((r) => r.from);
+  const stale = toApp.filter((r) => !known.has(r.from)).map((r) => r.from);
   assert.deepEqual(stale, [], `200 rules for routes that no longer exist: ${stale.join(', ')}`);
   // A route that only redirects has its 301, and Netlify uses the first rule that matches.
-  const redirectOnly = beforeCatchAll.filter((r) => r.to === '/index.html' && r.status === '200' && navigateTo[r.from]).map((r) => r.from);
+  const redirectOnly = toApp.filter((r) => navigateTo[r.from]).map((r) => r.from);
   assert.deepEqual(redirectOnly, [], `200 rules for routes that only redirect: ${redirectOnly.join(', ')}`);
 });

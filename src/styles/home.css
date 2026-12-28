@@ -19,6 +19,8 @@
 
 /* The run chart sits between the intro and the hand; its own rules are in agent-run.css. */
 .home-top .run { margin-top: clamp(28px, 4.4vh, 44px); }
+/* The note is one line on a laptop. 64rem left it less than a pixel to spare. */
+.home-top .run-note { max-width: 66rem; }
 
 /* Everything inside the hand is sized in em, so it scales with the window as one piece.
    The cards turn around a point far below them; 2.5 degrees there is a step of 12.1em,

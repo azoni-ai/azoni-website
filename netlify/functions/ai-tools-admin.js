@@ -49,12 +49,12 @@ const SOURCES_CAP = 20;
 const PRODUCTS_CAP = 8;
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_MODEL = 'openai/gpt-4o-mini';
+const DEFAULT_MODEL = 'openai/gpt-6-luna';
 // Netlify kills the function at ~26s; leave room for the Firestore writes.
 const RESEARCH_TIMEOUT_MS = 22000;
 // USD per 1000 tokens. Unknown models cost 0 in the log (the web search fee still applies).
 const MODEL_PRICES = {
-  'openai/gpt-4o-mini': { input: 0.00015, output: 0.0006 },
+  'openai/gpt-6-luna': { input: 0.0001, output: 0.0005 },
   'openai/gpt-5-mini': { input: 0.00025, output: 0.002 },
   'openai/gpt-5-nano': { input: 0.00005, output: 0.0004 },
 };
@@ -475,7 +475,9 @@ async function callResearchModel({ system, user }) {
     plugins: [{ id: 'web', max_results: 8 }],
     response_format: { type: 'json_object' },
     max_tokens: 1800,
+    // Thinking uses up max_tokens. GPT-6 Luna can go without it, GPT-5 can't.
     ...(/^openai\/gpt-5/.test(model) ? { reasoning: { effort: 'low' } } : { temperature: 0.2 }),
+    ...(model === 'openai/gpt-6-luna' ? { reasoning: { effort: 'none' } } : {}),
   };
 
   // One abort signal covers both the headers and the body read, so a stalled
