@@ -426,8 +426,7 @@ It generates workouts from your history and recent fatigue. It's an offline-firs
     id: 'row-crew',
     visibility: 'other',
     displayOrder: 10,
-    // No links to the app or its code on this page yet.
-    liveLinkHidden: true,
+    // The page links to the app. No link to its code yet.
     codeLinkHidden: true,
     // The start is the first commit of its public repository, 2025-11-25.
     facts: { years: '2025 – present', role: 'Solo', status: 'Live' },

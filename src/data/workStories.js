@@ -123,14 +123,14 @@ export const workStories = {
       'Rows read from a photo by Claude',
       'A log and leaderboard that update live',
     ],
-    // The app's public map, December 27, 2026. It names nobody. rowing.png, from
-    // before the October 2026 redesign, stays in the repo.
+    // The app's front page for visitors, December 28, 2026. It names nobody. rowing.png,
+    // from before the October 2026 redesign, stays in the repo.
     preview: {
       src: '/images/home-rowcrew.jpg',
-      width: 1280,
-      height: 648,
-      alt: 'Row Crew’s world map. A dotted route circles the planet, and a marker shows the crew between Portland and San Francisco.',
-      caption: 'The crew’s lap of the planet in December 2026.',
+      width: 1600,
+      height: 797,
+      alt: 'Row Crew’s front page. It says “We’re rowing around the world on machines that don’t move.” A map beside it shows the route around the planet, with the crew’s boat between Portland and San Francisco.',
+      caption: 'Row Crew’s front page in December 2026.',
     },
   },
   // Used on /projects/embedroute; on /projects it sits under "More projects".
