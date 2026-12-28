@@ -101,10 +101,16 @@ test('sections marked hidden stay in the data but do not render', () => {
   const azoni = projects.find((project) => project.id === 'azoni-ai');
   expect(azoni.caseStudy.sections.filter((section) => section.hidden).map((section) => section.heading)).toEqual(['The Moltbook agent', 'Scheduled agents']);
   render('row-crew');
-  expect(container.querySelector('[data-robots="noindex"]')).not.toBeNull();
-  expect(headings()).not.toContain('Outcomes');
+  expect(headings()).toEqual(['The problem', 'Approach and key decisions']);
   expect(container.textContent).not.toMatch(/15 rowers|814 km/);
-  // No links to the app or its code on this page.
+});
+
+test('Row Crew is a listed page that says how a row is read, without links to the app or its code', () => {
+  render('row-crew');
+  expect(container.querySelector('[data-robots="noindex"]')).toBeNull();
+  expect(container.textContent).toContain('Claude reads the meters, the time and the calories, and you can correct them before you save.');
+  expect(container.textContent).not.toMatch(/syncs when|anti-cheat/);
+  expect(container.querySelector('.project-detail-preview img').getAttribute('src')).toBe('/images/home-rowcrew.jpg');
   expect(container.querySelector('a[href*="rowcrew"]')).toBeNull();
   expect(container.querySelector('a[href*="github.com"]')).toBeNull();
 });

@@ -23,17 +23,17 @@
 .home-top .run-note { max-width: 66rem; }
 
 /* Everything inside the hand is sized in em, so it scales with the window as one piece.
-   The cards turn around a point far below them; 2.5 degrees there is a step of 12.1em,
+   The cards turn around a point far below them; 2.3 degrees there is a step of 11.1em,
    which leaves two thirds of each card in view. Its words keep to that part. */
-.hand { position: relative; height: 35em; margin: 30px 0 0; padding: 0; list-style: none; font-size: min(0.93vw, 17px); line-height: 1.32; }
-.hand li { --angle: calc(var(--turn) * 2.5deg); position: absolute; left: 50%; top: .6em; width: 17.9em; margin-left: -8.95em; transform: rotate(var(--angle)); transform-origin: 50% 277em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.hand { position: relative; height: 35.2em; margin: 30px 0 0; padding: 0; list-style: none; font-size: min(0.9vw, 17px); line-height: 1.32; }
+.hand li { --angle: calc(var(--turn) * 2.3deg); position: absolute; left: 50%; top: .6em; width: 16.8em; margin-left: -8.4em; transform: rotate(var(--angle)); transform-origin: 50% 277em; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .hand li:hover, .hand li:focus-within { z-index: 1; transform: rotate(var(--angle)) translateY(-1.6em); }
-.hand-card { display: flex; flex-direction: column; height: 29.2em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
+.hand-card { display: flex; flex-direction: column; height: 29.4em; padding: .75em; border-radius: 1.1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1.1em 2.5em -.75em rgba(0, 0, 0, .55); }
 .hand-card svg { display: block; width: 100%; border-radius: .56em; overflow: hidden; }
-.hand-name { padding: .08em .24em 0; font-size: 1.6em; line-height: 1.05; letter-spacing: -.01em; }
+.hand-name { padding: .08em .24em 0; font-size: 1.54em; line-height: 1.05; letter-spacing: -.01em; }
 .hand-years { padding: .2em .4em .55em; }
-.hand-line { width: 10.3em; padding: .7em .375em 0; }
-.hand-fact { width: 8.6em; margin-top: auto; padding: 0 .35em .25em; font-size: 1.12em; line-height: 1.15; font-stretch: 85%; font-weight: 700; }
+.hand-line { width: 9.5em; padding: .7em .375em 0; }
+.hand-fact { width: 8.6em; margin-top: auto; padding: 0 .35em .25em; font-size: 1.08em; line-height: 1.15; font-stretch: 85%; font-weight: 700; }
 .hand li:last-child :is(.hand-line, .hand-fact) { width: auto; }
 .hand-card:focus-visible { outline: 3px solid var(--table-ink); outline-offset: 3px; }
 
@@ -94,7 +94,7 @@
 
 /* Two movements, each once: the hand is dealt, and the dots arrive in date order. */
 @media (prefers-reduced-motion: no-preference) {
-  .hand li { animation: deal .7s calc((var(--turn) + 3) * 50ms) cubic-bezier(.2, .85, .25, 1) backwards; }
+  .hand li { animation: deal .7s calc((var(--turn) + 4) * 50ms) cubic-bezier(.2, .85, .25, 1) backwards; }
   @keyframes deal { from { transform: translateY(5em) rotate(0deg); opacity: 0; } 45% { opacity: 1; } }
   .is-seen .dot { animation: dot-in .34s calc(var(--i) * 3.2ms) cubic-bezier(.3, 1.5, .6, 1) backwards; }
   @keyframes dot-in { from { transform: scale(0); } }
@@ -104,14 +104,16 @@
    Zero time, unlike none, doesn't make the chart on screen replay its dots after printing. */
 @media print { .is-seen .dot { animation-duration: 0s; animation-delay: 0s; } .home :is(h2, h3, h2 + p, h3 + p:not(:last-child)) { break-after: avoid; } }
 
-/* The hand opens into a row you swipe, with the words back at full width. Eight
-   cards need more room than the rest of the page, so the hand opens sooner. */
+/* The hand opens into a row you swipe, with the words back at full width and size.
+   Nine cards need more room than the rest of the page, so the hand opens sooner. */
 @media (max-width: 1240px) {
   .hand { display: flex; gap: 14px; height: auto; margin-top: 18px; padding: 10px var(--gutter) 44px; font-size: 15.5px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
   .hand::-webkit-scrollbar { display: none; }
   .hand li, .hand li:is(:hover, :focus-within) { position: static; flex: 0 0 17.4em; width: 17.4em; margin: 0; transform: none; scroll-snap-align: start; }
   .hand-card { height: 27.2em; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 .7em 1.4em -.5em rgba(0, 0, 0, .5); }
   .hand-line, .hand-fact { width: auto; }
+  .hand-name { font-size: 1.6em; }
+  .hand-fact { font-size: 1.12em; }
 }
 @media (max-width: 1100px) {
   .home-top { padding-top: 92px; }

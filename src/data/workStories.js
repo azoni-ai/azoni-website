@@ -111,24 +111,26 @@ export const workStories = {
   },
   'row-crew': {
     label: 'Fitness & community',
-    headline: 'A rowing tracker that adds up everyone\'s meters.',
-    summary: 'Rowing alone on a machine gets boring. Row Crew adds everyone\'s meters into a shared lap of the planet, and a photo of the erg screen, read on-device and checked by Claude, is a cheap anti-cheat check.',
+    headline: 'A rowing log where everyone’s meters move one boat around the world.',
+    summary: 'Rowing alone on a machine gets boring. In Row Crew everyone’s meters move one boat around the world, and Claude reads the numbers from a photo of the machine’s screen.',
     role: 'Solo design, engineering, and operation',
     problem: 'Rowing alone on a machine gets boring.',
-    approach: 'I built a shared world tour with real landmarks, photo-verified sessions, and real-time leaderboards.',
+    approach: 'I built one shared lap of the planet with real stops, rows read from a photo, and a log and leaderboard that update live.',
     outcome: 'Friends row toward one shared total.',
-    relevance: 'Mobile web apps, on-device OCR, and real-time data.',
+    relevance: 'Mobile web apps, reading photos with AI, and real-time data.',
     features: [
-      'Shared world-tour progress with milestone landmarks',
-      'Photo-verified erg sessions',
-      'Real-time leaderboards',
+      'One shared lap of the planet with 20 stops',
+      'Rows read from a photo by Claude',
+      'A log and leaderboard that update live',
     ],
+    // The app's public map, December 27, 2026. It names nobody. rowing.png, from
+    // before the October 2026 redesign, stays in the repo.
     preview: {
-      src: '/images/rowing.png',
-      width: 467,
-      height: 566,
-      alt: 'Row Crew app showing total meters rowed and progress around the world.',
-      caption: 'An earlier screenshot of the Row Crew app.',
+      src: '/images/home-rowcrew.jpg',
+      width: 1280,
+      height: 648,
+      alt: 'Row Crew’s world map. A dotted route circles the planet, and a marker shows the crew between Portland and San Francisco.',
+      caption: 'The crew’s lap of the planet in December 2026.',
     },
   },
   // Used on /projects/embedroute; on /projects it sits under "More projects".

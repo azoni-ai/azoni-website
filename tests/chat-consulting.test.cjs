@@ -308,7 +308,7 @@ test('the prompt covers every product on the home page and agrees with its figur
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'fabstats' });
   const running = [...timeline.matchAll(/name: '([^']+)'.*start: \[[^\]]+\],$/gm)].map(([, name]) => name);
   assert.deepEqual(running, ['FaB Stats', 'Old Ways Today', 'Creator Prints', 'BumbleJax', 'azoni.ai']);
-  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Bench Only', 'EmbedRoute', 'T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness']) {
+  for (const name of [...running, 'Claude usage meter', 'Agent tool server', 'Bench Only', 'Row Crew', 'EmbedRoute', 'T-Mobile', 'Capital One', 'Dustbunny', 'OLI Fitness']) {
     assert.ok(core.PRODUCT_FACTS.includes(`- ${name} (`) || core.PRODUCT_FACTS.includes(`- ${name}:`), `the assistant has no facts about ${name}`);
   }
   assert.ok(prompt.includes(core.PRODUCT_FACTS));
@@ -340,7 +340,7 @@ test('the prompt covers every product on the home page and agrees with its figur
 // Some models copy the facts into an answer word for word, so an instruction among them
 // would be shown to visitors. Instructions live in the rules of buildSystemPrompt.
 test('the facts hold facts only, and the rules say what to do with them', () => {
-  for (const facts of [core.CONSULTING_FACTS, core.PRODUCT_FACTS, core.ROW_CREW_FACT]) {
+  for (const facts of [core.CONSULTING_FACTS, core.PRODUCT_FACTS]) {
     assert.doesNotMatch(facts, /\b(do not|never) (say|guess|call|link|mention|infer|disclose|invent)\b|\bdon't (guess|call|link|mention)\b|leave it out|only (for|when) a (question|visitor)/i);
   }
   const prompt = core.buildSystemPrompt('professional', [], { intent: 'general' });
@@ -424,17 +424,17 @@ test('the prompt spells out the answers a small model gets wrong, as the site st
   assert.match(core.PRODUCT_FACTS, /OLI Fitness came out of a different hackathon, the Seattle Sports Tech Hackathon of September 2016/);
 });
 
-// The Work page lists FaB Stats, Old Ways Today, EmbedRoute and Bench Only and
-// leaves Row Crew, Spell Brigade and the Moltbook agent off; the fallbacks agree.
+// The Work page lists FaB Stats, Old Ways Today, Row Crew, EmbedRoute and Bench Only
+// and leaves Spell Brigade and the Moltbook agent off; the fallbacks agree.
 test('fallback answers and records name the work the site lists', () => {
   const answer = core.buildLocalFallbackAnswer('Which projects has Charlton built?', { intent: 'projects' });
-  assert.match(answer, /FaB Stats, Old Ways Today, EmbedRoute and Bench Only/);
+  assert.match(answer, /FaB Stats, Old Ways Today, Row Crew, EmbedRoute and Bench Only/);
   const records = core.getFallbackChunks('Which projects has Charlton built?', { intent: 'projects' })
     .concat(core.getFallbackChunks('Can you help with our infrastructure?', { intent: 'services' }));
   const work = records.find((chunk) => chunk.id === 'fallback-projects');
-  assert.match(work.content, /FaB Stats, Old Ways Today, EmbedRoute, Bench Only, the agent tool server and azoni\.ai/);
+  assert.match(work.content, /FaB Stats, Old Ways Today, Row Crew, EmbedRoute, Bench Only, the agent tool server and azoni\.ai/);
   for (const text of [answer, ...records.map((chunk) => chunk.content + ' ' + chunk.keywords.join(' '))]) {
-    assert.doesNotMatch(text, /Row Crew|Spell Brigade|Moltbook|\bmcp\b|scheduled agents/i);
+    assert.doesNotMatch(text, /Spell Brigade|Moltbook|\bmcp\b|scheduled agents/i);
   }
 });
 

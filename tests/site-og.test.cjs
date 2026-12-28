@@ -192,7 +192,7 @@ test('noindex pages get no canonical, in step with noindex-headers.js', async ()
 
 test('other pages and responses that are not HTML pass through untouched', async () => {
   const [, , { default: handler }] = await modules;
-  for (const pathname of ['/blog', '/projects/row-crew', '/projects/tcgdoku', '/game']) {
+  for (const pathname of ['/blog', '/projects/spell-brigade', '/projects/tcgdoku', '/game']) {
     assert.equal(await preview(pathname), indexHtml, `${pathname} was rewritten`);
   }
   const json = new Response('{}', { headers: { 'content-type': 'application/json' } });

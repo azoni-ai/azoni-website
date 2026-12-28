@@ -182,16 +182,14 @@ test('when OpenRouter refuses, the default model answers straight from OpenAI, o
   assert.match(fs.readFileSync(path.join(__dirname, '../src/pages/Privacy.jsx'), 'utf8'), /If I switch the assistant to another company&rsquo;s model, OpenRouter passes your message to that company, and OpenAI writes the reply only if OpenRouter turns it down\./);
 });
 
-// The Work page leaves Row Crew off, so an answer about the work does too.
-test('Row Crew is in the prompt only once a visitor brings rowing up', async () => {
-  const mentioned = async (...turns) => {
-    const messages = turns.map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content }));
-    return (await modelRequests('openai/gpt-6-luna', messages)).map((request) => /Row Crew/.test(request.messages[0].content));
-  };
-  assert.deepEqual(await mentioned('What has Charlton built?'), [false, false]);
-  assert.deepEqual(await mentioned('What is growing fastest in AI?'), [false, false]);
-  assert.deepEqual(await mentioned('What is Row Crew?'), [true, true]);
-  assert.deepEqual(await mentioned('Is there an app for rowers?', 'Yes, Row Crew.', 'Does it use AI?'), [true, true]);
+// Row Crew has a card on the home page, so its facts are always there, once.
+test('Row Crew is in every prompt, and "growing" is no rowing question', async () => {
+  for (const question of ['What has Charlton built?', 'What is Row Crew?']) {
+    for (const request of await modelRequests('openai/gpt-6-luna', [{ role: 'user', content: question }])) {
+      assert.equal(request.messages[0].content.split('- Row Crew (').length, 2, question);
+    }
+  }
+  assert.equal(core.detectIntent('Is there an app for rowers?').intent, 'rowcrew');
   assert.equal(core.detectIntent('What is growing fastest in AI?').intent, 'general');
 });
 
